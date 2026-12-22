@@ -217,9 +217,14 @@ mod tests {
     use super::*;
     #[test]
     fn cozyqwen_api_compatibility() {
-        for id in ["CozyQwen", "qwen4-35b-a3b", "cozyqwen"] {
+        for id in [
+            crate::models::registry::COZY_QWEN,
+            "CozyQwen",
+            "qwen4-35b-a3b",
+            "cozyqwen",
+        ] {
             let body = json!({"model":id,"messages":[{"role":"user","content":"hello"}]});
-            assert!(valid(&body, "CozyQwen"));
+            assert!(valid(&body, crate::models::registry::COZY_QWEN));
             assert!(!valid(&body, "qwen3-4b"));
         }
     }

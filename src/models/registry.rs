@@ -136,12 +136,16 @@ pub fn registry() -> Vec<ModelEntry> {
     ]
 }
 
-pub const COZY_QWEN: &str = "CozyQwen";
+pub const COZY_QWEN: &str = "CozyQwen-Qwen4-35B-A3B UD-IQ2_XXS";
+pub const SHORT_ALIAS: &str = "CozyQwen";
 pub const LEGACY_QWEN4: &str = "qwen4-35b-a3b";
 
 /// Normalize only the branded model. Imported filenames remain case sensitive.
 pub fn canonical_alias(alias: &str) -> &str {
-    if alias.eq_ignore_ascii_case(COZY_QWEN) || alias.eq_ignore_ascii_case(LEGACY_QWEN4) {
+    if alias.eq_ignore_ascii_case(SHORT_ALIAS)
+        || alias.eq_ignore_ascii_case(COZY_QWEN)
+        || alias.eq_ignore_ascii_case(LEGACY_QWEN4)
+    {
         COZY_QWEN
     } else {
         alias
@@ -237,7 +241,7 @@ fn resolve_in(alias: &str, dir: &Path) -> anyhow::Result<PathBuf> {
             anyhow::ensure!(
                 path.symlink_metadata()
                     .is_ok_and(|m| m.is_file() && m.len() == *size),
-                "model tidak lengkap. jalankan: cozy model pull {alias}"
+                "model tidak lengkap. jalankan: cozy model pull {alias:?}"
             );
             verify_sha256(&path, sha)?;
         }
@@ -343,7 +347,7 @@ mod tests {
         assert_eq!(model.model_id, "unsloth/Qwen4-35B-A3B-GGUF");
         for name in ["cozyqwen", "QWEN4-35B-A3B", LEGACY_QWEN4] {
             let entry = find(name).unwrap();
-            assert_eq!(entry.alias, "CozyQwen");
+            assert_eq!(entry.alias, COZY_QWEN);
             assert_eq!(entry.parts(), model.parts());
         }
         assert_eq!(canonical_alias("MyModel.gguf"), "MyModel.gguf");

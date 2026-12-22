@@ -30,7 +30,7 @@ dari checkpoint resmi. Bobot dan evaluasi inferensi terpisah di Q1.
 
 ## 2026-12-23 • CozyQwen
 
-`CozyQwen` adalah nama model publik. Qwen4-35B-A3B UD-IQ2_XXS tetap
+Nama publik v0.2.2 adalah `CozyQwen-Qwen4-35B-A3B UD-IQ2_XXS`. Alias pendek `CozyQwen` tetap diterima. Qwen4-35B-A3B UD-IQ2_XXS tetap
 memakai revisi Unsloth 3260a77d dan dua shard lama. Alias lama masih
 diterima pada konfigurasi, CLI dan API. Gateway baru memilih ID kanonis
 bila tersedia dan memakai ID lama bila itu satu-satunya pilihan di staging.

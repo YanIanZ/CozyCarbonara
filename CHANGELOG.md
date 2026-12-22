@@ -3,6 +3,13 @@
 All notable changes to CozyCarbonara are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/); versioning uses SemVer.
 
+## [0.2.2] — 2026-12-23
+
+### CozyQwen model identity and repository attribution
+
+- Use `CozyQwen-Qwen4-35B-A3B UD-IQ2_XXS` in runtime metadata, chat identity, CLI and API. Keep both old aliases in Cozy. Add `cozy web` for loopback chat. No shard migration required.
+- Consolidate historical author aliases under YanIanZ and correct the repository and maintainer links.
+
 ## [0.2.1] — 2026-12-23
 
 ### M2 / Q1 / Q2 — CozyQwen
@@ -69,4 +76,4 @@ Format follows [Keep a Changelog](https://keepachangelog.com/); versioning uses 
 - Backend detection is compile-time, not a runtime probe.
 - `cozy chat`, `cozy serve`, `cozy cloud`, `cozy code`, `cozy bench` are specified but not implemented (M1+).
 
-[Unreleased]: https://github.com/cozycarbonara/cozycarbonara
+[Unreleased]: https://github.com/YanIanZ/CozyCarbonara

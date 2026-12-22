@@ -23,14 +23,14 @@
 | Q9 Logits | TODO | — | — | Tunggu Q1 Q2 |
 | Q10 Evaluasi | TODO | — | — | Tunggu Q3–Q9 M5 |
 
-Basis main aa181bd. v0.2.1 pada cozy/m2-gateway. Lihat [kontrol native](Q1_BASELINE.md) dan [rencana](NEXT_TASKS.md).
+Basis main aa181bd. v0.2.2 pada cozy/m2-gateway. Lihat [kontrol native](Q1_BASELINE.md) dan [rencana](NEXT_TASKS.md).
 
 | Verifikasi | Status |
 |---|---|
 | LOCAL_VERIFIED | VERIFIED untuk API lokal CozyQwen, JSON dan SSE |
 | CLOUD_VERIFIED | PENDING |
 | HYBRID_VERIFIED | PENDING |
-| macOS / Windows / Linux | macOS arm64 lulus lokal. Windows dan Linux menunggu CI v0.2.1 |
+| macOS / Windows / Linux | macOS arm64 lulus lokal. CI v0.2.1 lulus di ketiga OS. CI v0.2.2 terpisah |
 | M2 16 GB | VERIFIED untuk smoke lokal, performa berkelanjutan belum diuji |
 
 ## Verifikasi lokal v0.2.1 • 23 Desember 2026
@@ -48,3 +48,13 @@ restart. Port host hanya di ingress. Staging, GPU container dan inferensi
 HTTPS dari host kedua belum diuji. Hasil Q1 lintas build ditolak,
 [Q2 dengan satu pustaka](../reports/qwen4/q2-control/README.md) lulus
 untuk fixture empat token. Tidak ada promosi backend riset.
+
+## v0.2.2 • 23 Desember 2026
+
+Identitas runtime dan chat `CozyQwen-Qwen4-35B-A3B UD-IQ2_XXS` teruji
+di port 18100 melalui /props, /v1/models dan dua pertanyaan identitas
+dalam percakapan baru. Template diambil dari shard terverifikasi revisi
+3260a77d. Periksa kembali offset dan marker jika memperbarui GGUF.
+Format, clippy, 40 tes Rust, release build dan xtask lulus di macOS.
+Daftar penulis dan co-author Git lokal dikelompokkan di bawah YanIanZ
+melalui .mailmap. Commit dan trailer asli tetap tersimpan.

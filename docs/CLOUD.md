@@ -72,10 +72,10 @@ docker compose logs --tail=50 runtime edge ingress
 
 Langkah provision adalah unduhan manual terpisah melalui jaringan download.
 Jalankan hanya sesudah persetujuan unduh. Satu-satunya target inferensi
-adalah `CozyQwen` (Unsloth Qwen4-35B-A3B UD-IQ2_XXS, konteks 2048).
-Klien staging memilih `CozyQwen` dari `/v1/models`. Untuk kompatibilitas
-dengan server lama, klien memakai `qwen4-35b-a3b` jika hanya ID lama yang
-tersedia untuk model ini. Jika keduanya tidak terdaftar, pesan tidak dikirim.
+adalah `CozyQwen-Qwen4-35B-A3B UD-IQ2_XXS` (Unsloth Qwen4-35B-A3B UD-IQ2_XXS, konteks 2048).
+Klien memilih nama lengkap dari `/v1/models`, lalu `CozyQwen` dan
+`qwen4-35b-a3b` secara berurutan untuk server lama. Jika tidak ada ID
+yang sesuai, pesan tidak dikirim.
 
 Jangan menjalankan provision bersamaan dengan inferensi. Untuk NVIDIA gunakan driver dan
 container toolkit yang cocok CUDA 12.8, tambahkan

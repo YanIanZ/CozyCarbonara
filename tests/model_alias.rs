@@ -47,16 +47,24 @@ fn cache_override_is_absolute_and_process_local() {
 
 #[test]
 fn searches_new_and_old_names() {
-    for alias in ["cozyqwen", "CozyQwen", "qwen4-35b-a3b"] {
+    for alias in [
+        "CozyQwen-Qwen4-35B-A3B UD-IQ2_XXS",
+        "cozyqwen",
+        "CozyQwen",
+        "qwen4-35b-a3b",
+    ] {
         let result = cli(&["model", "search", alias], None);
-        assert!(result.starts_with("CozyQwen"));
+        assert!(result.starts_with("CozyQwen-Qwen4-35B-A3B UD-IQ2_XXS"));
         assert_eq!(result.lines().count(), 1);
     }
 }
 
 #[test]
 fn model_env_selects_canonical_id() {
-    for (input, expected) in [("qwen4-35b-a3b", "CozyQwen"), ("qwen3-4b", "qwen3-4b")] {
+    for (input, expected) in [
+        ("qwen4-35b-a3b", "CozyQwen-Qwen4-35B-A3B UD-IQ2_XXS"),
+        ("qwen3-4b", "qwen3-4b"),
+    ] {
         let dir = tempfile::tempdir().unwrap();
         let out = Command::new(env!("CARGO_BIN_EXE_cozy"))
             .current_dir(dir.path())
@@ -66,6 +74,6 @@ fn model_env_selects_canonical_id() {
             .output()
             .unwrap();
         assert!(!out.status.success());
-        assert!(String::from_utf8_lossy(&out.stderr).contains(&format!("model pull {expected}")));
+        assert!(String::from_utf8_lossy(&out.stderr).contains(&format!("model pull {expected:?}")));
     }
 }

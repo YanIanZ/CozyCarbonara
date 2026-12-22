@@ -1,7 +1,7 @@
 //! Explicit public chat only. Never infer consent from model availability.
 //! The URL pin lives outside the workspace because cozy.toml may be untrusted.
 use crate::config::Config;
-use crate::models::registry::{COZY_QWEN, LEGACY_QWEN4};
+use crate::models::registry::{COZY_QWEN, LEGACY_QWEN4, SHORT_ALIAS};
 use anyhow::{Result, anyhow, ensure};
 use reqwest::{Client, Url, redirect::Policy};
 use serde_json::{Value, json};
@@ -206,7 +206,7 @@ async fn exchange(cfg: &Config, url: Url, text: Option<&str>) -> Result<()> {
 
 fn staging_model(listing: &Value) -> Result<&'static str> {
     // Prefer the public name even when an older server lists its legacy ID first.
-    [COZY_QWEN, LEGACY_QWEN4]
+    [COZY_QWEN, SHORT_ALIAS, LEGACY_QWEN4]
         .into_iter()
         .find(|id| {
             listing["data"]
@@ -378,6 +378,8 @@ mod tests {
     fn staging_prefers_cozyqwen_and_only_accepts_its_legacy_id_as_fallback() {
         let both = json!({"data":[{"id":"qwen4-35b-a3b"},{"id":"CozyQwen"}]});
         assert_eq!(staging_model(&both).unwrap(), "CozyQwen");
+        let all = json!({"data":[{"id":"CozyQwen"},{"id":COZY_QWEN}]});
+        assert_eq!(staging_model(&all).unwrap(), COZY_QWEN);
         let legacy = json!({"data":[{"id":"qwen4-35b-a3b"}]});
         assert_eq!(staging_model(&legacy).unwrap(), "qwen4-35b-a3b");
         assert!(staging_model(&json!({"data":[{"id":"qwen3-4b"}]})).is_err());

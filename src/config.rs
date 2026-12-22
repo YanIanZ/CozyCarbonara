@@ -202,7 +202,7 @@ impl Config {
 mode = "local"
 
 [local]
-model = "CozyQwen"
+model = "CozyQwen-Qwen4-35B-A3B UD-IQ2_XXS"
 context = 2048
 parallel_sequences = 1
 backend = "auto"
@@ -237,14 +237,17 @@ mod tests {
     fn legacy_toml_resolves_to_cozyqwen() {
         let file = tempfile::NamedTempFile::new().unwrap();
         std::fs::write(file.path(), "[local]\nmodel = 'qwen4-35b-a3b'").unwrap();
-        assert_eq!(Config::load(file.path()).unwrap().local.model, "CozyQwen");
+        assert_eq!(
+            Config::load(file.path()).unwrap().local.model,
+            "CozyQwen-Qwen4-35B-A3B UD-IQ2_XXS"
+        );
     }
 
     #[test]
     fn parses_default_example() {
         let cfg: Config = toml::from_str(Config::default_toml()).unwrap();
         assert_eq!(cfg.mode, Mode::Local);
-        assert_eq!(cfg.local.model, "CozyQwen");
+        assert_eq!(cfg.local.model, "CozyQwen-Qwen4-35B-A3B UD-IQ2_XXS");
         assert!(!cfg.privacy.allow_cloud);
     }
 

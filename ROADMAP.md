@@ -7,7 +7,7 @@ M2-T02 A menangani gateway, Q1-T02 B menangani pembanding native, agen utama men
 | Tugas | Dependensi | Pemilik | Teknis | Bukti dan review | Branch | Pengiriman | Keputusan / berikutnya |
 |---|---|---|---|---|---|---|---|
 | M0-T01 Fondasi | — | Utama | VERIFIED | 44a3613 • CI 51078737647 lulus | main | MAIN | Pertahankan baseline |
-| M1-T02 Chat lokal | M0 | Utama + C | VERIFIED | CozyQwen, kedua SHA-256 cocok, alias lama dan SSE menjawab 2+2 dengan 4 | cozy/m2-gateway | LOCAL | Pertahankan kompatibilitas alias |
+| M1-T02 Chat lokal | M0 | Utama + C | VERIFIED | CozyQwen, SHA-256 dan SSE lulus. v0.2.2 nama lengkap cocok di API dan 2 jawaban identitas, 40 tes Rust lulus | cozy/m2-gateway | LOCAL | Pertahankan kompatibilitas alias |
 | M2-T02 Gateway | M1 | A + utama + C | ACTIVE | Compose CPU/GPU config, Go test/vet, Docker TLS listing, 401/403/429 dan restart lulus | cozy/m2-gateway | LOCAL | Staging HTTPS dari host kedua dan isolasi KV |
 | M3-T01 Privasi hybrid | M1 M2 | Utama | TODO | — | — | — | Tunggu M1 M2 |
 | M4-T01 Tools | M1 M3 | Utama | TODO | — | — | — | Tunggu M1 M3 |

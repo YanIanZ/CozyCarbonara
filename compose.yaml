@@ -70,7 +70,7 @@ services:
     profiles: [provision]
     image: cozy-runtime:${COZY_BUILD_ID:-dev}
     pull_policy: never
-    command: ["model","pull","CozyQwen"]
+    command: ["model","pull","CozyQwen-Qwen4-35B-A3B UD-IQ2_XXS"]
     networks: [download]
     volumes: ["models:/cache"]
     mem_limit: 2g

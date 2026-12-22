@@ -7,6 +7,7 @@ mod cli_model;
 mod cloud;
 mod config;
 mod doctor;
+mod identity;
 mod logging;
 mod mock;
 mod models;

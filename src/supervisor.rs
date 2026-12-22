@@ -56,6 +56,50 @@ pub async fn pick_port(start: u16, end: u16) -> anyhow::Result<u16> {
     anyhow::bail!("tidak ada port bebas di rentang {start}..{end}")
 }
 
+pub fn web() -> anyhow::Result<()> {
+    let path = models::resolve_local(models::COZY_QWEN)?;
+    let mut cmd = std::process::Command::new(llama_server_bin());
+    for (key, _) in std::env::vars_os() {
+        if key
+            .to_string_lossy()
+            .to_ascii_uppercase()
+            .starts_with("LLAMA_")
+        {
+            cmd.env_remove(key);
+        }
+    }
+    crate::identity::configure(&mut cmd, &path)?;
+    cmd.args([
+        "--offline",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "18100",
+        "--alias",
+        models::COZY_QWEN,
+        "--ui",
+        "--no-ui-mcp-proxy",
+        "--ctx-size",
+        "2048",
+        "--parallel",
+        "1",
+        "-ngl",
+        "99",
+        "--model",
+    ])
+    .arg(path);
+    #[cfg(unix)]
+    {
+        use std::os::unix::process::CommandExt;
+        Err(cmd.exec().into())
+    }
+    #[cfg(not(unix))]
+    {
+        anyhow::ensure!(cmd.status()?.success(), "llama-server gagal");
+        Ok(())
+    }
+}
+
 impl Supervisor {
     /// Start llama-server with the given model, wait until /health returns 200.
     pub async fn start(
@@ -84,7 +128,7 @@ impl Supervisor {
             }
         }
         if model_alias == models::COZY_QWEN {
-            cmd.args(["--load-mode", "mmap", "--lazy-mode", "on", "--no-repack"]);
+            crate::identity::configure(cmd.as_std_mut(), &model_path)?;
         }
         match cfg.backend {
             crate::config::Backend::Cpu => {

@@ -1,17 +1,18 @@
 [package]
 name = "cozy"
+authors = ["YanIanZ"]
 version.workspace = true
 edition = "2024"
 description = "CozyCarbonara: local-first AI assistant & coding agent"
 license = "MIT OR Apache-2.0"
-repository = "https://github.com/cozycarbonara/cozycarbonara"
+repository = "https://github.com/YanIanZ/CozyCarbonara"
 
 [workspace]
 members = ["xtask"]
 exclude = ["fixtures/rust-bug"]
 
 [workspace.package]
-version = "0.2.1"
+version = "0.2.2"
 edition = "2024"
 license = "MIT OR Apache-2.0"
 
