@@ -1,34 +1,34 @@
-# STATUS — CozyCarbonara
+# Status CozyCarbonara
 
-Satu baris per milestone. Status: TODO, ACTIVE, BLOCKED, VERIFIED.
-Coding yang lolos mock tetap ditandai belum teruji terhadap model asli.
-
-| Milestone | Status | Bukti | Hambatan | Tindakan berikut |
+| Tahap | Teknis | Bukti | Pengiriman | Berikutnya |
 |---|---|---|---|---|
-| M0 — Fondasi & CI | VERIFIED (lokal, remote PUSH_PENDING) | fmt/clippy/test OK (6 tests), smoke init/doctor/version OK, fixture gagal sebelum fix | Belum ada remote git | Push + buka PR saat remote tersedia |
-| M1 — Chat lokal nyata | TODO | - | Belum diimplementasikan | Registry + download + supervisor + chat + serve |
-| M2 — Cloud reproducible | TODO | - | - | Dockerfile, compose, gateway token |
-| M3 — Hybrid & privacy | TODO | - | - | Router + privacy policy |
-| M4 — Coding agent | TODO | - | - | Tools + scheduler |
-| M5 — Adaptive reasoning | TODO | - | - | Effort modes + verifier |
-| M6 — Memory & context | TODO | - | - | SQLite index + context |
-| M7 — Optimization & bench | TODO | - | - | Profiling + suite |
-| M8 — Rilis v1 | TODO | - | - | Packaging + docs |
+| M0 Fondasi | VERIFIED | 44a3613 • CI 51078737647 lulus | MAIN | Pertahankan baseline |
+| M1 Chat lokal | ACTIVE | 22 tes lokal, termasuk reproduksi restart, SSE, cancel dan 429 (mock) | LOCAL | Uji Qwen4 offline setelah verifikasi kedua shard |
+| M2 Gateway | ACTIVE | Compose config dan tes proxy | LOCAL | Uji Docker dan staging |
+| M3 Privasi hybrid | TODO | — | — | Tunggu M1 M2 |
+| M4 Tools | TODO | — | — | Tunggu M1 M3 |
+| M5 Reasoning | TODO | — | — | Tunggu M4 |
+| M6 Memori | TODO | — | — | Tunggu M4 |
+| M7 Profiling | TODO | — | — | Tunggu M5 M6 |
+| M8 Rilis | TODO | — | — | Tunggu M0–M7 |
+| Q0 Audit Qwen4 | VERIFIED | Live inspect c93e56b8, 3 tes fixture, review C atas 25dc0073 | LOCAL | Konfirmasi pada GGUF di Q1 |
+| Q1 Referensi | BLOCKED | Build CPU 25dc0073 dan probe native berhasil | LOCAL | Tunggu dua shard UD-IQ2_XXS |
+| Q2 Hook forward | TODO | — | — | Tunggu Q1 |
+| Q3 Presisi | TODO | — | — | Tunggu Q1 Q2 |
+| Q4 Engram | TODO | — | — | Tunggu Q2 |
+| Q5 Cache expert | TODO | — | — | Tunggu Q2 |
+| Q6 Routing MoE | TODO | — | — | Tunggu Q2 Q5 |
+| Q7 Attention KV | TODO | — | — | Tunggu Q2 |
+| Q8 Kedalaman | TODO | — | — | Tunggu Q2 Q7 |
+| Q9 Logits | TODO | — | — | Tunggu Q1 Q2 |
+| Q10 Evaluasi | TODO | — | — | Tunggu Q3–Q9 M5 |
 
-## Matriks verifikasi
+Basis main v0.1.0 [CI](https://github.com/YanIanZ/CozyCarbonara/actions/runs/51078737647). PR dan approval belum tersedia.
 
-| Item | Status |
+| Verifikasi | Status |
 |---|---|
-| LOCAL_VERIFIED | PENDING (belum ada model asli) |
+| LOCAL_VERIFIED | PENDING |
 | CLOUD_VERIFIED | PENDING |
 | HYBRID_VERIFIED | PENDING |
-| macOS | VERIFIED (build + tests di M2 macOS 27 arm64) |
-| Windows | PENDING (CI belum jalan remote) |
-| Linux | PENDING (CI belum jalan remote) |
-| M2 16 GB | PENDING (belum pengukuran) |
-
-## Versi & Git
-- Versi: 0.1.0
-- Commit: belum ada
-- PR: belum ada (remote belum dikonfigurasi)
-- CI: CI_UNAVAILABLE (belum ada remote)
+| macOS / Windows / Linux | VERIFIED M0 CI saja |
+| M2 16 GB | PENDING |

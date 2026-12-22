@@ -26,11 +26,11 @@ cargo build --release
 
 ```sh
 cozy model search qwen
-cozy model pull qwen3-4b
+cozy model pull qwen4-35b-a3b
 cozy model import ./model.gguf
 cozy model list
-cozy model verify qwen3-4b
-cozy chat --mode local --model qwen3-4b "Jawab singkat dalam bahasa Indonesia"
+cozy model verify qwen4-35b-a3b
+cozy chat --mode local --model qwen4-35b-a3b "Jawab singkat dalam bahasa Indonesia"
 cozy serve --host 127.0.0.1 --port 8080
 cozy cloud check --profile staging
 cozy chat --mode cloud --profile staging "Hitung 17 kali 23"
@@ -62,3 +62,19 @@ Fixture with deterministic bug: `fixtures/rust-bug` (`cargo test` there fails un
 - [Decisions](docs/DECISIONS.md)
 - [Next tasks](docs/NEXT_TASKS.md)
 - [Changelog](CHANGELOG.md)
+
+## Q0 • Qwen4-35B-A3B
+
+Run `cargo run -- research inspect` from macOS, Linux or PowerShell to verify
+the pinned upstream configuration and print the text graph as JSON.
+This requires HTTPS to Hugging Face. It downloads no weights. See
+[the architecture audit](docs/QWEN4.md) for the native symbols, tokenizer,
+Unsloth UD-IQ2_XXS shards and the distinction between source and runtime support.
+Run `cargo test research` offline with cached dependencies.
+
+### Delivery checks
+
+After fetching, use `cargo run -p xtask -- prepare YYYY-MM-DD Q0 "summary" origin/main`.
+Append the previous remote head when revising a PR. Use
+`cargo run -p xtask -- check origin/main` before pushing. A network retry
+reuses the same commit. Check the remote SHA before preparing a new version.
