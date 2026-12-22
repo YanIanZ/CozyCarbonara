@@ -365,12 +365,15 @@ mod tests {
 
     #[test]
     fn models_dir_env_override_absolute_only() {
-        // env mutation is unsafe in edition 2024; single-threaded test scope
-        unsafe { std::env::set_var("COZY_MODELS_DIR", "/tmp/cozy-test-models") };
-        assert_eq!(
-            models_dir().unwrap(),
-            PathBuf::from("/tmp/cozy-test-models")
-        );
+        // env mutation is unsafe in edition 2024; single-threaded test scope.
+        // Use a platform-absolute path so this passes on Windows CI too.
+        let abs = if cfg!(target_os = "windows") {
+            r"C:\tmp\cozy-test-models"
+        } else {
+            "/tmp/cozy-test-models"
+        };
+        unsafe { std::env::set_var("COZY_MODELS_DIR", abs) };
+        assert_eq!(models_dir().unwrap(), PathBuf::from(abs));
         unsafe { std::env::set_var("COZY_MODELS_DIR", "relative/path") };
         let d = models_dir().unwrap();
         assert!(
