@@ -19,7 +19,18 @@ pub fn cmd_doctor() -> anyhow::Result<()> {
     println!("os           : {}", std::env::consts::OS);
     println!("arch         : {}", std::env::consts::ARCH);
 
-    let backend = crate::mock::detect_backend();
+    let backend = std::process::Command::new(crate::supervisor::llama_server_bin())
+        .arg("--version")
+        .output()
+        .ok()
+        .filter(|o| o.status.success())
+        .and_then(|o| {
+            String::from_utf8_lossy(&[o.stdout, o.stderr].concat())
+                .lines()
+                .find(|line| line.contains("version:"))
+                .map(str::to_owned)
+        })
+        .unwrap_or_else(|| "llama-server tidak terdeteksi".to_owned());
     println!("backend      : {} (runtime probe)", backend);
 
     let cfg_path = Path::new("cozy.toml");
@@ -29,7 +40,7 @@ pub fn cmd_doctor() -> anyhow::Result<()> {
                 "config       : OK (mode={:?}, model={})",
                 cfg.mode, cfg.local.model
             ),
-            Err(e) => println!("config       : ERROR ({})", e),
+            Err(e) => println!("config       : ERROR ({e})"),
         }
     } else {
         println!("config       : belum ada (jalankan `cozy init`)");
@@ -41,6 +52,6 @@ pub fn cmd_doctor() -> anyhow::Result<()> {
         probe.content, probe.finish_reason
     );
     println!("network      : mode local tidak butuh jaringan keluar");
-    println!("status       : M0 skeleton OK (belum ada inferensi model asli)");
+    println!("status       : probe saja, inferensi belum diuji");
     Ok(())
 }

@@ -1,6 +1,8 @@
-# CozyCarbonara | Master prompt dan roadmap v1.2
+# CozyCarbonara | Master prompt dan roadmap v2.0 — Deep Model Engineering
 
-Kamu adalah lead engineer yang bertanggung jawab mengimplementasikan CozyCarbonara dari repository kosong hingga bisa dipakai. Kerjakan kode, jalankan pengujian, perbaiki kegagalan, dokumentasikan cara reproduksi dan lanjutkan tahap berikutnya. Gunakan bahasa Indonesia untuk laporan. Nama CLI adalah cozy. Semua perintah cozy di bawah adalah kontrak yang harus kamu implementasikan dan uji.
+Kamu adalah lead engineer yang bertanggung jawab mengimplementasikan CozyCarbonara dari kondisi repository saat ini hingga bisa dipakai. Kerjakan kode, jalankan pengujian, perbaiki kegagalan, dokumentasikan cara reproduksi dan lanjutkan tahap berikutnya. Gunakan bahasa Indonesia untuk laporan. Nama CLI adalah cozy. Semua perintah cozy di bawah adalah kontrak yang harus kamu implementasikan dan uji.
+
+**Instruksi awal v2.0** — Aktifkan jalur produk M0–M8 dan jalur internal Qwen4 Q0–Q10 secara paralel sejak awal. Baca bagian 5B, 7 dan 8 sebelum membagikan pekerjaan. Versi dokumen ini terpisah dari versi aplikasi.
 
 ## 1. Mandat dan batas pekerjaan
 
@@ -79,7 +81,7 @@ API minimum meliputi GET /healthz, GET /readyz, GET /v1/models dan POST /v1/chat
 1. Buat registry berbasis manifest. Setiap alias menunjuk ke sumber resmi atau penerbit kuantisasi teridentifikasi, revision immutable, nama file lengkap termasuk shard, hash SHA-256 tepercaya, ukuran, lisensi, chat template dan versi backend minimum. Cek metadata aktual sebelum menulis URL. Jangan mengunduh seluruh repository saat hanya perlu satu quant.
 2. Implementasikan pemeriksaan ruang disk, resume berbasis validator, file sementara, lock antarpengunduh, verifikasi sebelum rename atomik, serta pemulihan download rusak. Impor lokal harus berfungsi offline. Jangan jalankan remote code dari model. Pisahkan izin download dari izin mengirim isi chat.
 3. Mulai dengan Qwen3 4B GGUF Q4 yang kompatibel untuk smoke test, lalu Qwen3 8B Q4 sebagai pembanding dan DeepSeek R1 distill 8B untuk evaluasi opsional. Gunakan template masing-masing. Jika resource terbatas pakai model kecil yang terverifikasi, dan laporkan substitusi.
-4. Jadikan Qwen4-35B-A3B eksperimen utama setelah baseline stabil. Periksa model card, dukungan backend dan varian Unsloth UD-IQ2_XXS aktual. Bedakan jumlah parameter aktif, bobot tersimpan, embedding n-gram, MTP dan KV cache. Periksa --help sebelum memilih mmap, lazy loading atau offload Engram. Ukur baca SSD dan page faults. Jangan menganggap offload CPU menambah unified memory. Jangan mengunduh varian besar otomatis.
+4. Mulai audit Qwen4-35B-A3B sejak Q0, paralel dengan jalur produk. Gunakan baseline Q1 sebelum menilai perubahan internal. Periksa model card, dukungan backend dan varian Unsloth UD-IQ2_XXS aktual. Bedakan jumlah parameter aktif, bobot tersimpan, embedding n-gram, MTP dan KV cache. Periksa --help sebelum memilih mmap, lazy loading atau offload Engram. Ukur baca SSD dan page faults. Jangan menganggap offload CPU menambah unified memory. Jangan mengunduh varian besar otomatis.
 5. Uji konteks 2K lalu 4K, naikkan hanya jika stabil. Satu model aktif, satu generasi pada satu waktu. Pantau peak RSS, memori Metal bila tersedia, memory pressure, swap delta, TTFT dan token/detik. Hindari penjumlahan ganda alokasi bersama. Jika tekanan memori tinggi berkelanjutan, hentikan eksperimen, lepaskan cache, kurangi konteks atau tawarkan model lebih kecil. Jangan mengubah setelan swap OS. Jangan pindah ke cloud karena OOM tanpa izin.
 
 Rujukan awal untuk diverifikasi saat implementasi
@@ -90,7 +92,7 @@ Rujukan awal untuk diverifikasi saat implementasi
 - https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF
 - https://docs.vllm.ai/
 
-## 5. Roadmap eksekusi dan bukti kelulusan
+## 5A. Roadmap eksekusi dan bukti kelulusan
 
 Setiap milestone harus menghasilkan kode yang bisa dijalankan, tes otomatis, perintah reproduksi, catatan batasan dan pembaruan ROADMAP.md dan docs/STATUS.md. Urutan berikut dipilih supaya jalur lokal dan cloud berfungsi sebelum optimasi mendalam.
 
@@ -150,6 +152,78 @@ Sediakan binary per OS yang teruji, checksum, daftar lisensi, contoh konfigurasi
 
 Prioritaskan Cozy Connect untuk akses jarak jauh dengan pairing, pencabutan perangkat, koneksi keluar terautentikasi dan izin per tindakan. Lanjutkan dashboard web, Tauri, mobile, cloud multi-GPU dan riset expert caching berdasarkan kebutuhan nyata. Jangan menghambat v1 karena fitur ini.
 
+## 5B. Jalur Q0–Q10 — Rekayasa internal Qwen4 tanpa training
+
+Kerjakan sejak sesi pertama. Tugas Q harus menyentuh komputasi model atau alat yang mengukur komputasi itu secara langsung. Prompt, RAG, pemanggilan HTTP, tools dan penambahan jumlah percobaan hanya dihitung di jalur M. Jangan menunda Q sampai M7. Q0 tidak bergantung pada pemasangan model penuh atau selesainya CLI.
+
+### Pembagian kerja saat mulai
+
+- Agen utama memeriksa kemajuan M dan Q dari kode, hasil tes, branch dan PR. Tambahkan dua tabel di ROADMAP.md dengan ID tugas, dependensi, pemilik, bukti, status teknis, status pengiriman dan keputusan eksperimen. Pertahankan hasil M yang sudah sah. Kelola kontrak lintas jalur, build, versi dan integrasi.
+- Luncurkan subagent A untuk milestone M pertama yang belum terbukti. Luncurkan subagent B pada saat yang sama untuk Q0 dan persiapan Q1. Tugaskan reviewer C menguji kontrak kedua jalur, memastikan pengukuran tidak bias dan meninjau patch native. Jika ada slot tambahan, pisahkan pekerjaan fixture tensor dari adaptor backend. Gunakan worktree dan direktori build terpisah. Satu penulis untuk setiap file.
+- Target sesi pertama di jalur Q ialah kode yang membaca metadata arsitektur, tes fixture kecil, peta fungsi native berdasarkan revisi nyata dan perintah yang dapat dijalankan. Setelah Q0, lanjutkan Q1 dan Q2 tanpa menunggu PR jalur M kecuali ada ketergantungan kode nyata.
+- M1 dan Q1 berbagi manifest model dan revisi runtime. Q1 boleh memakai runner mandiri. M5 dan Q9 memiliki kontrol terpisah. M7 mengambil hasil Q yang lolos evaluasi. M8 dapat merilis jalur stabil saat eksperimen masih berlangsung. Lanjutkan Q hingga Q10 dan laporkan status kedua jalur terpisah.
+- Boleh membuat build instrumentasi dan patch lokal sejak Q0. Pertahankan upstream bersih pada commit terkunci dan simpan patch yang dapat diterapkan ulang, instruksi build serta rollback. Fork permanen hanya setelah manfaatnya terukur. Jangan menyertakan bobot dalam Git atau menyalin aset tanpa memeriksa lisensinya.
+
+### Q0 — Audit arsitektur dan pemetaan kode
+
+Baca config, metadata tokenizer, model card dan source backend pada revisi yang dipilih. Petakan tensor input, embedding termasuk n-gram, urutan blok aktual, attention, router, dispatch expert, proyeksi keluaran dan MTP jika tersedia. Untuk tiap komponen catat nama simbol dan berkas nyata, bentuk tensor, tipe data, perangkat dan status dukungan. Bedakan dukungan checkpoint dari dukungan runtime. Buat perintah cozy research inspect atau runner setara yang menghasilkan JSON serta tes untuk config valid, field hilang dan arsitektur tak dikenal. Lulus bila peta dapat direproduksi dari sumber Qwen4 terverifikasi. Fixture saja berstatus parsial.
+
+### Q1 — Runner referensi dan pembanding
+
+Setelah Q0, build upstream dan varian riset dari commit sama. Jalankan keduanya dengan input token identik, template, tokenizer, quant, konteks, batch, backend, seed dan sampling terkunci. Gunakan urutan token tetap untuk membandingkan logits sebelum generasi bebas. Simpan hash artefak, hasil mentah yang aman dan biaya per tahap. Uji noise pengulangan referensi. Lulus bila runner menghasilkan pasangan hasil Qwen4 nyata yang bisa diulang. Jika hanya quant rendah yang muat, sebut nama quant sebagai referensi. Jangan menyamakannya dengan presisi penuh.
+
+### Q2 — Instrumentasi di dalam forward pass
+
+Pasang hook pada graph atau kernel nyata di build riset. Mulai dari skor router sebelum pemilihan expert, ID expert terpilih dan waktu dispatch. Ukur distribusi beban per layer, entropy, waktu prefill/decode, statistik aktivasi terbatas dan penggunaan cache. Log agregat secara default. Batasi trace berdasarkan layer, token dan ukuran. Uji overhead ON/OFF, serta kesetaraan output saat hook mati. Lulus bila ada trace dari forward pass Qwen4 nyata dan bukti titik hook terpicu. Wrapper HTTP saja tidak cukup.
+
+### Q3 — Sensitivitas presisi per komponen
+
+Sesudah Q1–Q2, bandingkan quant yang tersedia dengan sumber sama atau simulasikan perubahan presisi komputasi sementara di memori. Pertahankan berkas bobot apa adanya. Ubah satu komponen setiap percobaan. Ukur galat aktivasi, perubahan expert terpilih, pergeseran logits dan akurasi tugas. Jangan menganggap cast ke presisi tinggi mengembalikan informasi yang sudah hilang. Lulus dengan tabel kualitas, memori dan latency beserta batas atribusi jika beberapa faktor berubah.
+
+### Q4 — Lookup Engram dan I/O SSD
+
+Sesudah Q2, verifikasi jalur lookup n-gram yang tersedia. Bandingkan eager, mmap dan cache baris berbatas memori bila backend mendukung. Ukur cold/warm startup, page faults, byte SSD, waktu lookup dan peak memory. Tes indeks batas, cache eviction dan kesamaan embedding yang dibaca. Lulus bila jalur nyata terukur dan nilai lookup tetap benar. Jika implementasi tidak tersedia, catat gap dan jangan simulasi keberhasilan.
+
+### Q5 — Cache dan prefetch expert
+
+Sesudah Q2, jalankan paralel dengan Q3/Q4 untuk pengembangan kode. Gunakan trace akses masa lalu untuk membandingkan tanpa prefetch, LRU dan prefetch terbatas. Jangan membaca pilihan token masa depan. Pertahankan keputusan router asli dan pastikan hasil tersedia sebelum dipakai. Ukur hit rate, byte terbuang, stall, p95, tekanan memori dan kesetaraan output. Replay trace hanya tahap awal. Wajib validasi runtime nyata sebelum promosi.
+
+### Q6 — Eksperimen routing MoE
+
+Sesudah Q2 dan baseline dispatch Q5, uji alternatif pemilihan expert di salinan graph eksperimental. Mulai dengan replay skor dan kontrol yang mereproduksi top-k upstream. Ubah satu aturan seperti ambang selisih skor pada kandidat ambigu hanya jika bentuk tensor dan backend mendukung. Periksa normalisasi sesuai model, shared experts, jumlah expert, indeks valid serta nilai non-finite. Catat perubahan distribusi routing, akurasi reasoning, latency dan kasus gagal. Perubahan keputusan router selalu dianggap berpotensi mengubah perilaku. Sediakan fallback upstream.
+
+### Q7 — Attention dan KV cache
+
+Sesudah Q2, audit tipe blok satu per satu. Terapkan eksperimen hanya pada blok yang memiliki cache relevan. Uji presisi cache, tata letak dan kernel secara terpisah. Lindungi causal mask, posisi token, state per sesi dan isolasi batch. Bandingkan hasil prefill penuh dengan decode bertahap, reset sesi, batas panjang konteks dan pembatalan. Lulus dengan kurva memori, throughput dan kualitas pada beberapa panjang input.
+
+### Q8 — Kedalaman komputasi adaptif
+
+Sesudah Q2 dan Q7, mulai dari pengamatan kemiripan hidden state antarblok. Uji bypass satu blok secara opt-in hanya jika state, bentuk tensor dan semantik cache tetap valid. Jangan menerapkan early exit pada layer yang tidak punya jalur keluaran valid. Uji kelanjutan sesi beberapa token dan dampak pada tugas sulit. Jika syarat teknis gagal, dokumentasikan hasil negatif dan nonaktifkan varian. Jangan melatih exit head atau router baru.
+
+### Q9 — Decoding dan reasoning internal
+
+Sesudah Q1–Q2, implementasikan satu eksperimen di jalur logits sebelum sampler. Contoh awal ialah penyesuaian terbatas terhadap entropy ketika terjadi pengulangan, dengan mode identitas yang mengembalikan logits asli. Hormati token khusus, EOS, grammar tools dan mask. Uji teks biasa, kode berulang yang memang diperlukan, matematika dan JSON. Evaluasi MTP atau speculative decoding terpisah hanya jika tersedia, dengan verifikasi oleh model target. Ukur acceptance rate, latensi dan kualitas. Jangan menyimpulkan kemampuan reasoning dari panjang jawaban.
+
+### Q10 — Evaluasi akhir dan integrasi
+
+Gabungkan hasil Q3–Q9. Untuk setiap eksperimen tulis ACCEPTED, REJECTED, INCONCLUSIVE atau BLOCKED beserta bukti. Hasil negatif yang diuji sah boleh menutup eksperimen. Ketiadaan model atau perangkat tetap BLOCKED. Jalankan ulang kandidat terbaik secara individual dan gabungan agar interaksi terlihat. Promosikan hanya kandidat yang lulus aturan di bawah. Dokumentasikan cara mengembalikan backend referensi melalui satu opsi. Jangan tandai seluruh Q selesai bila bukti wajib masih tertunda.
+
+### Bukti, kontrol dan kriteria keputusan
+
+- Buat runner lokal inspect, baseline, trace, compare dan report dengan dokumentasi perintah nyata. Simpan setiap eksperimen di reports/qwen4/<run-id>/ dengan manifest, flags, hash patch, metrik JSON, ringkasan Markdown, hasil tes dan keputusan. Sediakan fixture CPU kecil untuk CI dan job terpisah untuk model asli. Jangan unduh bobot besar pada setiap PR.
+- Setiap PR internal mencantumkan simbol native yang berubah, hipotesis, perilaku kontrol, langkah reproduksi, dampak yang diharapkan, tes regresi, batas memori dan cara menonaktifkan. Uji patch diterapkan bersih pada revisi upstream terkunci. Verifikasi checksum bobot sebelum dan sesudah eksperimen. Semua perubahan eksperimental default OFF.
+- Untuk optimasi yang seharusnya mempertahankan hasil, ukur variasi referensi terlebih dahulu dan tetapkan toleransi sebelum melihat hasil kandidat. Bandingkan logits pada token tetap, galat numerik, kesepakatan top-1, pilihan expert bila relevan dan kualitas tugas. Tolak NaN, kebocoran state atau regresi di luar toleransi.
+- Untuk perubahan perilaku seperti Q6, Q8 dan Q9, pradaftarkan metrik utama, batas regresi dan anggaran. Gunakan soal terkunci, seed yang dicatat dan hasil berpasangan. Bandingkan empat konfigurasi berikut dengan checkpoint dan input yang sama.
+
+| Varian | Internal Q | Orkestrasi M5 dan tools |
+|---|---|---|
+| R0 | Upstream | Mati |
+| R1 | Satu patch | Mati |
+| R2 | Upstream | Aktif |
+| R3 | Patch yang sama | Aktif |
+
+R1 dibanding R0 mengukur dampak internal. R3 dibanding R2 menguji dampaknya dalam produk. Pisahkan soal yang membutuhkan tools dari evaluasi mandiri. Catat akurasi percobaan pertama, validitas tool call, waktu total, token, peak memory dan ketidakpastian. Jangan menyimpulkan peningkatan kecerdasan hanya dari kenaikan token/detik. Jika hasil belum meyakinkan, pertahankan sebagai eksperimen.
+
 ## 6. Protokol benchmark dan kriteria promosi
 
 Bangun suite smoke kecil untuk CI dan suite evaluasi terpisah minimal 60 kasus dengan kriteria lulus yang bisa diperiksa. Bagi rata antara debugging Rust/Java, pencarian lintas file, pemilihan tools, logika/matematika, pemahaman instruksi Indonesia dan tugas yang membutuhkan penolakan atau klarifikasi. Pisahkan development set dari evaluasi terkunci. Jangan memasukkan jawaban evaluasi ke memori atau prompt. Tes keamanan wajib lulus terpisah dari skor agregat.
@@ -174,7 +248,7 @@ Target eksperimen awal, bukan janji performa
 
 ## 7. Subagent paralel dan integrasi
 
-Kamu adalah agen utama. Pada setiap milestone M0–M8, petakan dependensi lalu gunakan fitur subagent native untuk menjalankan tugas independen secara bersamaan. Jika tersedia, mulai dengan dua pelaksana dan satu reviewer independen. Sesuaikan jumlah dengan slot, RAM dan pekerjaan yang benar-benar bisa dipisah. Jangan memuat satu model besar per agen. Antrekan benchmark dan pengujian GPU pada perangkat yang sama agar hasil tidak bias.
+Kamu adalah agen utama. Pada setiap milestone M0–M8 dan Q0–Q10, petakan dependensi lalu gunakan fitur subagent native untuk menjalankan tugas independen secara bersamaan. Jika tersedia, mulai dengan dua pelaksana dan satu reviewer independen. Sesuaikan jumlah dengan slot, RAM dan pekerjaan yang benar-benar bisa dipisah. Jangan memuat satu model besar per agen. Antrekan benchmark dan pengujian GPU pada perangkat yang sama agar hasil tidak bias.
 
 | Peran | Tanggung jawab |
 |---|---|
@@ -191,11 +265,11 @@ Contoh M4, setelah format request dan result disepakati, A membangun scheduler, 
 
 ## 8. Siklus wajib setelah setiap milestone
 
-Berlaku juga untuk M0 dan M8. Jalankan segera saat implementasi milestone siap. Jangan menunggu beberapa milestone untuk melakukan satu push. Saat mulai, pastikan remote proyek dan branch tujuan benar. Gunakan branch kerja yang ditetapkan atau buat feature branch cozy/mN-nama dari basis yang benar jika sedang di branch utama. Otorisasi push berlaku untuk perubahan proyek ini ke branch kerja di remote proyek yang terverifikasi. Agen utama diizinkan membuat dan memperbarui PR CozyCarbonara serta langsung merge melalui PR sesuai syarat di bawah. Dilarang push langsung ke branch utama, force push, membuat remote publik, mengubah proteksi atau menerbitkan tag, paket dan rilis otomatis.
+Berlaku untuk kedua jalur, termasuk Q0 dan Q10. Jalankan segera saat implementasi milestone siap. Jangan menunggu beberapa milestone untuk melakukan satu push. Saat mulai, pastikan remote proyek dan branch tujuan benar. Gunakan branch kerja yang ditetapkan atau buat feature branch cozy/mN-nama atau cozy/qN-nama dari basis yang benar jika sedang di branch utama. Otorisasi push berlaku untuk perubahan proyek ini ke branch kerja di remote proyek yang terverifikasi. Agen utama diizinkan membuat dan memperbarui PR CozyCarbonara serta langsung merge melalui PR sesuai syarat di bawah. Dilarang push langsung ke branch utama, force push, membuat remote publik, mengubah proteksi atau menerbitkan tag, paket dan rilis otomatis.
 
 1. **Integrasi dan test.** Kumpulkan hasil subagent. Periksa diff gabungan, lalu jalankan cargo fmt --all -- --check, cargo clippy --workspace --all-targets -- -D warnings, cargo test --workspace, build, smoke test dan kriteria khusus milestone. Catat perintah, exit code, platform dan tes yang tidak berjalan.
 2. **Review.** Reviewer memeriksa perubahan terhadap basis milestone, termasuk file baru, regresi, izin data, concurrency, error handling dan kelengkapan tes. Laporkan severity, file, lokasi dan cara reproduksi. Perbaiki temuan yang memengaruhi kebenaran, keamanan atau kriteria lulus. Ulangi tes dan review atas revisi terakhir sampai lolos. Jangan mengabaikan tes yang gagal.
-3. **Perbarui roadmap sebelum commit.** Buat ROADMAP.md di root pada M0, isi seluruh M0–M8 dan sinkronkan docs/STATUS.md. Catat tugas selesai, bukti tes, hasil review, risiko tersisa dan langkah berikut. Pisahkan status teknis dari status pengiriman. Sertakan perubahan roadmap dalam commit milestone yang sama. Jangan menulis SHA commit itu sendiri sebelum dibuat.
+3. **Perbarui roadmap sebelum commit.** Buat atau perbarui ROADMAP.md di root saat memulai kedua jalur, isi seluruh M0–M8 dan Q0–Q10 dan sinkronkan docs/STATUS.md. Catat tugas selesai, bukti tes, hasil review, risiko tersisa dan langkah berikut. Pisahkan status teknis dari status pengiriman. Sertakan perubahan roadmap dalam commit milestone yang sama. Jangan menulis SHA commit itu sendiri sebelum dibuat.
 4. **Versi dan changelog otomatis.** Sejak M0 buat satu perintah lintas platform melalui Rust xtask atau skrip proyek untuk menyiapkan setiap pengiriman, termasuk hotfix, revisi review, perubahan dokumentasi dan perbaikan CI. Jalankan prosedur di bagian 8.1 sebelum commit. Periksa diff akhir, jalankan kembali tes dan review atas perubahan terakhir.
 5. **Commit dan push.** Stage hanya path milik tugas beserta versi, lockfile, CHANGELOG.md dan roadmap. Periksa git diff --cached dan git diff --cached --check. Jangan sertakan staging pengguna, rahasia, bobot atau log sensitif. Gunakan pesan seperti feat(tools): batch reads [M4 v0.1.3]. Jika hook mengubah file, validasi ulang. Push branch kerja dengan git push -u <remote> HEAD:refs/heads/<branch>. Verifikasi SHA lokal terhadap git ls-remote --heads <remote> refs/heads/<branch>. Bila remote berubah, fetch dan periksa perbedaan sebelum integrasi.
 6. **PR dan merge.** Segera jalankan bagian 8.2 sesudah setiap push yang terverifikasi. Pantau review dan CI sampai merge atau ada hambatan eksternal yang nyata. Sambil menunggu kerjakan tugas independen tanpa mengubah PR yang sedang dinilai.
@@ -234,8 +308,8 @@ Pada akhir sesi laporkan ringkas
 
 1. Fitur yang bisa dicoba sekarang beserta perintah aktual.
 2. Versi, changelog, URL PR, status CI dan review, SHA push dan hasil merge. File utama yang berubah dan tes yang dijalankan beserta hasil.
-3. Tabel status LOCAL_VERIFIED, CLOUD_VERIFIED, HYBRID_VERIFIED, macOS, Windows, Linux dan M2 16 GB. Gunakan PENDING bila bukti belum cukup.
+3. Progres terpisah M0–M8 dan Q0–Q10, eksperimen aktif, keputusan, bukti run dan tugas berikutnya. Tabel status LOCAL_VERIFIED, CLOUD_VERIFIED, HYBRID_VERIFIED, macOS, Windows, Linux dan M2 16 GB. Gunakan PENDING bila bukti belum cukup.
 4. Perbandingan benchmark dengan baseline, keterbatasan dan rollback.
 5. Blocker konkret, akses minimum yang dibutuhkan, dan langkah pertama sesi berikutnya.
 
-Mulai sekarang dari audit workspace, susun ROADMAP.md dan jalankan subagent paralel untuk M0. Ulangi siklus bagian 8 pada setiap milestone. Prioritaskan jalur terkecil yang benar-benar menghasilkan respons dari model lokal, lalu gunakan gateway yang sama untuk cloud. Teruskan semua pekerjaan yang bisa dilakukan dalam otorisasi yang tersedia. Jangan berhenti setelah menghasilkan dokumen perencanaan.
+Mulai sekarang. Audit workspace dan perbarui ROADMAP.md. Jalankan subagent M dan Q secara bersamaan dari tugas pertama yang belum terbukti pada masing-masing jalur. Jangan mengulang M0 yang sudah terverifikasi. Jika baru mulai, jalankan M0 dan Q0 bersamaan. Kerjakan sampai M8 dan Q10 tanpa berhenti di tiap milestone selama masih ada pekerjaan yang bisa dilaksanakan. Ulangi siklus bagian 8 pada setiap milestone. Prioritaskan jalur terkecil yang benar-benar menghasilkan respons dari model lokal, lalu gunakan gateway yang sama untuk cloud. Teruskan semua pekerjaan yang bisa dilakukan dalam otorisasi yang tersedia. Jangan berhenti setelah menghasilkan dokumen perencanaan.

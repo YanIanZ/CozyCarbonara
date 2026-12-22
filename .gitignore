@@ -3,3 +3,5 @@
 cozy.toml
 *.gguf
 reports/*.raw
+
+.env

@@ -1,0 +1,138 @@
+{
+  "model_id": "Qwen/Qwen4-35B-A3B",
+  "source": "https://huggingface.co/Qwen/Qwen4-35B-A3B/raw/c93e56b88723044caa5fb44d752795e41f7a0cc8/config.json",
+  "config_sha256": "14f1a7430d1af641c545ad54bff3c0541994dc5a8061cd58245ff6f484a0b1ba",
+  "llama_cpp_revision": "25dc0073802b2549099074cd56ed7d91e32e1f95",
+  "architecture": "Qwen4MoeForConditionalGeneration",
+  "layer_types": [
+    "linear_attention",
+    "linear_attention",
+    "linear_attention",
+    "full_attention",
+    "linear_attention",
+    "linear_attention",
+    "linear_attention",
+    "full_attention",
+    "linear_attention",
+    "linear_attention",
+    "linear_attention",
+    "full_attention",
+    "linear_attention",
+    "linear_attention",
+    "linear_attention",
+    "full_attention",
+    "linear_attention",
+    "linear_attention",
+    "linear_attention",
+    "full_attention",
+    "linear_attention",
+    "linear_attention",
+    "linear_attention",
+    "full_attention",
+    "linear_attention",
+    "linear_attention",
+    "linear_attention",
+    "full_attention",
+    "linear_attention",
+    "linear_attention",
+    "linear_attention",
+    "full_attention",
+    "linear_attention",
+    "linear_attention",
+    "linear_attention",
+    "full_attention",
+    "linear_attention",
+    "linear_attention",
+    "linear_attention",
+    "full_attention"
+  ],
+  "ple_zero_based_layer": 1,
+  "checkpoint_default_dtype": "bfloat16",
+  "components": [
+    {
+      "name": "input_embeddings",
+      "source_ref": "src/models/qwen4exp.cpp graph::graph / build_inp_embd",
+      "tensor_shape": "[T] -> [2048,T]",
+      "dtype": "i32 IDs / GGUF-dependent weights",
+      "device": "unmeasured",
+      "runtime_status": "source-only"
+    },
+    {
+      "name": "hyper_connection",
+      "source_ref": "src/models/qwen4exp.cpp graph::build_hc_mix",
+      "tensor_shape": "[2048,4,T] -> [2048,T]",
+      "dtype": "runtime-dependent",
+      "device": "unmeasured",
+      "runtime_status": "source-only"
+    },
+    {
+      "name": "ngram",
+      "source_ref": "src/models/qwen4exp.cpp llm_graph_input_qwen4exp_ple::set_input / graph::build_inp_ple",
+      "tensor_shape": "[16*T] -> [16*row_dim,T]",
+      "dtype": "i32 rows / GGUF-dependent weights",
+      "device": "unmeasured",
+      "runtime_status": "source-only"
+    },
+    {
+      "name": "linear_attention",
+      "source_ref": "src/models/qwen4exp.cpp graph::build_layer_attn_linear",
+      "tensor_shape": "Q,K [128,16,T], V [128,32,T]",
+      "dtype": "runtime-dependent",
+      "device": "unmeasured",
+      "runtime_status": "source-only"
+    },
+    {
+      "name": "sparse_attention",
+      "source_ref": "src/models/qwen4exp.cpp graph::build_layer_attn / graph::build_attn_qsa",
+      "tensor_shape": "Q [256,16,T], K,V [256,2,T]",
+      "dtype": "runtime-dependent",
+      "device": "unmeasured",
+      "runtime_status": "source-only"
+    },
+    {
+      "name": "moe_router",
+      "source_ref": "src/llama-graph.cpp llm_graph_context::build_moe_ffn / ggml_argsort_top_k",
+      "tensor_shape": "[256,T] -> [8,T]",
+      "dtype": "i32 expert IDs",
+      "device": "unmeasured",
+      "runtime_status": "source-only"
+    },
+    {
+      "name": "expert_ffn",
+      "source_ref": "src/llama-graph.cpp llm_graph_context::build_lora_mm_id / ggml_mul_mat_id_ext",
+      "tensor_shape": "[2048,512,256] up -> [2048,8,T] down",
+      "dtype": "GGUF-dependent weights",
+      "device": "unmeasured",
+      "runtime_status": "source-only"
+    },
+    {
+      "name": "shared_expert",
+      "source_ref": "src/models/qwen4exp.cpp graph::build_layer_ffn",
+      "tensor_shape": "[2048,T] -> [512,T] -> [2048,T]",
+      "dtype": "GGUF-dependent weights",
+      "device": "unmeasured",
+      "runtime_status": "source-only"
+    },
+    {
+      "name": "output_head",
+      "source_ref": "src/models/qwen4exp.cpp graph::graph / build_lora_mm",
+      "tensor_shape": "[2048,N] -> [248320,N]",
+      "dtype": "f32 API logits",
+      "device": "unmeasured",
+      "runtime_status": "source-only"
+    },
+    {
+      "name": "mtp_head",
+      "source_ref": "src/models/qwen4exp.cpp graph_mtp::graph_mtp",
+      "tensor_shape": "1 layer(s) -> [248320,N]",
+      "dtype": "f32 API logits",
+      "device": "unmeasured",
+      "runtime_status": "source-only"
+    }
+  ],
+  "notes": [
+    "T = tokens, N = output rows, row_dim from GGUF. Source audit only.",
+    "Qwen4Tokenizer EOS 248046, text_config EOS 248044. See docs/QWEN4.md.",
+    "Softmax, normalized selected weights and separate sigmoid-gated shared expert."
+  ]
+}

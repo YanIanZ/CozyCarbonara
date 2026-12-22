@@ -4,6 +4,7 @@ use std::path::Path;
 #[derive(Debug, Serialize, Deserialize, Clone)]
 #[serde(deny_unknown_fields)]
 pub struct Config {
+    #[serde(default)]
     pub mode: Mode,
     #[serde(default)]
     pub local: LocalConfig,
@@ -17,9 +18,10 @@ pub struct Config {
     pub tools: ToolsConfig,
 }
 
-#[derive(Debug, Serialize, Deserialize, Clone, PartialEq)]
+#[derive(Debug, Serialize, Deserialize, Clone, Default, PartialEq)]
 #[serde(rename_all = "lowercase")]
 pub enum Mode {
+    #[default]
     Local,
     Cloud,
     Hybrid,
@@ -50,10 +52,10 @@ impl Default for LocalConfig {
 }
 
 fn default_model() -> String {
-    "qwen3-4b".to_string()
+    "qwen4-35b-a3b".to_string()
 }
 fn default_context() -> u32 {
-    4096
+    2048
 }
 fn default_parallel() -> u32 {
     1
@@ -129,7 +131,8 @@ fn default_max_tool_calls() -> u32 {
     8
 }
 fn default_timeout() -> u64 {
-    120
+    // Qwen4-35B-A3B on CPU (mmap, 4 threads): ~25 s prompt + ~50 s short decode.
+    600
 }
 
 #[derive(Debug, Serialize, Deserialize, Clone)]
@@ -157,12 +160,39 @@ fn default_parallel_writes() -> u32 {
     1
 }
 
+impl Default for Config {
+    fn default() -> Self {
+        toml::from_str(Config::default_toml()).expect("default toml valid")
+    }
+}
+
 impl Config {
+    pub fn current() -> anyhow::Result<Self> {
+        let path = Path::new("cozy.toml");
+        let mut cfg = if path.try_exists()? {
+            Self::load(path)
+        } else {
+            Ok(Self::default())
+        }?;
+        if let Ok(m) = std::env::var("COZY_MODEL")
+            && !m.trim().is_empty()
+        {
+            cfg.local.model = m;
+        }
+        Ok(cfg)
+    }
+
     pub fn load(path: &Path) -> anyhow::Result<Self> {
         let raw = std::fs::read_to_string(path)
             .map_err(|e| anyhow::anyhow!("gagal baca {}: {}", path.display(), e))?;
         let cfg: Config = toml::from_str(&raw)
             .map_err(|e| anyhow::anyhow!("konfigurasi tidak valid di {}: {}", path.display(), e))?;
+        anyhow::ensure!(
+            (1..=4096).contains(&cfg.local.context)
+                && cfg.local.parallel_sequences == 1
+                && (1..=3600).contains(&cfg.reasoning.timeout_seconds),
+            "context 1..4096, parallel_sequences 1, timeout 1..3600"
+        );
         Ok(cfg)
     }
 
@@ -171,8 +201,8 @@ impl Config {
 mode = "local"
 
 [local]
-model = "qwen3-4b"
-context = 4096
+model = "qwen4-35b-a3b"
+context = 2048
 parallel_sequences = 1
 backend = "auto"
 
@@ -189,7 +219,7 @@ allow_telemetry = false
 effort = "auto"
 max_attempts = 2
 max_tool_calls = 8
-timeout_seconds = 120
+timeout_seconds = 600
 
 [tools]
 parallel_reads = 4
@@ -203,10 +233,20 @@ mod tests {
     use super::*;
 
     #[test]
+    fn cozy_model_env_overrides_local_model() {
+        unsafe { std::env::set_var("COZY_MODEL", "qwen3-4b") };
+        let cfg = Config::current().unwrap();
+        assert_eq!(cfg.local.model, "qwen3-4b");
+        unsafe { std::env::remove_var("COZY_MODEL") };
+        let cfg2 = Config::current().unwrap();
+        assert_eq!(cfg2.local.model, "qwen4-35b-a3b");
+    }
+
+    #[test]
     fn parses_default_example() {
         let cfg: Config = toml::from_str(Config::default_toml()).unwrap();
         assert_eq!(cfg.mode, Mode::Local);
-        assert_eq!(cfg.local.model, "qwen3-4b");
+        assert_eq!(cfg.local.model, "qwen4-35b-a3b");
         assert!(!cfg.privacy.allow_cloud);
     }
 

@@ -1,11 +1,18 @@
 // CozyCarbonara CLI entrypoint.
-// M0: init + doctor + smoke command skeleton.
+// M1: init, doctor, model registry ops, local chat, serve.
 
+mod chat;
 mod cli;
+mod cli_model;
+mod cloud;
 mod config;
 mod doctor;
 mod logging;
 mod mock;
+mod models;
+mod research;
+mod server;
+mod supervisor;
 
 use clap::Parser;
 use cli::Cli;

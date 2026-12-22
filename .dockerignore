@@ -1,0 +1,14 @@
+**
+!Cargo.toml
+!Cargo.lock
+!src/
+!src/**/*.rs
+!xtask/
+!xtask/Cargo.toml
+!xtask/src/
+!xtask/src/**/*.rs
+!deployment/
+!deployment/local.toml
+!deployment/gateway/
+!deployment/gateway/*.go
+!deployment/gateway/go.mod

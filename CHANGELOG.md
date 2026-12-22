@@ -3,6 +3,42 @@
 All notable changes to CozyCarbonara are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/); versioning uses SemVer.
 
+## [0.2.0] — 2026-12-22
+
+### Milestone: M1 — Local Inference + Q0 — Qwen4 Architecture Audit
+
+### Added
+- `cozy model search|pull|import|list|verify` — GGUF model registry with 3 entries
+  (qwen3-4b, qwen3-8b, qwen4-35b-a3b UD-IQ2_XXS 2 shards).
+- Downloader with resume (HTTP Range), flock-based double-download prevention,
+  disk-space check, SHA-256 + size verification before atomic rename.
+- `Supervisor` — spawns llama-server (homebrew) on loopback with `--offline`,
+  `--mlock`, kill_on_drop, /health startup probe (120 s bound), SIGTERM stop.
+- `cozy chat --mode local` — real local inference through the supervisor.
+- `cozy serve` — Axum HTTP API: `/healthz`, `/readyz`, `/v1/models`,
+  `/v1/chat/completions` (non-streaming + SSE), loopback-only, single-flight
+  semaphore, request-id header, auto-start supervisor on first chat request.
+- `COZY_MODELS_DIR` env override (absolute path only) for large model caches.
+- `COZY_MODEL` env override for the default local model.
+- `cozy research inspect <model>` (Q0) — pinned-revision architecture audit of
+  Qwen/Qwen4-35B-A3B: config SHA-256 verified, 10-component map
+  (hyper-connection, n-gram, linear+sparse attention, MoE router 256→8, shared
+  expert, output head, MTP), all `source-only` until runtime verification.
+- Error logging on serve forward failures (`forward failed: {e:#}`).
+
+### Verified
+- chat CLI qwen3-4b answers correctly ("Ibu kota Indonesia adalah **Jakarta**").
+- API non-streaming + SSE streaming through qwen3-4b.
+- Offline proof: 0 non-loopback connections during a chat run (lsof sampling);
+  llama-server runs with `--offline`.
+- 31 tests pass (28 unit + 2 smoke + 1 doc); clippy `-D warnings` clean; fmt clean.
+
+### Known limitations
+- Qwen4-35B-A3B download in progress (UD-IQ2_XXS, 2 shards, 23.4 GB); chat on
+  Qwen4 verified in a follow-up.
+- Cloud mode blocked until privacy opt-in (M2).
+- Windows/Linux runtime untested (CI only).
+
 ## [0.1.0] — 2026-12-22
 
 ### Milestone: M0 — Foundation and CI

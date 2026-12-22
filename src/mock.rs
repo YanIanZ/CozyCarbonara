@@ -1,14 +1,5 @@
 // Mock provider: deterministic, offline, no network. M0 placeholder for M1 real inference.
 
-pub fn detect_backend() -> &'static str {
-    // M0: compile-time target only. M1 performs a real runtime probe.
-    if cfg!(target_os = "macos") {
-        "metal(auto-detect-pending)"
-    } else {
-        "cpu(auto-detect-pending)"
-    }
-}
-
 #[derive(Debug, Clone)]
 pub struct MockResponse {
     pub content: String,
