@@ -1,13 +1,14 @@
 # Staging privat M2
 
 **CLOUD_PENDING.** Paket ini menargetkan satu host Linux x86_64 staging berizin.
-Belum ada bukti image berjalan, alokasi GPU, sertifikat staging, atau respons
-model dari host kedua. Jangan menjalankan stack 32 GiB ini di M2 16 GB.
+Uji paket lokal tanpa bobot tidak mencakup GPU, sertifikat staging atau inferensi
+dari host kedua. Gunakan host dengan RAM memadai untuk inferensi container.
 
-Klien → terowongan SSH → TLS 1.3 pada loopback host port 8443 → proxy
+Klien → terowongan SSH → NGINX TCP pada loopback host port 8443 → TLS 1.3 di proxy
 `deployment/gateway` → `cozy serve` di 127.0.0.1:8080 → satu anak
 `llama-server` dengan kunci sementara. Proxy dan runtime berbagi namespace
-jaringan Docker internal. Hanya port TLS yang dipetakan ke loopback host.
+jaringan Docker internal. Ingress UID 10003 meneruskan TCP ke runtime:8443 tanpa
+membaca kunci TLS. Hanya ingress terhubung ke jaringan frontend.
 Gateway memakai alamat upstream tetap, tanpa proxy dari environment.
 Proxy berjalan sebagai UID 10002 dan runtime sebagai UID 10001. Root filesystem
 read-only. Akses volume model saat melayani hanya baca.
@@ -59,24 +60,30 @@ Duplikat digest atau format salah memicu 503. Pencabutan memblokir permintaan
 baru. Untuk memutus stream aktif atau mengganti sertifikat, restart edge.
 
 ```sh
+docker compose pull ingress
 docker compose build runtime edge
 docker compose --profile provision run --rm --no-deps provision
-docker compose --profile provision run --rm --no-deps provision model verify qwen4-35b-a3b
-docker compose up -d --no-build --pull never runtime edge
+docker compose --profile provision run --rm --no-deps provision model verify CozyQwen
+docker compose up -d --no-build --pull never runtime edge ingress
 docker compose ps
 docker compose images
-docker compose logs --tail=50 runtime edge
+docker compose logs --tail=50 runtime edge ingress
 ```
 
 Langkah provision adalah unduhan manual terpisah melalui jaringan download.
 Jalankan hanya sesudah persetujuan unduh. Satu-satunya target inferensi
-adalah Unsloth Qwen4-35B-A3B UD-IQ2_XXS, konteks 2048. Jangan menjalankan
-provision bersamaan dengan inferensi. Untuk NVIDIA gunakan driver dan
+adalah `CozyQwen` (Unsloth Qwen4-35B-A3B UD-IQ2_XXS, konteks 2048).
+Klien staging memilih `CozyQwen` dari `/v1/models`. Untuk kompatibilitas
+dengan server lama, klien memakai `qwen4-35b-a3b` jika hanya ID lama yang
+tersedia untuk model ini. Jika keduanya tidak terdaftar, pesan tidak dikirim.
+
+Jangan menjalankan provision bersamaan dengan inferensi. Untuk NVIDIA gunakan driver dan
 container toolkit yang cocok CUDA 12.8, tambahkan
 `-f compose.yaml -f compose.gpu.yaml` setelah setiap `docker compose`.
 Periksa dukungan perangkat dan konsumsi memori secara terpisah di host.
 Override ini membangun CUDA dan meminta satu perangkat. Supervisor saat ini
-memakai `-ngl 0` untuk Qwen4 auto. Offload GPU belum aktif.
+meminta `-ngl 99` untuk CozyQwen pada mode auto. Periksa log runtime untuk
+memastikan jumlah layer yang benar-benar dipindahkan ke GPU.
 
 ## Smoke dari host kedua
 
@@ -101,7 +108,7 @@ base=https://staging.example.invalid:9443
 staging_request "$base/healthz"
 staging_request "$base/v1/models"
 staging_request "$base/v1/chat/completions" -H 'Content-Type: application/json' \
-  -d '{"model":"qwen4-35b-a3b","messages":[{"role":"user","content":"Hitung 17 kali 23"}],"max_tokens":128}'
+  -d '{"model":"CozyQwen","messages":[{"role":"user","content":"Hitung 17 kali 23"}],"max_tokens":128}'
 staging_request "$base/readyz"
 ```
 
@@ -109,7 +116,7 @@ Ulangi dengan `"stream":true` dan curl `-N`. Catat HTTP, versi, status TLS,
 hash model, ID image, hasil dan durasi tanpa token. Uji tanpa Authorization
 (401), read untuk POST (403), token dicabut (401), beban >1 MiB (413),
 kuota habis atau slot sibuk (429), timeout (504 sebelum header), lalu
-`docker compose restart runtime edge` dan ulangi smoke. Docker healthcheck
+`docker compose restart runtime edge ingress` dan ulangi smoke. Docker healthcheck
 hanya membuktikan HTTP lokal. Hasil dari klien kedua diperlukan sebelum
 menulis CLOUD_VERIFIED.
 
@@ -131,6 +138,7 @@ Simpan image sebelumnya dengan `docker image save`. Untuk pemulihan, pulihkan
 volume sesuai nama project dan kepemilikan UID, atau lakukan provision manual.
 Jalankan verify kembali sebelum startup. Upgrade menggunakan COZY_BUILD_ID
 baru. Jika smoke gagal, hentikan stack, pulihkan revisi Compose dan konfigurasi,
+pulihkan deployment/ingress.conf dan image ingress yang cocok,
 muat image lama dengan `docker image load`, gunakan ID sebelumnya,
 jalankan up dengan `--no-build --pull never` dan ulangi smoke. Teardown
 dengan down dan tutup terowongan. Cabut kunci staging setelah pengujian.

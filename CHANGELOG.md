@@ -3,6 +3,14 @@
 All notable changes to CozyCarbonara are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/); versioning uses SemVer.
 
+## [0.2.1] — 2026-12-23
+
+### M2 / Q1 / Q2 — CozyQwen
+
+- Expose Qwen4-35B-A3B as CozyQwen locally and through the gateway. Existing aliases and cached shards remain valid.
+- Add a loopback browser launcher, fixed-token logits comparison and opt-in CPU router tracing. Keep the production backend unchanged.
+- Restore version checks and isolate environment tests. Deploy the new ingress service alongside runtime and edge for loopback TLS.
+
 ## [0.2.0] — 2026-12-22
 
 ### Milestone: M1 — Local Inference + Q0 — Qwen4 Architecture Audit

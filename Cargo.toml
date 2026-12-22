@@ -1,6 +1,6 @@
 [package]
 name = "cozy"
-version = "0.2.0"
+version.workspace = true
 edition = "2024"
 description = "CozyCarbonara: local-first AI assistant & coding agent"
 license = "MIT OR Apache-2.0"
@@ -11,7 +11,7 @@ members = ["xtask"]
 exclude = ["fixtures/rust-bug"]
 
 [workspace.package]
-version = "0.2.0"
+version = "0.2.1"
 edition = "2024"
 license = "MIT OR Apache-2.0"
 

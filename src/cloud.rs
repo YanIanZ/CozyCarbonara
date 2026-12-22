@@ -1,12 +1,12 @@
 //! Explicit public chat only. Never infer consent from model availability.
 //! The URL pin lives outside the workspace because cozy.toml may be untrusted.
 use crate::config::Config;
+use crate::models::registry::{COZY_QWEN, LEGACY_QWEN4};
 use anyhow::{Result, anyhow, ensure};
 use reqwest::{Client, Url, redirect::Policy};
 use serde_json::{Value, json};
 use std::{env, time::Duration};
 
-const MODEL: &str = "qwen4-35b-a3b";
 const TOKEN: &str = "COZY_STAGING_TOKEN";
 const MAX_RESPONSE: usize = 1024 * 1024;
 
@@ -204,6 +204,18 @@ async fn exchange(cfg: &Config, url: Url, text: Option<&str>) -> Result<()> {
     request_model(&client, &url, text, || credential(cfg, &url)).await
 }
 
+fn staging_model(listing: &Value) -> Result<&'static str> {
+    // Prefer the public name even when an older server lists its legacy ID first.
+    [COZY_QWEN, LEGACY_QWEN4]
+        .into_iter()
+        .find(|id| {
+            listing["data"]
+                .as_array()
+                .is_some_and(|items| items.iter().any(|model| model["id"].as_str() == Some(*id)))
+        })
+        .ok_or_else(|| anyhow!("model {COZY_QWEN} staging tidak tersedia"))
+}
+
 async fn request_model(
     client: &Client,
     url: &Url,
@@ -212,19 +224,14 @@ async fn request_model(
 ) -> Result<()> {
     let token = authorize()?;
     let listing = receive(client.get(url.join("/v1/models")?).bearer_auth(&token)).await?;
-    ensure!(
-        listing["data"]
-            .as_array()
-            .is_some_and(|items| items.iter().any(|m| m["id"] == MODEL)),
-        "model Qwen4 staging tidak tersedia"
-    );
+    let model = staging_model(&listing)?;
     if let Some(public) = text {
         let next_token = authorize()?;
         ensure!(
             next_token == token && !public.contains(&token),
             "izin berubah atau pesan ditolak"
         );
-        let body = json!({"model":MODEL,"messages":[{"role":"user","content":public}],"stream":false,"max_tokens":512});
+        let body = json!({"model":model,"messages":[{"role":"user","content":public}],"stream":false,"max_tokens":512});
         let response = receive(
             client
                 .post(url.join("/v1/chat/completions")?)
@@ -244,7 +251,7 @@ async fn request_model(
                 .collect::<String>()
         );
     } else {
-        println!("staging: {MODEL} terdaftar, inferensi belum diuji");
+        println!("staging: {model} terdaftar, inferensi belum diuji");
     }
     Ok(())
 }
@@ -367,6 +374,16 @@ mod tests {
         assert_eq!(result.unwrap_err().to_string(), "HTTP 429");
     }
 
+    #[test]
+    fn staging_prefers_cozyqwen_and_only_accepts_its_legacy_id_as_fallback() {
+        let both = json!({"data":[{"id":"qwen4-35b-a3b"},{"id":"CozyQwen"}]});
+        assert_eq!(staging_model(&both).unwrap(), "CozyQwen");
+        let legacy = json!({"data":[{"id":"qwen4-35b-a3b"}]});
+        assert_eq!(staging_model(&legacy).unwrap(), "qwen4-35b-a3b");
+        assert!(staging_model(&json!({"data":[{"id":"qwen3-4b"}]})).is_err());
+        assert!(staging_model(&json!({"data":null})).is_err());
+    }
+
     #[tokio::test]
     async fn mock_staging_rechecks_consent_before_chat() {
         use axum::{
@@ -383,11 +400,12 @@ mod tests {
         let app = Router::new()
             .route(
                 "/v1/models",
-                get(|| async { Json(json!({"data":[{"id":MODEL}]})) }),
+                get(|| async { Json(json!({"data":[{"id":"CozyQwen"}]})) }),
             )
             .route(
                 "/v1/chat/completions",
                 post(move |Json(body): Json<Value>| async move {
+                    assert_eq!(body["model"], "CozyQwen");
                     spy.fetch_add(1, Ordering::SeqCst);
                     assert_eq!(
                         body["messages"],

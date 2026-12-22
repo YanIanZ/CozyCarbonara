@@ -6,7 +6,7 @@ pub fn run(cmd: &ModelCommand) -> anyhow::Result<()> {
         ModelCommand::Search { query } => {
             let q = query.to_lowercase();
             for m in models::registry() {
-                if m.alias.contains(&q) || m.model_id.to_lowercase().contains(&q) {
+                if m.alias.to_lowercase().contains(&q) || m.model_id.to_lowercase().contains(&q) {
                     println!(
                         "{:<18} {:<40} {:>8.2} GB  {}",
                         m.alias,
@@ -24,7 +24,7 @@ pub fn run(cmd: &ModelCommand) -> anyhow::Result<()> {
             })?;
             println!(
                 "pull {} ({} GB) ...",
-                alias,
+                entry.alias,
                 entry.total_bytes() as f64 / 1e9
             );
             let rt = tokio::runtime::Runtime::new()?;
@@ -75,6 +75,7 @@ pub fn run(cmd: &ModelCommand) -> anyhow::Result<()> {
             Ok(())
         }
         ModelCommand::Verify { alias } => {
+            let alias = models::canonical_alias(alias);
             let path = models::resolve_local(alias)?;
             println!("{alias}: SHA-256 OK ({})", path.display());
             Ok(())

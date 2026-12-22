@@ -3,8 +3,8 @@
 | Tahap | Teknis | Bukti | Pengiriman | Berikutnya |
 |---|---|---|---|---|
 | M0 Fondasi | VERIFIED | 44a3613 • CI 51078737647 lulus | MAIN | Pertahankan baseline |
-| M1 Chat lokal | VERIFIED | 31 tes lulus; chat CLI qwen3-4b jawaban benar; API non-streaming + SSE streaming; 0 koneksi non-loopback saat chat (lsof sampling); llama-server `--offline`; SHA-256 verify OK; COZY_MODELS_DIR + COZY_MODEL override | LOCAL | Uji chat Qwen4 nyata setelah shard 2 selesai |
-| M2 Gateway | ACTIVE | Compose config dan tes proxy | LOCAL | Uji Docker dan staging |
+| M1 Chat lokal | VERIFIED | CozyQwen, kedua SHA-256 cocok, alias lama dan SSE menjawab 2+2 dengan 4 | LOCAL | Pertahankan kompatibilitas alias |
+| M2 Gateway | ACTIVE | Compose CPU/GPU config, Go test/vet, Docker TLS listing, 401/403/429 dan restart lulus | LOCAL | Staging HTTPS dari host kedua dan isolasi KV |
 | M3 Privasi hybrid | TODO | — | — | Tunggu M1 M2 |
 | M4 Tools | TODO | — | — | Tunggu M1 M3 |
 | M5 Reasoning | TODO | — | — | Tunggu M4 |
@@ -12,8 +12,8 @@
 | M7 Profiling | TODO | — | — | Tunggu M5 M6 |
 | M8 Rilis | TODO | — | — | Tunggu M0–M7 |
 | Q0 Audit Qwen4 | VERIFIED | Live inspect c93e56b8, 3 tes fixture, review C atas 25dc0073 | LOCAL | Konfirmasi pada GGUF di Q1 |
-| Q1 Referensi | BLOCKED | Build CPU 25dc0073 dan probe native berhasil; shard 1 selesai 11876524128 B, shard 2 berjalan | LOCAL | Tunggu shard 2 UD-IQ2_XXS |
-| Q2 Hook forward | TODO | — | — | Tunggu Q1 |
+| Q1 Referensi | ACTIVE | q1-native: 3 referensi identik, perbandingan lintas build ditolak (top-1 1/3) | LOCAL | Samakan compiler dan kernel CPU |
+| Q2 Hook forward | ACTIVE | q2-control: 40 layer, 1.272 pilihan expert, 120 interval, logits OFF/ON identik | LOCAL | Ulangi overhead dan ukur dispatch terpisah |
 | Q3 Presisi | TODO | — | — | Tunggu Q1 Q2 |
 | Q4 Engram | TODO | — | — | Tunggu Q2 |
 | Q5 Cache expert | TODO | — | — | Tunggu Q2 |
@@ -23,12 +23,28 @@
 | Q9 Logits | TODO | — | — | Tunggu Q1 Q2 |
 | Q10 Evaluasi | TODO | — | — | Tunggu Q3–Q9 M5 |
 
-Basis main v0.1.0 [CI](https://github.com/YanIanZ/CozyCarbonara/actions/runs/51078737647). PR dan approval belum tersedia.
+Basis main aa181bd. v0.2.1 pada cozy/m2-gateway. Lihat [kontrol native](Q1_BASELINE.md) dan [rencana](NEXT_TASKS.md).
 
 | Verifikasi | Status |
 |---|---|
-| LOCAL_VERIFIED | PENDING |
+| LOCAL_VERIFIED | VERIFIED untuk API lokal CozyQwen, JSON dan SSE |
 | CLOUD_VERIFIED | PENDING |
 | HYBRID_VERIFIED | PENDING |
-| macOS / Windows / Linux | VERIFIED M0 CI saja |
-| M2 16 GB | PENDING |
+| macOS / Windows / Linux | macOS arm64 lulus lokal. Windows dan Linux menunggu CI v0.2.1 |
+| M2 16 GB | VERIFIED untuk smoke lokal, performa berkelanjutan belum diuji |
+
+## Verifikasi lokal v0.2.1 • 23 Desember 2026
+
+Mac M2 16 GB. Exit 0 untuk fmt, clippy dengan -D warnings, cargo test
+--workspace (38 tes), build release, xtask check origin/main, doctor,
+model verify CozyQwen, lima fixture Python, go test dan go vet.
+Review M2-R02, Q1-R02 dan Q2-R01 mencakup kompatibilitas, pemangkasan
+FFN terakhir, label referensi, ingress dan launcher. Tes lingkungan
+dipindah ke proses CLI terpisah setelah ditemukan race pada COZY_MODELS_DIR.
+
+Docker Desktop arm64 menguji paket tanpa bobot memakai TLS 1.3 dan
+sertifikat lokal sementara. Listing CozyQwen berhasil sebelum dan sesudah
+restart. Port host hanya di ingress. Staging, GPU container dan inferensi
+HTTPS dari host kedua belum diuji. Hasil Q1 lintas build ditolak,
+[Q2 dengan satu pustaka](../reports/qwen4/q2-control/README.md) lulus
+untuk fixture empat token. Tidak ada promosi backend riset.

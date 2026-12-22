@@ -1,14 +1,14 @@
 # CozyCarbonara • v2.0
 
-M1-T01 A menangani registry dan unduhan. Q0-T01 B memeriksa checkpoint dan backend. Agen utama menangani runtime M1-T02, runner Q1-T01 dan integrasi. C meninjau M1-R01 dan Q0-R01 secara independen. Satu proses inferensi per perangkat.
+M2-T02 A menangani gateway, Q1-T02 B menangani pembanding native, agen utama mengintegrasikan CozyQwen dan hook Q2. C meninjau M2-R02, Q1-R02 dan Q2-R01. Satu proses inferensi per perangkat.
 
 ## Produk
 
 | Tugas | Dependensi | Pemilik | Teknis | Bukti dan review | Branch | Pengiriman | Keputusan / berikutnya |
 |---|---|---|---|---|---|---|---|
 | M0-T01 Fondasi | — | Utama | VERIFIED | 44a3613 • CI 51078737647 lulus | main | MAIN | Pertahankan baseline |
-| M1-T01 Chat lokal | M0 | A + utama + C | VERIFIED | 31 tes lulus; chat CLI qwen3-4b jawaban benar; API non-streaming + SSE; 0 koneksi non-loopback saat chat (lsof); llama-server `--offline`; SHA-256 verify OK | cozy/m1-local | LOCAL | Qwen4 UD-IQ2_XXS terunduh 2 shard → uji chat Qwen4 nyata |
-| M2-T01 Gateway | M1 | A | ACTIVE | Compose config dan tes proxy | cozy/m1-local | LOCAL | Uji Docker dan staging |
+| M1-T02 Chat lokal | M0 | Utama + C | VERIFIED | CozyQwen, kedua SHA-256 cocok, alias lama dan SSE menjawab 2+2 dengan 4 | cozy/m2-gateway | LOCAL | Pertahankan kompatibilitas alias |
+| M2-T02 Gateway | M1 | A + utama + C | ACTIVE | Compose CPU/GPU config, Go test/vet, Docker TLS listing, 401/403/429 dan restart lulus | cozy/m2-gateway | LOCAL | Staging HTTPS dari host kedua dan isolasi KV |
 | M3-T01 Privasi hybrid | M1 M2 | Utama | TODO | — | — | — | Tunggu M1 M2 |
 | M4-T01 Tools | M1 M3 | Utama | TODO | — | — | — | Tunggu M1 M3 |
 | M5-T01 Reasoning | M4 | Utama | TODO | — | — | — | Tunggu M4 |
@@ -21,8 +21,8 @@ M1-T01 A menangani registry dan unduhan. Q0-T01 B memeriksa checkpoint dan backe
 | Tugas | Dependensi | Pemilik | Teknis | Bukti dan review | Branch | Pengiriman | Keputusan / berikutnya |
 |---|---|---|---|---|---|---|---|
 | Q0-T01 Audit Qwen4 | — | B + utama + C | VERIFIED | Live inspect c93e56b8, 3 tes fixture, review C atas 25dc0073 | cozy/q0-inspect | LOCAL | Konfirmasi pada GGUF di Q1 |
-| Q1-T01 Referensi | Q0 | Utama | BLOCKED | Build CPU 25dc0073 dan probe native berhasil | cozy/q1-native | LOCAL | Tunggu dua shard UD-IQ2_XXS |
-| Q2-T01 Hook forward | Q1 | Utama | TODO | — | — | — | Tunggu Q1 |
+| Q1-T02 Referensi | Q0 | B + utama + C | ACTIVE | q1-native: 3 referensi identik, perbandingan lintas build ditolak (top-1 1/3) | cozy/m2-gateway | LOCAL | Samakan compiler dan kernel CPU |
+| Q2-T02 Hook forward | Q1 | Utama + C | ACTIVE | q2-control: 40 layer, 1.272 pilihan expert, 120 interval, logits OFF/ON identik | cozy/m2-gateway | LOCAL | Ulangi overhead dan ukur dispatch terpisah |
 | Q3-T01 Presisi | Q1 Q2 | Utama | TODO | — | — | — | Tunggu Q1 Q2 |
 | Q4-T01 Engram | Q2 | Utama | TODO | — | — | — | Tunggu Q2 |
 | Q5-T01 Cache expert | Q2 | Utama | TODO | — | — | — | Tunggu Q2 |

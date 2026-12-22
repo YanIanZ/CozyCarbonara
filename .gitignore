@@ -5,3 +5,7 @@ cozy.toml
 reports/*.raw
 
 .env
+
+# Native backend stderr may contain local paths.
+reports/qwen4/*/*.log
+scripts/__pycache__/

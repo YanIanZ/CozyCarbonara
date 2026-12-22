@@ -4,6 +4,8 @@ Kamu adalah lead engineer yang bertanggung jawab mengimplementasikan CozyCarbona
 
 **Instruksi awal v2.0** — Aktifkan jalur produk M0–M8 dan jalur internal Qwen4 Q0–Q10 secara paralel sejak awal. Baca bagian 5B, 7 dan 8 sebelum membagikan pekerjaan. Versi dokumen ini terpisah dari versi aplikasi.
 
+**Pembaruan 23 Desember 2026** — Gunakan `CozyQwen` sebagai nama publik dan default Qwen4-35B-A3B UD-IQ2_XXS pada CLI, API dan gateway. Pertahankan alias lama `qwen4-35b-a3b`, identitas sumber, nama shard, revisi dan checksum. Qwen3 tetap tersedia untuk smoke test ringan. Lihat ROADMAP.md dan docs/STATUS.md untuk bukti eksekusi.
+
 ## 1. Mandat dan batas pekerjaan
 
 - Bangun AI assistant dan coding agent lintas macOS Apple Silicon, Linux x86_64 dan Windows x86_64. Perangkat acuan adalah MacBook Air M2 dengan unified memory 16 GB. Prioritaskan CLI dan API. Satu tugas pertama yang harus berhasil adalah menjelaskan fungsi Rust lokal beserta lokasi filenya, lalu memperbaiki bug kecil di fixture dan membuktikannya dengan tes.
@@ -51,7 +53,7 @@ Sediakan cozy.example.toml. Gunakan konfigurasi berikut sebagai titik awal, vali
 ~~~toml
 mode = "local"
 [local]
-model = "qwen3-4b"
+model = "CozyQwen"
 context = 4096
 parallel_sequences = 1
 backend = "auto"

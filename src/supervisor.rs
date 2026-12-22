@@ -63,6 +63,7 @@ impl Supervisor {
         port: u16,
         cfg: &crate::config::LocalConfig,
     ) -> anyhow::Result<Self> {
+        let model_alias = models::canonical_alias(model_alias);
         let alias = model_alias.to_owned();
         let model_path =
             tokio::task::spawn_blocking(move || models::resolve_local(&alias)).await??;
@@ -82,7 +83,7 @@ impl Supervisor {
                 cmd.env_remove(name);
             }
         }
-        if model_alias == "qwen4-35b-a3b" {
+        if model_alias == models::COZY_QWEN {
             cmd.args(["--load-mode", "mmap", "--lazy-mode", "on", "--no-repack"]);
         }
         match cfg.backend {
@@ -92,7 +93,7 @@ impl Supervisor {
             crate::config::Backend::Auto => {
                 // Qwen4 on CPU decodes at 0.3 tok/s; Metal offload reaches 3.8 tok/s.
                 // ngl 99 keeps the MoE experts on CPU while attention/router go to GPU.
-                if model_alias == "qwen4-35b-a3b" {
+                if model_alias == models::COZY_QWEN {
                     cmd.args(["-ngl", "99"]);
                 }
             }

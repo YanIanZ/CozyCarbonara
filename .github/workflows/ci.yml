@@ -41,14 +41,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Check version consistency
-        run: |
-          # Workspace version must equal xtask version and CLI version
-          WS_VER=$(grep -A1 '^\[workspace.package\]' Cargo.toml | grep '^version' | sed 's/.*"\(.*\)".*/\1/')
-          XT_VER=$(grep '^version' xtask/Cargo.toml | sed 's/.*"\(.*\)".*/\1/')
-          echo "workspace=$WS_VER xtask=$XT_VER"
-          test "$WS_VER" = "$XT_VER" || { echo "VERSION MISMATCH"; exit 1; }
-      - name: Changelog has entry for current version
-        run: |
-          WS_VER=$(grep -A1 '^\[workspace.package\]' Cargo.toml | grep '^version' | sed 's/.*"\(.*\)".*/\1/')
-          grep -q "## \[$WS_VER\]" CHANGELOG.md || { echo "CHANGELOG missing entry for $WS_VER"; exit 1; }
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Q1 CPU fixtures
+        run: python3 -B scripts/test_q1_compare.py
+      - name: Validate CLI, workspace and changelog
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || (github.ref != 'refs/heads/main' && 'origin/main') || '' }}
+          PREVIOUS: ${{ github.event.before }}
+        run: cargo run --locked -p xtask -- check "$BASE" "$PREVIOUS"

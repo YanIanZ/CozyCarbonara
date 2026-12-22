@@ -107,7 +107,7 @@ pub fn registry() -> Vec<ModelEntry> {
         // Official Qwen repo ships safetensors only; GGUF quants are from unsloth (identified publisher).
         // UD-IQ2_XXS is the variant named in the master prompt section 4.4.
         ModelEntry {
-            alias: "qwen4-35b-a3b".into(),
+            alias: COZY_QWEN.into(),
             model_id: "unsloth/Qwen4-35B-A3B-GGUF".into(),
             publisher: "unsloth".into(),
             revision: "3260a77d6f04ad2a5b227b1915b6a1d148140fad".into(),
@@ -136,8 +136,22 @@ pub fn registry() -> Vec<ModelEntry> {
     ]
 }
 
+pub const COZY_QWEN: &str = "CozyQwen";
+pub const LEGACY_QWEN4: &str = "qwen4-35b-a3b";
+
+/// Normalize only the branded model. Imported filenames remain case sensitive.
+pub fn canonical_alias(alias: &str) -> &str {
+    if alias.eq_ignore_ascii_case(COZY_QWEN) || alias.eq_ignore_ascii_case(LEGACY_QWEN4) {
+        COZY_QWEN
+    } else {
+        alias
+    }
+}
+
 pub fn find(alias: &str) -> Option<ModelEntry> {
-    registry().into_iter().find(|m| m.alias == alias)
+    registry()
+        .into_iter()
+        .find(|m| m.alias == canonical_alias(alias))
 }
 
 /// Verify a downloaded file's SHA-256 matches the trusted hash.
@@ -324,6 +338,18 @@ mod tests {
     }
 
     #[test]
+    fn cozyqwen_reuses_pinned_shards() {
+        let model = find("CozyQwen").unwrap();
+        assert_eq!(model.model_id, "unsloth/Qwen4-35B-A3B-GGUF");
+        for name in ["cozyqwen", "QWEN4-35B-A3B", LEGACY_QWEN4] {
+            let entry = find(name).unwrap();
+            assert_eq!(entry.alias, "CozyQwen");
+            assert_eq!(entry.parts(), model.parts());
+        }
+        assert_eq!(canonical_alias("MyModel.gguf"), "MyModel.gguf");
+    }
+
+    #[test]
     fn qwen4_shards_sum_to_total() {
         let m = find("qwen4-35b-a3b").unwrap();
         assert_eq!(m.shards.len(), 2);
@@ -353,34 +379,6 @@ mod tests {
         assert!(resolve_in(&alias, &dest).is_err());
         assert!(import(&src, &dest).is_err());
         assert_eq!(std::fs::read(&src).unwrap(), data);
-    }
-
-    #[test]
-    fn models_dir_is_platform_native() {
-        // env override must not leak into this test
-        unsafe { std::env::remove_var("COZY_MODELS_DIR") };
-        let d = models_dir().unwrap();
-        assert!(d.ends_with("cozycarbonara/models"), "got {d:?}");
-    }
-
-    #[test]
-    fn models_dir_env_override_absolute_only() {
-        // env mutation is unsafe in edition 2024; single-threaded test scope.
-        // Use a platform-absolute path so this passes on Windows CI too.
-        let abs = if cfg!(target_os = "windows") {
-            r"C:\tmp\cozy-test-models"
-        } else {
-            "/tmp/cozy-test-models"
-        };
-        unsafe { std::env::set_var("COZY_MODELS_DIR", abs) };
-        assert_eq!(models_dir().unwrap(), PathBuf::from(abs));
-        unsafe { std::env::set_var("COZY_MODELS_DIR", "relative/path") };
-        let d = models_dir().unwrap();
-        assert!(
-            d.ends_with("cozycarbonara/models"),
-            "relative must be ignored, got {d:?}"
-        );
-        unsafe { std::env::remove_var("COZY_MODELS_DIR") };
     }
 
     #[test]
