@@ -1,0 +1,5 @@
+label=metal2 ngl=99 elapsed=22s
+sha256_output=14d757a7c4847f438a5279775bc6532e29520948835c863ad733ff55f99a7097
+0.51.840.078 I slot print_timing: id  0 | task 0 | prompt eval time =    1334.50 ms /    34 tokens (   39.25 ms per token,    25.48 tokens per second)
+0.51.840.092 I slot print_timing: id  0 | task 0 |        eval time =   19401.61 ms /    54 tokens (  366.07 ms per token,     2.73 tokens per second)
+0.51.840.093 I slot print_timing: id  0 | task 0 |       total time =   20736.11 ms /    88 tokens
