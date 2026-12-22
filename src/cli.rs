@@ -19,11 +19,31 @@ pub enum Command {
     Doctor,
     /// Show version info
     Version,
+    Research {
+        #[command(subcommand)]
+        command: Research,
+    },
+}
+
+#[derive(Subcommand, Debug)]
+pub enum Research {
+    Inspect {
+        #[arg(default_value = "Qwen/Qwen4-35B-A3B")]
+        model_id: String,
+    },
 }
 
 impl Cli {
     pub fn run(&self) -> anyhow::Result<()> {
         match &self.command {
+            Command::Research {
+                command: Research::Inspect { model_id },
+            } => {
+                let report =
+                    tokio::runtime::Runtime::new()?.block_on(crate::research::inspect(model_id))?;
+                println!("{}", serde_json::to_string_pretty(&report)?);
+                Ok(())
+            }
             Command::Init => crate::doctor::cmd_init(),
             Command::Doctor => crate::doctor::cmd_doctor(),
             Command::Version => {

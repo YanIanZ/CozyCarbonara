@@ -6,6 +6,7 @@ mod config;
 mod doctor;
 mod logging;
 mod mock;
+mod research;
 
 use clap::Parser;
 use cli::Cli;

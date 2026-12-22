@@ -2,8 +2,8 @@
 mode = "local"
 
 [local]
-model = "qwen3-4b"
-context = 4096
+model = "qwen4-35b-a3b"
+context = 2048
 parallel_sequences = 1
 backend = "auto"
 

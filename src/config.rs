@@ -50,10 +50,10 @@ impl Default for LocalConfig {
 }
 
 fn default_model() -> String {
-    "qwen3-4b".to_string()
+    "qwen4-35b-a3b".to_string()
 }
 fn default_context() -> u32 {
-    4096
+    2048
 }
 fn default_parallel() -> u32 {
     1
@@ -171,8 +171,8 @@ impl Config {
 mode = "local"
 
 [local]
-model = "qwen3-4b"
-context = 4096
+model = "qwen4-35b-a3b"
+context = 2048
 parallel_sequences = 1
 backend = "auto"
 
@@ -206,7 +206,7 @@ mod tests {
     fn parses_default_example() {
         let cfg: Config = toml::from_str(Config::default_toml()).unwrap();
         assert_eq!(cfg.mode, Mode::Local);
-        assert_eq!(cfg.local.model, "qwen3-4b");
+        assert_eq!(cfg.local.model, "qwen4-35b-a3b");
         assert!(!cfg.privacy.allow_cloud);
     }
 

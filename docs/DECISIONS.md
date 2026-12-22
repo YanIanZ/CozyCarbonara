@@ -19,3 +19,11 @@ pinned `tracing` to 0.1.41 and removed the lockfile to resolve.
 ## D-0005 Versioning (2026-12-22, M0)
 Single source: `[workspace.package].version` in Cargo.toml. CI version-guard checks xtask version and
 a matching `## [x.y.z]` entry in CHANGELOG.md.
+
+## 2026-12-22 • Target Qwen4
+
+Default konfigurasi baru dan eksperimen native memakai Qwen4-35B-A3B
+Unsloth UD-IQ2_XXS dengan konteks awal 2048. Konfigurasi lama tidak ditimpa.
+Perubahan ini mengikuti arahan pengguna setelah prompt v2.0. Jangan memakai
+model lain untuk menyatakan milestone ini lulus. Jalur Q0 membaca metadata
+dari checkpoint resmi. Bobot dan evaluasi inferensi terpisah di Q1.

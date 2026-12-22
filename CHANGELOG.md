@@ -3,6 +3,13 @@
 All notable changes to CozyCarbonara are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/); versioning uses SemVer.
 
+## [0.1.1] — 2026-12-22
+
+### Q0
+
+- Inspect pinned Qwen4 text architecture and validate release metadata. No model download or migration required.
+- New configurations select qwen4-35b-a3b at 2048 tokens. Existing files are unchanged.
+
 ## [0.1.0] — 2026-12-22
 
 ### Milestone: M0 — Foundation and CI
