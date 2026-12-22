@@ -27,3 +27,13 @@ Unsloth UD-IQ2_XXS dengan konteks awal 2048. Konfigurasi lama tidak ditimpa.
 Perubahan ini mengikuti arahan pengguna setelah prompt v2.0. Jangan memakai
 model lain untuk menyatakan milestone ini lulus. Jalur Q0 membaca metadata
 dari checkpoint resmi. Bobot dan evaluasi inferensi terpisah di Q1.
+
+## 2026-12-23 • CozyQwen
+
+Nama publik v0.2.2 adalah `CozyQwen-Qwen4-35B-A3B UD-IQ2_XXS`. Alias pendek `CozyQwen` tetap diterima. Qwen4-35B-A3B UD-IQ2_XXS tetap
+memakai revisi Unsloth 3260a77d dan dua shard lama. Alias lama masih
+diterima pada konfigurasi, CLI dan API. Gateway baru memilih ID kanonis
+bila tersedia dan memakai ID lama bila itu satu-satunya pilihan di staging.
+Rollback aplikasi ke v0.2.0 memerlukan pengaturan kembali
+`model = "qwen4-35b-a3b"` jika konfigurasi sudah memakai nama baru.
+Tidak ada konversi bobot atau migrasi cache.

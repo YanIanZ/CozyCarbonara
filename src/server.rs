@@ -1,6 +1,7 @@
 //! Loopback-only, single-flight inference. The response stream owns the permit.
 use crate::{
     config::Config,
+    models::registry::canonical_alias,
     supervisor::{Supervisor, client, pick_port},
 };
 use axum::{
@@ -108,7 +109,9 @@ fn valid(body: &Value, alias: &str) -> bool {
                 | "top_p"
                 | "stop"
         )
-    }) && body.get("model").is_none_or(|v| v == alias)
+    }) && body
+        .get("model")
+        .is_none_or(|v| v.as_str().is_some_and(|id| canonical_alias(id) == alias))
         && body.get("stream").is_none_or(Value::is_boolean)
         && body
             .get("messages")
@@ -141,7 +144,8 @@ async fn chat(
     };
     let timeout = Duration::from_secs(app.cfg.reasoning.timeout_seconds);
     let mut response = match payload {
-        Ok(Json(body)) if valid(&body, &app.cfg.local.model) => {
+        Ok(Json(mut body)) if valid(&body, &app.cfg.local.model) => {
+            body["model"] = json!(app.cfg.local.model);
             match app.slot.clone().try_acquire_owned() {
                 Ok(permit) => {
                     match tokio::time::timeout(timeout, forward(&app, body, permit, timeout)).await
@@ -211,6 +215,19 @@ async fn forward(
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn cozyqwen_api_compatibility() {
+        for id in [
+            crate::models::registry::COZY_QWEN,
+            "CozyQwen",
+            "qwen4-35b-a3b",
+            "cozyqwen",
+        ] {
+            let body = json!({"model":id,"messages":[{"role":"user","content":"hello"}]});
+            assert!(valid(&body, crate::models::registry::COZY_QWEN));
+            assert!(!valid(&body, "qwen3-4b"));
+        }
+    }
     #[test]
     fn text_only() {
         let mut req = json!({"messages":[{"role":"user","content":"hi"}]});

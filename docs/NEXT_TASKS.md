@@ -1,17 +1,12 @@
-# NEXT_TASKS — CozyCarbonara
+# Berikutnya • CozyQwen
 
-## Selesai (M0)
-- Workspace, xtask, config, logging, mock provider, fixture bug, CLI init/doctor/version, CI, docs.
-
-## Berikutnya (M1 — Chat lokal nyata)
-1. Model registry berbasis manifest (`src/models/registry.rs`) + `cozy model search/list/verify`.
-2. Downloader: cek ruang disk, resume, file sementara, lock, verifikasi SHA-256, rename atomik.
-3. `cozy model import <path>` offline.
-4. Supervisor llama-server (`src/server/supervisor.rs`): loopback, validasi port, health probe, shutdown bersih.
-5. `cozy chat --mode local --model ...` via HTTP lokal.
-6. `cozy serve --host --port`: /healthz, /readyz, /v1/models, /v1/chat/completions (SSE + non-stream).
-7. Uji: file korup, port bentrok, proses mati, cancel, startup ulang; bukti tanpa egress mode local.
-8. Baseline awal di reports/.
-
-## Blocker
-- Remote Git belum dikonfigurasi: push/PR PUSH_PENDING.
+1. M2 — Uji staging HTTPS dari perangkat kedua setelah host, sertifikat,
+   token dan izin tersedia. Periksa isolasi KV antaridentitas sebelum
+   mengaktifkan akses multi-tenant.
+2. Q1 — Isolasi perbedaan build Homebrew dan lokal. Samakan compiler,
+   varian kernel ggml CPU dan flags lalu ulangi kontrol token tetap.
+   Pertahankan runtime produk sampai ada bukti kesetaraan.
+3. Q2 — Ulangi waktu ON/OFF dengan cache dan beban host terkontrol.
+   Pisahkan waktu dispatch dari keseluruhan FFN dan ukur cache, aktivasi
+   terbatas, page faults serta peak memory. Lihat [prosedur](Q1_BASELINE.md).
+4. M3 dan Q3 — Ikuti prasyarat [roadmap](../ROADMAP.md).

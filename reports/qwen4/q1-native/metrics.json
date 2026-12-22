@@ -1,0 +1,133 @@
+{
+  "model": "CozyQwen",
+  "shards": {
+    "Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf": "a3279790ac5ed52479275f9d7877f473f98261620541184d51a46d4414e2cc3b",
+    "Qwen4-35B-A3B-UD-IQ2_XXS-00002-of-00002.gguf": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
+  },
+  "tokens": [
+    248045,
+    872,
+    198,
+    9707
+  ],
+  "ctx": 2048,
+  "batch": 16,
+  "ubatch": 16,
+  "threads": 4,
+  "gpu_layers": 0,
+  "mmap": true,
+  "lazy": true,
+  "repack": false,
+  "template": null,
+  "sampling": null,
+  "probe_sha256": "c04d69607ed496a67d9ae7b473551cc7391cbaf8f86e95aefc187b8a7946ab1a",
+  "runner_sha256": "5a812a1dde23c3fd793200effc6b6f27da0a119b594c9f21cdb8983bbee55965",
+  "verify_before_s": 26.594520584,
+  "reference": {
+    "load_s": 16.0212,
+    "vocab": 248320,
+    "runs": [
+      {
+        "context_s": 0.0556804,
+        "step_s": [
+          3.14247,
+          1.16356,
+          1.19363
+        ],
+        "sha256_f32": [
+          "877f3f0b9f0ea14405cfd60f5b23c6a1adc374678a20b221c098edfee8475778",
+          "40550875c1c09db1e73e7c322ec40b845d478966db3ac06ef7fb4b7752371e7a",
+          "73c12ff29c788dbc74ddaa7e3c16a0945dccc35ef41b7725dcd9733506133788"
+        ],
+        "top1": [
+          290,
+          6065,
+          47
+        ]
+      },
+      {
+        "context_s": 0.0406135,
+        "step_s": [
+          0.533653,
+          0.203357,
+          0.21729
+        ],
+        "sha256_f32": [
+          "877f3f0b9f0ea14405cfd60f5b23c6a1adc374678a20b221c098edfee8475778",
+          "40550875c1c09db1e73e7c322ec40b845d478966db3ac06ef7fb4b7752371e7a",
+          "73c12ff29c788dbc74ddaa7e3c16a0945dccc35ef41b7725dcd9733506133788"
+        ],
+        "top1": [
+          290,
+          6065,
+          47
+        ]
+      },
+      {
+        "context_s": 0.0418632,
+        "step_s": [
+          0.257737,
+          0.255449,
+          0.216793
+        ],
+        "sha256_f32": [
+          "877f3f0b9f0ea14405cfd60f5b23c6a1adc374678a20b221c098edfee8475778",
+          "40550875c1c09db1e73e7c322ec40b845d478966db3ac06ef7fb4b7752371e7a",
+          "73c12ff29c788dbc74ddaa7e3c16a0945dccc35ef41b7725dcd9733506133788"
+        ],
+        "top1": [
+          290,
+          6065,
+          47
+        ]
+      }
+    ],
+    "libllama_sha256": "eb90dba3d3255601dd7b2d562d24ab2f22ea72c492f24cc2e774c169513f64b3",
+    "binary_sha256": "49bc7cde74b600d3f88383b9b5bc625e6e0aab174877fb28dff487a7ede79cee",
+    "version": "version: 1.2.0 (build 13368, commit 7b923e60a)"
+  },
+  "repeat_noise": [
+    {
+      "max_abs": 0.0,
+      "top1_agreement": 1.0
+    },
+    {
+      "max_abs": 0.0,
+      "top1_agreement": 1.0
+    }
+  ],
+  "tolerance": 0.0,
+  "decision": "reject",
+  "research": {
+    "load_s": 16.2729,
+    "vocab": 248320,
+    "runs": [
+      {
+        "context_s": 0.058463,
+        "step_s": [
+          2.76246,
+          0.60331,
+          0.4948
+        ],
+        "sha256_f32": [
+          "ff6a9694e347c05fc434ba90c6f97f74833cea168ed768d66070c1411c29d145",
+          "245e80cfc72e06129572ac883a93a7807c37b4860f73f310276ec5bb480fd1b0",
+          "42e3823983bfbe84218d793b448a5179e64b64881f5a85e7f3db928225947cac"
+        ],
+        "top1": [
+          11,
+          6065,
+          50
+        ]
+      }
+    ],
+    "libllama_sha256": "25ab4e0864f875c7f15db687c0371a3ac123b69ef840ea9311e524b65057c910",
+    "binary_sha256": "eb783c9c8b60f5796843389db435c91cad5530f25cc0521b7205d7e1b49da944",
+    "version": "version: 1.2.0-dev (build 1, commit 7b923e6)"
+  },
+  "comparison": {
+    "max_abs": 2.119467079639435,
+    "top1_agreement": 0.3333333333333333
+  },
+  "verify_after_s": 32.452595542
+}

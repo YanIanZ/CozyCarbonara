@@ -52,7 +52,7 @@ impl Default for LocalConfig {
 }
 
 fn default_model() -> String {
-    "qwen4-35b-a3b".to_string()
+    crate::models::registry::COZY_QWEN.to_owned()
 }
 fn default_context() -> u32 {
     2048
@@ -177,7 +177,7 @@ impl Config {
         if let Ok(m) = std::env::var("COZY_MODEL")
             && !m.trim().is_empty()
         {
-            cfg.local.model = m;
+            cfg.local.model = crate::models::registry::canonical_alias(&m).to_owned();
         }
         Ok(cfg)
     }
@@ -185,7 +185,7 @@ impl Config {
     pub fn load(path: &Path) -> anyhow::Result<Self> {
         let raw = std::fs::read_to_string(path)
             .map_err(|e| anyhow::anyhow!("gagal baca {}: {}", path.display(), e))?;
-        let cfg: Config = toml::from_str(&raw)
+        let mut cfg: Config = toml::from_str(&raw)
             .map_err(|e| anyhow::anyhow!("konfigurasi tidak valid di {}: {}", path.display(), e))?;
         anyhow::ensure!(
             (1..=4096).contains(&cfg.local.context)
@@ -193,6 +193,7 @@ impl Config {
                 && (1..=3600).contains(&cfg.reasoning.timeout_seconds),
             "context 1..4096, parallel_sequences 1, timeout 1..3600"
         );
+        cfg.local.model = crate::models::registry::canonical_alias(&cfg.local.model).to_owned();
         Ok(cfg)
     }
 
@@ -201,7 +202,7 @@ impl Config {
 mode = "local"
 
 [local]
-model = "qwen4-35b-a3b"
+model = "CozyQwen-Qwen4-35B-A3B UD-IQ2_XXS"
 context = 2048
 parallel_sequences = 1
 backend = "auto"
@@ -233,20 +234,20 @@ mod tests {
     use super::*;
 
     #[test]
-    fn cozy_model_env_overrides_local_model() {
-        unsafe { std::env::set_var("COZY_MODEL", "qwen3-4b") };
-        let cfg = Config::current().unwrap();
-        assert_eq!(cfg.local.model, "qwen3-4b");
-        unsafe { std::env::remove_var("COZY_MODEL") };
-        let cfg2 = Config::current().unwrap();
-        assert_eq!(cfg2.local.model, "qwen4-35b-a3b");
+    fn legacy_toml_resolves_to_cozyqwen() {
+        let file = tempfile::NamedTempFile::new().unwrap();
+        std::fs::write(file.path(), "[local]\nmodel = 'qwen4-35b-a3b'").unwrap();
+        assert_eq!(
+            Config::load(file.path()).unwrap().local.model,
+            "CozyQwen-Qwen4-35B-A3B UD-IQ2_XXS"
+        );
     }
 
     #[test]
     fn parses_default_example() {
         let cfg: Config = toml::from_str(Config::default_toml()).unwrap();
         assert_eq!(cfg.mode, Mode::Local);
-        assert_eq!(cfg.local.model, "qwen4-35b-a3b");
+        assert_eq!(cfg.local.model, "CozyQwen-Qwen4-35B-A3B UD-IQ2_XXS");
         assert!(!cfg.privacy.allow_cloud);
     }
 

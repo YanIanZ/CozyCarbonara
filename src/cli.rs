@@ -39,6 +39,8 @@ pub enum Command {
         /// Prompt text
         prompt: String,
     },
+    /// Start the local CozyQwen browser on 127.0.0.1:18100
+    Web,
     /// Start HTTP API server
     Serve {
         #[arg(long, default_value = "127.0.0.1")]
@@ -102,6 +104,7 @@ impl Cli {
             Command::Cloud {
                 command: Cloud::Check { profile },
             } => crate::cloud::check(&crate::config::Config::current()?, profile),
+            Command::Web => crate::supervisor::web(),
             Command::Init => crate::doctor::cmd_init(),
             Command::Doctor => crate::doctor::cmd_doctor(),
             Command::Version => {

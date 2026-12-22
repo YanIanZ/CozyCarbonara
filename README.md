@@ -1,9 +1,16 @@
 # CozyCarbonara
 
+Maintained by [@YanIanZ](https://github.com/YanIanZ).
+
 Local-first AI assistant & coding agent for macOS Apple Silicon, Linux x86_64, Windows x86_64.
 Reference device: MacBook Air M2, 16 GB unified memory. CLI name: `cozy`.
 
-Target: **Qwen4-35B-A3B UD-IQ2_XXS** (Unsloth). Local runtime under evaluation.
+Default model **CozyQwen-Qwen4-35B-A3B UD-IQ2_XXS** uses the two pinned Unsloth Qwen4-35B-A3B
+UD-IQ2_XXS GGUF shards. The CLI, local API and gateway share this name.
+Existing `CozyQwen` and `qwen4-35b-a3b` configurations and requests still work. The original
+filenames, upstream model ID and checksums stay unchanged. If the files are
+already present, set `COZY_MODELS_DIR` to their absolute directory and skip
+`model pull`. See [native controls](docs/Q1_BASELINE.md).
 
 ## Quickstart
 
@@ -14,7 +21,7 @@ cargo build --release
 ./target/release/cozy doctor
 ```
 
-## Commands implemented (M0)
+## Basic commands
 
 | Command | Description |
 |---|---|
@@ -26,11 +33,11 @@ cargo build --release
 
 ```sh
 cozy model search qwen
-cozy model pull qwen4-35b-a3b
+cozy model pull CozyQwen
 cozy model import ./model.gguf
 cozy model list
-cozy model verify qwen4-35b-a3b
-cozy chat --mode local --model qwen4-35b-a3b "Jawab singkat dalam bahasa Indonesia"
+cozy model verify "CozyQwen-Qwen4-35B-A3B UD-IQ2_XXS"
+cozy chat --mode local --model CozyQwen "Jawab singkat dalam bahasa Indonesia"
 cozy serve --host 127.0.0.1 --port 8080
 cozy cloud check --profile staging
 cozy chat --mode cloud --profile staging "Hitung 17 kali 23"
@@ -83,3 +90,22 @@ After fetching, use `cargo run -p xtask -- prepare YYYY-MM-DD Q0 "summary" origi
 Append the previous remote head when revising a PR. Use
 `cargo run -p xtask -- check origin/main` before pushing. A network retry
 reuses the same commit. Check the remote SHA before preparing a new version.
+
+## Local browser chat on Apple Silicon
+
+After building the release CLI and installing both shards, run from the
+project root with llama-server 1.2.0 on PATH.
+
+```sh
+COZY_MODELS_DIR=/Volumes/Ext/DevCache/cozycarbonara/models ./scripts/cozyqwen-web.sh
+```
+
+Adjust the cache directory for your machine. Open [Llama Chat](http://127.0.0.1:18100/)
+when the model is ready. This starts llama-server directly, with the alias
+`CozyQwen-Qwen4-35B-A3B UD-IQ2_XXS`. You can also run `cozy web`.
+The launcher reads the original chat template from the verified first shard
+and adds the full name to its system message. Use a new conversation after
+restarting. User-provided instructions and prior messages can affect replies.
+The UI and API listen only on loopback, without an API key.
+Use on a trusted machine. Stop with Ctrl+C before starting another inference
+process. The separate `cozy serve` API handles legacy model names.
