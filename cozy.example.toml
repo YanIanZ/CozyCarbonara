@@ -1,0 +1,27 @@
+# CozyCarbonara example configuration.
+mode = "local"
+
+[local]
+model = "qwen3-4b"
+context = 4096
+parallel_sequences = 1
+backend = "auto"
+
+[cloud.staging]
+base_url = "https://staging.example.invalid/v1"
+token_env = "COZY_STAGING_TOKEN"
+
+[privacy]
+allow_cloud = false
+allow_workspace_upload = false
+allow_telemetry = false
+
+[reasoning]
+effort = "auto"
+max_attempts = 2
+max_tool_calls = 8
+timeout_seconds = 120
+
+[tools]
+parallel_reads = 4
+parallel_writes = 1

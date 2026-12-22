@@ -1,0 +1,10 @@
+[package]
+name = "rust-bug"
+version = "0.1.0"
+edition = "2024"
+
+[[bin]]
+name = "rust-bug"
+path = "src/main.rs"
+
+[dependencies]

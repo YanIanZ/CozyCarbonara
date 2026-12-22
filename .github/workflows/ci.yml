@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches: [main, "cozy/**"]
+  pull_request:
+    branches: [main]
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: 0
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+      - name: Format
+        run: cargo fmt --all -- --check
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
+      - name: Test
+        run: cargo test --workspace
+      - name: Build release
+        run: cargo build --workspace --release
+      - name: Smoke CLI
+        shell: bash
+        run: |
+          ./target/release/cozy --version
+          ./target/release/cozy doctor
+
+  version-guard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check version consistency
+        run: |
+          # Workspace version must equal xtask version and CLI version
+          WS_VER=$(grep -A1 '^\[workspace.package\]' Cargo.toml | grep '^version' | sed 's/.*"\(.*\)".*/\1/')
+          XT_VER=$(grep '^version' xtask/Cargo.toml | sed 's/.*"\(.*\)".*/\1/')
+          echo "workspace=$WS_VER xtask=$XT_VER"
+          test "$WS_VER" = "$XT_VER" || { echo "VERSION MISMATCH"; exit 1; }
+      - name: Changelog has entry for current version
+        run: |
+          WS_VER=$(grep -A1 '^\[workspace.package\]' Cargo.toml | grep '^version' | sed 's/.*"\(.*\)".*/\1/')
+          grep -q "## \[$WS_VER\]" CHANGELOG.md || { echo "CHANGELOG missing entry for $WS_VER"; exit 1; }

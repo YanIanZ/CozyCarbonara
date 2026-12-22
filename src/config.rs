@@ -1,0 +1,232 @@
+use serde::{Deserialize, Serialize};
+use std::path::Path;
+
+#[derive(Debug, Serialize, Deserialize, Clone)]
+#[serde(deny_unknown_fields)]
+pub struct Config {
+    pub mode: Mode,
+    #[serde(default)]
+    pub local: LocalConfig,
+    #[serde(default)]
+    pub cloud: CloudConfig,
+    #[serde(default)]
+    pub privacy: PrivacyConfig,
+    #[serde(default)]
+    pub reasoning: ReasoningConfig,
+    #[serde(default)]
+    pub tools: ToolsConfig,
+}
+
+#[derive(Debug, Serialize, Deserialize, Clone, PartialEq)]
+#[serde(rename_all = "lowercase")]
+pub enum Mode {
+    Local,
+    Cloud,
+    Hybrid,
+}
+
+#[derive(Debug, Serialize, Deserialize, Clone)]
+#[serde(deny_unknown_fields)]
+pub struct LocalConfig {
+    #[serde(default = "default_model")]
+    pub model: String,
+    #[serde(default = "default_context")]
+    pub context: u32,
+    #[serde(default = "default_parallel")]
+    pub parallel_sequences: u32,
+    #[serde(default)]
+    pub backend: Backend,
+}
+
+impl Default for LocalConfig {
+    fn default() -> Self {
+        Self {
+            model: default_model(),
+            context: default_context(),
+            parallel_sequences: default_parallel(),
+            backend: Backend::Auto,
+        }
+    }
+}
+
+fn default_model() -> String {
+    "qwen3-4b".to_string()
+}
+fn default_context() -> u32 {
+    4096
+}
+fn default_parallel() -> u32 {
+    1
+}
+
+#[derive(Debug, Serialize, Deserialize, Clone, Default, PartialEq)]
+#[serde(rename_all = "lowercase")]
+pub enum Backend {
+    #[default]
+    Auto,
+    Metal,
+    Cuda,
+    Vulkan,
+    Cpu,
+}
+
+#[derive(Debug, Serialize, Deserialize, Clone, Default)]
+#[serde(deny_unknown_fields)]
+pub struct CloudConfig {
+    #[serde(default)]
+    pub staging: Option<CloudProfile>,
+}
+
+#[derive(Debug, Serialize, Deserialize, Clone)]
+#[serde(deny_unknown_fields)]
+pub struct CloudProfile {
+    pub base_url: String,
+    pub token_env: String,
+}
+
+#[derive(Debug, Serialize, Deserialize, Clone, Default)]
+#[serde(deny_unknown_fields)]
+pub struct PrivacyConfig {
+    #[serde(default)]
+    pub allow_cloud: bool,
+    #[serde(default)]
+    pub allow_workspace_upload: bool,
+    #[serde(default)]
+    pub allow_telemetry: bool,
+}
+
+#[derive(Debug, Serialize, Deserialize, Clone)]
+#[serde(deny_unknown_fields)]
+pub struct ReasoningConfig {
+    #[serde(default = "default_effort")]
+    pub effort: String,
+    #[serde(default = "default_max_attempts")]
+    pub max_attempts: u32,
+    #[serde(default = "default_max_tool_calls")]
+    pub max_tool_calls: u32,
+    #[serde(default = "default_timeout")]
+    pub timeout_seconds: u64,
+}
+
+impl Default for ReasoningConfig {
+    fn default() -> Self {
+        Self {
+            effort: default_effort(),
+            max_attempts: default_max_attempts(),
+            max_tool_calls: default_max_tool_calls(),
+            timeout_seconds: default_timeout(),
+        }
+    }
+}
+
+fn default_effort() -> String {
+    "auto".to_string()
+}
+fn default_max_attempts() -> u32 {
+    2
+}
+fn default_max_tool_calls() -> u32 {
+    8
+}
+fn default_timeout() -> u64 {
+    120
+}
+
+#[derive(Debug, Serialize, Deserialize, Clone)]
+#[serde(deny_unknown_fields)]
+pub struct ToolsConfig {
+    #[serde(default = "default_parallel_reads")]
+    pub parallel_reads: u32,
+    #[serde(default = "default_parallel_writes")]
+    pub parallel_writes: u32,
+}
+
+impl Default for ToolsConfig {
+    fn default() -> Self {
+        Self {
+            parallel_reads: default_parallel_reads(),
+            parallel_writes: default_parallel_writes(),
+        }
+    }
+}
+
+fn default_parallel_reads() -> u32 {
+    4
+}
+fn default_parallel_writes() -> u32 {
+    1
+}
+
+impl Config {
+    pub fn load(path: &Path) -> anyhow::Result<Self> {
+        let raw = std::fs::read_to_string(path)
+            .map_err(|e| anyhow::anyhow!("gagal baca {}: {}", path.display(), e))?;
+        let cfg: Config = toml::from_str(&raw)
+            .map_err(|e| anyhow::anyhow!("konfigurasi tidak valid di {}: {}", path.display(), e))?;
+        Ok(cfg)
+    }
+
+    pub fn default_toml() -> &'static str {
+        r#"# CozyCarbonara default configuration.
+mode = "local"
+
+[local]
+model = "qwen3-4b"
+context = 4096
+parallel_sequences = 1
+backend = "auto"
+
+[cloud.staging]
+base_url = "https://staging.example.invalid/v1"
+token_env = "COZY_STAGING_TOKEN"
+
+[privacy]
+allow_cloud = false
+allow_workspace_upload = false
+allow_telemetry = false
+
+[reasoning]
+effort = "auto"
+max_attempts = 2
+max_tool_calls = 8
+timeout_seconds = 120
+
+[tools]
+parallel_reads = 4
+parallel_writes = 1
+"#
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn parses_default_example() {
+        let cfg: Config = toml::from_str(Config::default_toml()).unwrap();
+        assert_eq!(cfg.mode, Mode::Local);
+        assert_eq!(cfg.local.model, "qwen3-4b");
+        assert!(!cfg.privacy.allow_cloud);
+    }
+
+    #[test]
+    fn rejects_unknown_field() {
+        let bad = r#"mode = "local"
+[local]
+model = "x"
+bogus_field = 1
+"#;
+        let res: Result<Config, _> = toml::from_str(bad);
+        assert!(res.is_err(), "harus menolak field tidak dikenal");
+    }
+
+    #[test]
+    fn cloud_denied_by_default() {
+        let cfg: Config = toml::from_str(Config::default_toml()).unwrap();
+        assert!(
+            !cfg.privacy.allow_cloud,
+            "cloud harus ditolak secara default"
+        );
+    }
+}
