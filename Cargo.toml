@@ -1,6 +1,6 @@
 [package]
 name = "cozy"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
 description = "CozyCarbonara: local-first AI assistant & coding agent"
 license = "MIT OR Apache-2.0"
@@ -11,17 +11,20 @@ members = ["xtask"]
 exclude = ["fixtures/rust-bug"]
 
 [workspace.package]
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
 license = "MIT OR Apache-2.0"
 
 [dependencies]
+fs2 = "0.4"
+tempfile = "3"
 anyhow = "1.0.105"
 axum = "0.8.9"
 clap = { version = "4.6.10", features = ["derive"] }
 futures = "0.3.34"
 hex = "0.4.3"
-reqwest = { version = "0.13.5", features = ["json"] }
+libc = "0.2.192"
+reqwest = { version = "0.13.5", features = ["json", "stream"] }
 rusqlite = { version = "0.44.0", features = ["bundled"] }
 serde = { version = "1.0.230", features = ["derive"] }
 serde_json = "1.0.157"
@@ -36,3 +39,9 @@ uuid = { version = "1.29.3", features = ["v4"] }
 [profile.release]
 opt-level = 3
 lto = true
+
+# Keep multi-GB integrity checks usable in developer builds.
+[profile.dev.package.sha2]
+opt-level = 3
+[profile.dev.package.digest]
+opt-level = 3

@@ -3,7 +3,7 @@
 Local-first AI assistant & coding agent for macOS Apple Silicon, Linux x86_64, Windows x86_64.
 Reference device: MacBook Air M2, 16 GB unified memory. CLI name: `cozy`.
 
-Current state: **M0 — Foundation and CI** (skeleton CLI + config + mock provider). Real inference arrives in M1.
+Target: **Qwen4-35B-A3B UD-IQ2_XXS** (Unsloth). Local runtime under evaluation.
 
 ## Quickstart
 
@@ -22,19 +22,24 @@ cargo build --release
 | `cozy doctor` | OS/arch/backend/config/mock probe report |
 | `cozy --version` | Print version |
 
-## Contract commands (planned, M1+)
+## Model and runtime
 
 ```sh
 cozy model search qwen
-cozy model pull qwen3-4b
+cozy model pull qwen4-35b-a3b
 cozy model import ./model.gguf
 cozy model list
-cozy model verify qwen3-4b
-cozy chat --mode local --model qwen3-4b "Jawab singkat dalam bahasa Indonesia"
+cozy model verify qwen4-35b-a3b
+cozy chat --mode local --model qwen4-35b-a3b "Jawab singkat dalam bahasa Indonesia"
 cozy serve --host 127.0.0.1 --port 8080
 cozy cloud check --profile staging
 cozy chat --mode cloud --profile staging "Hitung 17 kali 23"
 cozy chat --mode hybrid --explain-route "Jelaskan fungsi ini"
+```
+
+Planned commands
+
+```sh
 cozy code --workspace ./fixtures/rust-bug --dry-run "Perbaiki tes gagal"
 cozy code --workspace ./fixtures/rust-bug --apply "Perbaiki tes gagal"
 cozy bench --suite smoke --output reports/smoke.json
@@ -62,3 +67,19 @@ Fixture with deterministic bug: `fixtures/rust-bug` (`cargo test` there fails un
 - [Decisions](docs/DECISIONS.md)
 - [Next tasks](docs/NEXT_TASKS.md)
 - [Changelog](CHANGELOG.md)
+
+## Q0 • Qwen4-35B-A3B
+
+Run `cargo run -- research inspect` from macOS, Linux or PowerShell to verify
+the pinned upstream configuration and print the text graph as JSON.
+This requires HTTPS to Hugging Face. It downloads no weights. See
+[the architecture audit](docs/QWEN4.md) for the native symbols, tokenizer,
+Unsloth UD-IQ2_XXS shards and the distinction between source and runtime support.
+Run `cargo test research` offline with cached dependencies.
+
+### Delivery checks
+
+After fetching, use `cargo run -p xtask -- prepare YYYY-MM-DD Q0 "summary" origin/main`.
+Append the previous remote head when revising a PR. Use
+`cargo run -p xtask -- check origin/main` before pushing. A network retry
+reuses the same commit. Check the remote SHA before preparing a new version.

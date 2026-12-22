@@ -1,0 +1,17 @@
+services:
+  runtime:
+    image: cozy-runtime-cuda:${COZY_BUILD_ID:-dev}
+    build:
+      args:
+        CUDA: "ON"
+        BUILD_BASE: nvidia/cuda:12.8.1-devel-ubuntu24.04@sha256:520292dbb4f755fd360766059e62956e9379485d9e073bbd2f6e3c20c270ed66
+        RUNTIME_BASE: nvidia/cuda:12.8.1-runtime-ubuntu24.04@sha256:ebef3c171eeef0298e4eb2e4be843105edf3b8b0ac45e0b43acee358e8046867
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+  provision:
+    image: cozy-runtime-cuda:${COZY_BUILD_ID:-dev}

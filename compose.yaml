@@ -1,0 +1,69 @@
+x-hardened: &hardened
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  tmpfs: ["/tmp:size=64m,noexec,nosuid,nodev"]
+  pids_limit: 128
+  logging:
+    options:
+      max-size: "10m"
+      max-file: "3"
+
+services:
+  runtime:
+    <<: *hardened
+    image: cozy-runtime:${COZY_BUILD_ID:-dev}
+    build:
+      context: .
+      target: runtime
+    networks: [inference]
+    # Only the TLS listener in the shared namespace is published, on host loopback.
+    ports: ["127.0.0.1:${COZY_TLS_PORT:-8443}:8443"]
+    volumes: ["models:/cache:ro"]
+    mem_limit: 32g
+    cpus: 4
+    restart: unless-stopped
+    stop_grace_period: 20s
+    healthcheck:
+      test: ["CMD","curl","--noproxy","*","--fail","--silent","http://127.0.0.1:8080/healthz"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+  edge:
+    <<: *hardened
+    image: cozy-edge:${COZY_BUILD_ID:-dev}
+    build:
+      context: .
+      target: edge
+    depends_on:
+      runtime:
+        condition: service_healthy
+        restart: true
+    network_mode: service:runtime
+    mem_limit: 256m
+    cpus: 1
+    restart: unless-stopped
+    volumes:
+      - type: bind
+        source: ${COZY_TLS_DIR:-/etc/cozy/staging}
+        target: /run/cozy
+        read_only: true
+        bind:
+          create_host_path: false
+  provision:
+    <<: *hardened
+    profiles: [provision]
+    image: cozy-runtime:${COZY_BUILD_ID:-dev}
+    pull_policy: never
+    command: ["model","pull","qwen4-35b-a3b"]
+    networks: [download]
+    volumes: ["models:/cache"]
+    mem_limit: 2g
+    cpus: 2
+
+networks:
+  inference:
+    internal: true
+  download: {}
+volumes:
+  models: {}
