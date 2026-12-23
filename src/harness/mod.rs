@@ -15,12 +15,15 @@
 //! - Git tools             -> [tools_git] read-only repo inspection (H4, escalated)
 //! - Security              -> [security] secret redaction + network guard (H5)
 //! - Network tool          -> [tools_net] SSRF-guarded web_fetch (H5, escalated)
+//! - Cozy Web agent mode   -> [web]     loopback run endpoint wiring (H6)
+//! - MCP client            -> [mcp]     opt-in external tool servers (H7)
 
 pub mod agent;
 pub mod bus;
 pub mod cli;
 pub mod core;
 pub mod goal;
+pub mod mcp;
 pub mod model;
 pub mod permissions;
 pub mod registry;
@@ -30,6 +33,7 @@ pub mod tools_fs;
 pub mod tools_git;
 pub mod tools_net;
 pub mod tools_shell;
+pub mod web;
 
 #[cfg(test)]
 mod e2e_tests;
