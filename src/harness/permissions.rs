@@ -230,6 +230,43 @@ mod tests {
     }
 
     #[test]
+    fn symlink_pointing_outside_is_denied() {
+        let (dir, mgr) = fixture();
+        let outside = std::env::temp_dir().join("cozy-symlink-target.txt");
+        std::fs::write(&outside, "secret").unwrap();
+        let link = dir.path().join("evil.txt");
+        #[cfg(unix)]
+        std::os::unix::fs::symlink(&outside, &link).unwrap();
+        #[cfg(not(unix))]
+        std::os::windows::fs::symlink_file(&outside, &link).unwrap();
+        let d = mgr.check("file_read", PermissionClass::ReadOnly, Some(&link));
+        assert!(matches!(d, Decision::Denied { .. }), "got {d:?}");
+        let _ = std::fs::remove_file(&outside);
+    }
+
+    #[test]
+    fn symlinked_dir_with_new_file_is_denied() {
+        let (dir, mgr) = fixture();
+        let outside_dir = std::env::temp_dir().join("cozy-symlink-dir-target");
+        let _ = std::fs::remove_dir_all(&outside_dir);
+        std::fs::create_dir_all(&outside_dir).unwrap();
+        let link = dir.path().join("sub");
+        #[cfg(unix)]
+        std::os::unix::fs::symlink(&outside_dir, &link).unwrap();
+        #[cfg(not(unix))]
+        std::os::windows::fs::symlink_dir(&outside_dir, &link).unwrap();
+        // The file itself does not exist yet; the ancestor chain resolves
+        // through the symlink, so this must be caught.
+        let d = mgr.check(
+            "file_write",
+            PermissionClass::WorkspaceWrite,
+            Some(link.join("new.txt").as_path()),
+        );
+        assert!(matches!(d, Decision::Denied { .. }), "got {d:?}");
+        let _ = std::fs::remove_dir_all(&outside_dir);
+    }
+
+    #[test]
     fn deny_revokes_existing_grants() {
         let (dir, mut mgr) = fixture();
         let f = dir.path().join("y");

@@ -12,7 +12,9 @@ pub fn run(workspace: std::path::PathBuf, model: Option<&str>, prompt: &str) -> 
     let alias = model
         .map(|s| s.to_string())
         .unwrap_or_else(|| cfg.local.model.clone());
-    let workspace = workspace.canonicalize().unwrap_or(workspace);
+    let workspace = workspace
+        .canonicalize()
+        .map_err(|e| anyhow::anyhow!("workspace '{workspace:?}' tidak dapat diselesaikan: {e}"))?;
     let session_dir = std::env::temp_dir().join("cozy-harness-sessions");
     let budget = crate::harness::core::Budget {
         max_tool_calls: cfg.reasoning.max_tool_calls,

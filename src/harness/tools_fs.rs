@@ -121,7 +121,13 @@ pub fn register_filesystem_tools(reg: &mut ToolRegistry) {
                 for entry in entries.take(MAX_LIST_ENTRIES).flatten() {
                     let name = entry.file_name().to_string_lossy().to_string();
                     let path = entry.path();
-                    if path.is_dir() {
+                    // file_type() does not follow symlinks: a symlinked dir
+                    // is not recursed into, so the walk cannot escape root.
+                    let ft = match entry.file_type() {
+                        Ok(ft) => ft,
+                        Err(_) => continue,
+                    };
+                    if ft.is_dir() {
                         if !name.starts_with('.') && name != "target" && name != "node_modules" {
                             stack.push(path);
                         }
@@ -248,6 +254,42 @@ mod tests {
         let matches = out.content["matches"].as_array().unwrap();
         assert_eq!(matches.len(), 1);
         assert_eq!(matches[0], "sub/b.rs");
+    }
+
+    #[tokio::test]
+    async fn hung_tool_fails_at_timeout() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path().to_path_buf();
+        let mut reg = ToolRegistry::new(&root);
+        reg.register(
+            "sleep",
+            "sleeps forever",
+            json!({"type":"object"}),
+            json!({"type":"object"}),
+            PermissionClass::ReadOnly,
+            SideEffects::default(),
+            Duration::from_millis(50),
+            |_| {
+                std::thread::sleep(Duration::from_secs(5));
+                Ok(json!({"ok": true}))
+            },
+        );
+        let perms = PermissionManager::new(&root);
+        let started = std::time::Instant::now();
+        let out = reg
+            .execute("sleep", &json!({}), &perms, &Budget::default())
+            .await;
+        assert!(!out.ok);
+        assert!(
+            out.content["error"]
+                .as_str()
+                .unwrap()
+                .contains("batas waktu")
+        );
+        assert!(
+            started.elapsed() < Duration::from_secs(2),
+            "must not wait for the tool"
+        );
     }
 
     #[tokio::test]

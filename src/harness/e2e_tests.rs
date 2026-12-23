@@ -1,10 +1,11 @@
 //! E2E test for the CozyHarness agent loop (runs inside the binary crate
 //! so `crate::harness` resolves).
 //!
-//! Spins a mock OpenAI-compatible server that plays the model: it requests
-//! one real tool call, ingests the tool result, then answers. Verifies the
-//! full path adapter -> loop -> registry -> permission -> tool -> events,
-//! without the 23 GB CozyQwen weights.
+//! A scripted ModelClient plays the model: it requests one real tool call,
+//! ingests the tool result, then answers. Verifies the full path
+//! loop -> registry -> permission -> tool -> events. The HTTP/llama-server
+//! layer of the real adapter is NOT covered here, and CozyQwen native
+//! tool-calling remains unverified against real weights (honesty rule).
 
 use serde_json::{Value, json};
 use std::time::Duration;

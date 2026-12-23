@@ -8,7 +8,6 @@ use serde_json::Value;
 use std::collections::BTreeMap;
 use std::path::PathBuf;
 use std::time::Duration;
-use std::time::Instant;
 
 type ToolFn = std::sync::Arc<dyn Fn(&Value) -> Result<Value, String> + Send + Sync>;
 
@@ -140,16 +139,15 @@ impl ToolRegistry {
         let run = tool.run.clone();
         let args = args.clone();
         let timeout = tool.spec.timeout.max(Duration::from_millis(1));
-        let started = Instant::now();
-        let result = tokio::task::spawn_blocking(move || run(&args))
-            .await
-            .unwrap_or_else(|e| Err(format!("tool panic: {e}")));
-        let duration = started.elapsed();
-        // Clamp against the run budget: a tool that overran its slice is a
-        // failure even if it eventually returned.
-        if duration > timeout {
-            return fail(format!("tool melebihi batas waktu {timeout:?}"));
-        }
+        // Race the tool against its timeout: a hung tool returns a failure
+        // promptly instead of hanging the loop. The losing blocking thread
+        // cannot be killed and finishes in the background (bounded by the
+        // tool's own work); its result is discarded.
+        let task = tokio::task::spawn_blocking(move || run(&args));
+        let result = match tokio::time::timeout(timeout, task).await {
+            Ok(joined) => joined.unwrap_or_else(|e| Err(format!("tool panic: {e}"))),
+            Err(_) => Err(format!("tool melebihi batas waktu {timeout:?}")),
+        };
         let _ = budget;
         match result {
             Ok(content) => {

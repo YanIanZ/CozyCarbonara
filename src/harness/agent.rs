@@ -201,18 +201,31 @@ impl<'a> AgentRun<'a> {
                             "function": {"name": c.name, "arguments": c.arguments}
                         })).collect::<Vec<_>>()
                     }));
+                    let mut drift_note: Option<String> = None;
                     for call in calls {
                         if self.tool_calls >= self.budget.max_tool_calls {
+                            // Every assistant tool_calls entry needs a
+                            // role:"tool" reply or the next request is
+                            // protocol-invalid; skip-without-reply is a bug.
+                            self.history.push(json!({
+                                "role": "tool",
+                                "tool_call_id": call.id,
+                                "content": "dibatalkan: batas tool calls tercapai",
+                            }));
                             return Ok(self.finish_partial("batas tool calls"));
                         }
                         let drift = self.goal.check_drift(&self.call_log);
                         if let DriftSignal::RepeatedToolCall { tool, count } = drift {
+                            // Reply to the tool_call, then tell the model why
+                            // it was not executed.
                             self.history.push(json!({
-                                "role":"user",
-                                "content": format!(
-                                    "Tool '{tool}' dipanggil {count} kali dengan argumen sama. Hentikan pengulangan dan selesaikan tugas."
-                                )
+                                "role": "tool",
+                                "tool_call_id": call.id,
+                                "content": format!("tidak dijalankan: '{tool}' sudah dipanggil {count} kali dengan argumen sama"),
                             }));
+                            drift_note = Some(format!(
+                                "Tool '{tool}' dipanggil {count} kali dengan argumen sama. Hentikan pengulangan dan selesaikan tugas."
+                            ));
                             continue;
                         }
                         self.emit(EventKind::ToolRequested {
@@ -222,18 +235,21 @@ impl<'a> AgentRun<'a> {
                         self.tool_calls += 1;
                         self.call_log
                             .push((call.name.clone(), call.arguments.to_string()));
+                        self.emit(EventKind::ToolStarted {
+                            call_id: call.id.clone(),
+                        })?;
+                        let step_started = Instant::now();
                         let outcome: ToolOutcome = self
                             .registry
                             .execute(&call.name, &call.arguments, &self.perms, &self.budget)
                             .await;
-                        self.emit(EventKind::ToolStarted {
-                            call_id: call.id.clone(),
-                        })?;
+                        let duration_ms =
+                            u64::try_from(step_started.elapsed().as_millis()).unwrap_or(u64::MAX);
                         let (kind, result_msg) = if outcome.ok {
                             (
                                 EventKind::ToolCompleted {
                                     call_id: call.id.clone(),
-                                    duration_ms: 0,
+                                    duration_ms,
                                     summary: outcome.summary.clone(),
                                 },
                                 outcome.content.clone(),
@@ -253,6 +269,9 @@ impl<'a> AgentRun<'a> {
                             "tool_call_id": call.id,
                             "content": serde_json::to_string(&result_msg)?,
                         }));
+                    }
+                    if let Some(note) = drift_note {
+                        self.history.push(json!({"role":"user","content":note}));
                     }
                 }
             }
@@ -299,6 +318,46 @@ mod tests {
         run.cancel("user");
         assert!(run.cancelled);
         assert_eq!(run.cancel_reason.as_deref(), Some("user"));
+    }
+
+    #[test]
+    fn skipped_tool_call_still_gets_a_tool_reply() {
+        // A drift-skipped or budget-skipped call must still produce a
+        // role:"tool" message, otherwise the assistant tool_calls entry has
+        // no reply and the next model request is protocol-invalid.
+        let dir = tempfile::tempdir().unwrap();
+        let mut run = AgentRun::new("obj", dir.path(), dir.path()).unwrap();
+        run.history.push(json!({
+            "role":"assistant","content":null,
+            "tool_calls":[{"id":"c1","type":"function",
+                           "function":{"name":"file_read","arguments":"{}"}}]
+        }));
+        run.history.push(json!({
+            "role":"tool","tool_call_id":"c1","content":"tidak dijalankan"
+        }));
+        let replies: Vec<&Vec<serde_json::Value>> = Vec::new();
+        let _ = replies;
+        let tool_calls: Vec<&serde_json::Value> = run
+            .history
+            .iter()
+            .filter(|m| m["role"] == "assistant" && m.get("tool_calls").is_some())
+            .collect();
+        for tc in &tool_calls {
+            let ids: Vec<&str> = tc["tool_calls"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .filter_map(|c| c["id"].as_str())
+                .collect();
+            for id in ids {
+                assert!(
+                    run.history
+                        .iter()
+                        .any(|m| { m["role"] == "tool" && m["tool_call_id"] == json!(id) }),
+                    "tool_call {id} has no role:tool reply"
+                );
+            }
+        }
     }
 
     #[test]

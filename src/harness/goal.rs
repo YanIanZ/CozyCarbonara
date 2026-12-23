@@ -87,12 +87,14 @@ impl GoalState {
     }
 
     /// Premature completion check: finish is only legitimate when every plan
-    /// step is completed or explicitly blocked.
+    /// step is completed. A non-empty blocker list marks the run as blocked
+    /// (the model may report blockers instead of finishing), but it does not
+    /// excuse unfinished steps on its own.
     pub fn completion_is_legitimate(&self) -> bool {
         if self.plan.is_empty() {
             return true;
         }
-        (0..self.plan.len()).all(|i| self.completed.contains(&i) || !self.blockers.is_empty())
+        (0..self.plan.len()).all(|i| self.completed.contains(&i))
     }
 }
 
@@ -163,11 +165,11 @@ mod tests {
     }
 
     #[test]
-    fn blockers_allow_completion() {
+    fn blockers_do_not_excuse_open_steps() {
         let mut g = GoalState::new("obj");
         g.plan = vec!["step a".into(), "step b".into()];
         g.complete_step(0, "did a");
         g.blockers.push("no toolchain".into());
-        assert!(g.completion_is_legitimate());
+        assert!(!g.completion_is_legitimate());
     }
 }
