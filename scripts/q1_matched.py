@@ -18,6 +18,7 @@ from q1_compare import SOURCE, SHARDS, TOKENS, digest, read_rows, verify
 REVISION = "7b923e60af99239b876f33c192b736623ab573cf"
 FIXTURES = {
     "short": (TOKENS, 2),
+    "chat-boundary": ([248044, 248045, 872, 198, 9707, 248046, 198, 248045], 6),
     "repeat16": ([248045] + [9707]*15 + [248044, 198], 16),
     "eos-qsa": ([248045, 872, 198, 9707, 872, 198, 248044, 9707, 198, 872, 9707, 198, 9707], 10),
 }

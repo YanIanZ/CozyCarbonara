@@ -1,0 +1,30 @@
+{
+  "short": {
+    "requests": 64,
+    "unique_rows": 64,
+    "repeats": 0,
+    "distinct_context_collisions": 0,
+    "ordered_ids_sha256": "03abbd37b9637907180088df0f3c7895b646db6161f6542f454e3cfaa3a23db6"
+  },
+  "chat-boundary": {
+    "requests": 128,
+    "unique_rows": 128,
+    "repeats": 0,
+    "distinct_context_collisions": 0,
+    "ordered_ids_sha256": "9faaa70a36fce1a5272924187a656be3165ac6b1067bed00cd6d6ec2351cf53b"
+  },
+  "repeat16": {
+    "requests": 288,
+    "unique_rows": 88,
+    "repeats": 200,
+    "distinct_context_collisions": 0,
+    "ordered_ids_sha256": "c28811c1ac959afc644f56c8d41f945ce0f2c0d26f4c9d42cada1cca58d33308"
+  },
+  "eos-qsa": {
+    "requests": 208,
+    "unique_rows": 184,
+    "repeats": 24,
+    "distinct_context_collisions": 0,
+    "ordered_ids_sha256": "b4f70234d57aac70a30ddaabf0af9a30846f5970489cdeac95d4632b587ec0fa"
+  }
+}

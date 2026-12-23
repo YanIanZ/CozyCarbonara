@@ -1,0 +1,97 @@
+{
+  "schema_version": 1,
+  "release_stage": "research",
+  "model_id": "CozyQwen-Toy",
+  "model_version": "0.2.0-smoke.h80091bbf9765a27a",
+  "artifact_kind": "base",
+  "upstream": {
+    "repo": "YanIanZ/CozyCarbonara",
+    "revision": "03cf748935e2f278955c78c75087edc93ff8e0a173550abec3d157ff421b40dd",
+    "license": "MIT OR Apache-2.0"
+  },
+  "architecture": {
+    "id": "cozyqwen",
+    "version": 2,
+    "config_sha256": "15a97fa0fe7728dc1b271b2cfea294fa73153ede48c2b6e92015ed27b4e80dd0"
+  },
+  "tokenizer_sha256": "82af92f300e56704ff3cc9fb24ef3eb9de2bdd54e2cb0f519b5a55dce37cda91",
+  "chat_template_sha256": null,
+  "weights_sha256": "80091bbf9765a27ae76fc35044cd7bfe10655d3debe037f2267cd2646ed75215",
+  "tensor_index_sha256": "3ac7c44f93873e93bdadd0e1bfd05720fa5f73f2df8cc3e79033d1a8cc5eb93f",
+  "dtype": "f32",
+  "quant": null,
+  "shards": [
+    {
+      "file": "model.safetensors",
+      "bytes": 27524,
+      "sha256": "80091bbf9765a27ae76fc35044cd7bfe10655d3debe037f2267cd2646ed75215"
+    }
+  ],
+  "runtime": {
+    "backend": "cozy-cpu-toy",
+    "abi": 1,
+    "requires": [
+      "integrated-moe",
+      "anchor-v1",
+      "hc-toy"
+    ]
+  },
+  "patch_ids": [
+    "unified-toy-v2"
+  ],
+  "eval_reports": [
+    "reports/eval.json"
+  ],
+  "training": {
+    "status": "smoke",
+    "method": "bank-joint-sft",
+    "dataset_id": "retention-v1",
+    "dataset_version": "1.0.0",
+    "dataset_sha256": "a75be78867dd73a97a1b9bbb2d6def26f9a7cd10f81c7b6412742aa7f7c2c3ac",
+    "seed": 217,
+    "steps": 60
+  },
+  "parent_artifact": null,
+  "rollback_ref": null,
+  "created_at": "2026-12-23T06:21:59.993782Z",
+  "parameter_ledger": {
+    "base_primary": 3864,
+    "added_primary": 2625,
+    "base_auxiliary": 0,
+    "vision": 0
+  },
+  "cozymind": {
+    "layers": 1,
+    "expert_count": 4,
+    "hidden_size": 16,
+    "expert_width": 12,
+    "top_k": 1,
+    "insertion": "post_ffn",
+    "enabled": true,
+    "mtp_coverage": "not_applicable",
+    "vision_coverage": "not_applicable",
+    "activation_policy": "topk-full-softmax",
+    "bypass": "skip-bank",
+    "expert_shapes": {
+      "gate": [
+        4,
+        12,
+        16
+      ],
+      "up": [
+        4,
+        12,
+        16
+      ],
+      "down": [
+        4,
+        16,
+        12
+      ],
+      "router": [
+        4,
+        16
+      ]
+    }
+  }
+}

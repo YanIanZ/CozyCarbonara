@@ -3,6 +3,12 @@
 All notable changes to CozyCarbonara are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/); versioning uses SemVer.
 
+## [0.2.4] — 2026-12-23
+
+### CozyAnchor and unified model research
+
+- Add a revision-aware goal contract, frozen retention benchmark, single-checkpoint toy migration, joint training, isolated native decoder, CPU parity and precision controls.
+
 ## [0.2.3] — 2026-12-23
 
 ### Q1/Q2 and CozyMind research

@@ -1,0 +1,57 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "model_type": {
+      "const": "cozyqwen"
+    },
+    "architecture_version": {
+      "const": 2
+    },
+    "profile": {
+      "const": "toy"
+    },
+    "vocab": {
+      "const": 17
+    },
+    "hidden_size": {
+      "const": 16
+    },
+    "expert_width": {
+      "const": 12
+    },
+    "expert_count": {
+      "const": 4
+    },
+    "top_k": {
+      "const": 1
+    },
+    "insertion": {
+      "const": "post_ffn"
+    },
+    "native_top_k": {
+      "const": 2
+    },
+    "anchor": {
+      "const": "cozy.anchor/v1"
+    },
+    "max_context": {
+      "const": 64
+    }
+  },
+  "required": [
+    "model_type",
+    "architecture_version",
+    "profile",
+    "vocab",
+    "hidden_size",
+    "expert_width",
+    "expert_count",
+    "top_k",
+    "insertion",
+    "native_top_k",
+    "anchor",
+    "max_context"
+  ],
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

@@ -1,0 +1,1011 @@
+{
+  "exact_gate": {
+    "max_abs": 0,
+    "top1_agreement": 1,
+    "same_f32_bytes": true
+  },
+  "target_overhead_fraction": 0.03,
+  "provenance": {
+    "declared_source_revision": "7b923e60af99239b876f33c192b736623ab573cf",
+    "source_tree": "a9bae5759585c4ddb18a0978dbae7bb74018ecb4",
+    "tracked_native_source_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "libraries_sha256": {
+      "libggml-base.1.3.0.dylib": "c6c1557cddbdf87517ab47293e5bc042cb06c7bdc6520e9933dbe401c5bdc092",
+      "libggml-blas.1.3.0.dylib": "301e3a3905d7a2293a6268294c451680ab54fa991c486a056c9e88802ee42e26",
+      "libggml-cpu.1.3.0.dylib": "8efb1643b1498d7f00e83db5f7512f9415abd7a246deaa92c923c10b529f9a2e",
+      "libggml.1.3.0.dylib": "335eaa79f5da94cc75277e4fb3e458180343879523e02af828d79e215cef6eee",
+      "libllama.1.2.0.dylib": "d90f7f1c21a63cd47599238f6df361805d02d3d2340d5377f7815eefbf9454fb"
+    },
+    "compiler": [
+      "Apple clang version 21.0.0 (clang-2100.3.34.2)",
+      "Target: arm64-apple-darwin27.0.0"
+    ],
+    "system": {
+      "os": "Darwin",
+      "release": "27.0.0",
+      "isa": "arm64"
+    },
+    "runtime_flags": {
+      "gpu_layers": 0,
+      "threads": 4,
+      "ctx": 2048,
+      "batch": 16,
+      "ubatch": 16,
+      "kv": "f16",
+      "mmap": true,
+      "lazy": true,
+      "repack": false,
+      "sampling": false,
+      "template": false
+    },
+    "sources_sha256": {
+      "q1_logits.cpp": "98738a0d23b1a9fd45e3dc5d14ec6a4817f12ee4069ef8d0fb902f6c796ac36a",
+      "q2_trace.h": "626ce8518289c890fd617330ad596678a42912c614bea460124f48725effade8",
+      "q1_activation_trace.h": "c8c20f6f0f4297b3d9eb5ae3c872b56ce503efb0235ad68754c0840e39c24109",
+      "q1_compare.py": "be0d4e4a6100475cb28da0ff1d3270525f2ebd9b8ad02432cbea54504b65c747",
+      "q1_build_pair.sh": "aafc9d0d0a0981a1fc09798d38519499cdcce7bbadfb79f470242e82c624e20f",
+      "q1_matched.py": "6f7fb63de3c33cf60891ef5b8e82fc9d0da836cd77e4a41202db33456b5b631e"
+    },
+    "cmake_cache_sha256": "ad4e612fa17df65a0985ecf780e15db801e86f4ca3c1a447cdca927c0f0d1051",
+    "cmake_options": {
+      "GGML_ACCELERATE:BOOL": "ON",
+      "GGML_ALL_WARNINGS_3RD_PARTY:BOOL": "OFF",
+      "GGML_AMX_BF16:BOOL": "OFF",
+      "GGML_AMX_INT8:BOOL": "OFF",
+      "GGML_AMX_TILE:BOOL": "OFF",
+      "GGML_AVX:BOOL": "OFF",
+      "GGML_AVX2:BOOL": "OFF",
+      "GGML_AVX512:BOOL": "OFF",
+      "GGML_AVX512_BF16:BOOL": "OFF",
+      "GGML_AVX512_VBMI:BOOL": "OFF",
+      "GGML_AVX512_VNNI:BOOL": "OFF",
+      "GGML_AVX_VNNI:BOOL": "OFF",
+      "GGML_BACKEND_DL:BOOL": "OFF",
+      "GGML_BLAS:BOOL": "ON",
+      "GGML_BMI2:BOOL": "OFF",
+      "GGML_BUILD_EXAMPLES:BOOL": "OFF",
+      "GGML_BUILD_TESTS:BOOL": "OFF",
+      "GGML_CCACHE:BOOL": "OFF",
+      "GGML_CPU:BOOL": "ON",
+      "GGML_CPU_ALL_VARIANTS:BOOL": "OFF",
+      "GGML_CPU_HBM:BOOL": "OFF",
+      "GGML_CPU_KLEIDIAI:BOOL": "OFF",
+      "GGML_CPU_REPACK:BOOL": "ON",
+      "GGML_CUDA:BOOL": "OFF",
+      "GGML_CUDA_FA:BOOL": "ON",
+      "GGML_CUDA_FA_ALL_QUANTS:BOOL": "OFF",
+      "GGML_CUDA_FORCE_CUBLAS:BOOL": "OFF",
+      "GGML_CUDA_FORCE_MMQ:BOOL": "OFF",
+      "GGML_CUDA_GRAPHS:BOOL": "ON",
+      "GGML_CUDA_NCCL:BOOL": "ON",
+      "GGML_CUDA_NO_PEER_COPY:BOOL": "OFF",
+      "GGML_CUDA_NO_VMM:BOOL": "OFF",
+      "GGML_ET:BOOL": "OFF",
+      "GGML_ET_SYSEMU:BOOL": "OFF",
+      "GGML_F16C:BOOL": "OFF",
+      "GGML_FMA:BOOL": "OFF",
+      "GGML_GPROF:BOOL": "OFF",
+      "GGML_HEXAGON:BOOL": "OFF",
+      "GGML_HEXAGON_STUB:BOOL": "OFF",
+      "GGML_HIP:BOOL": "OFF",
+      "GGML_HIP_EXPORT_METRICS:BOOL": "OFF",
+      "GGML_HIP_GRAPHS:BOOL": "ON",
+      "GGML_HIP_MMQ_MFMA:BOOL": "ON",
+      "GGML_HIP_NO_VMM:BOOL": "ON",
+      "GGML_HIP_RCCL:BOOL": "OFF",
+      "GGML_HRX:BOOL": "OFF",
+      "GGML_LASX:BOOL": "ON",
+      "GGML_LLAMAFILE:BOOL": "ON",
+      "GGML_LSX:BOOL": "ON",
+      "GGML_LTO:BOOL": "OFF",
+      "GGML_METAL:BOOL": "OFF",
+      "GGML_METAL_EMBED_LIBRARY:BOOL": "OFF",
+      "GGML_METAL_NDEBUG:BOOL": "OFF",
+      "GGML_METAL_SHADER_DEBUG:BOOL": "OFF",
+      "GGML_MUSA:BOOL": "OFF",
+      "GGML_MUSA_GRAPHS:BOOL": "OFF",
+      "GGML_MUSA_MUDNN_COPY:BOOL": "OFF",
+      "GGML_NATIVE:BOOL": "ON",
+      "GGML_OPENCL:BOOL": "OFF",
+      "GGML_OPENCL_ADRENO_BIN_KERNELS_FETCH:BOOL": "ON",
+      "GGML_OPENCL_EMBED_KERNELS:BOOL": "ON",
+      "GGML_OPENCL_PROFILING:BOOL": "OFF",
+      "GGML_OPENCL_USE_ADRENO_BIN_KERNELS:BOOL": "ON",
+      "GGML_OPENCL_USE_ADRENO_KERNELS:BOOL": "ON",
+      "GGML_OPENMP:BOOL": "OFF",
+      "GGML_OPENMP_FETCH:BOOL": "OFF",
+      "GGML_OPENVINO:BOOL": "OFF",
+      "GGML_RPC:BOOL": "OFF",
+      "GGML_RVV:BOOL": "ON",
+      "GGML_RV_ZFH:BOOL": "ON",
+      "GGML_RV_ZICBOP:BOOL": "ON",
+      "GGML_RV_ZIHINTPAUSE:BOOL": "ON",
+      "GGML_RV_ZVFBFWMA:BOOL": "OFF",
+      "GGML_RV_ZVFH:BOOL": "ON",
+      "GGML_SANITIZE_ADDRESS:BOOL": "OFF",
+      "GGML_SANITIZE_THREAD:BOOL": "OFF",
+      "GGML_SANITIZE_UNDEFINED:BOOL": "OFF",
+      "GGML_SCHED_NO_REALLOC:BOOL": "OFF",
+      "GGML_SSE42:BOOL": "OFF",
+      "GGML_STATIC:BOOL": "OFF",
+      "GGML_SYCL:BOOL": "OFF",
+      "GGML_SYCL_DNN:BOOL": "ON",
+      "GGML_SYCL_F16:BOOL": "OFF",
+      "GGML_SYCL_GRAPH:BOOL": "ON",
+      "GGML_SYCL_HOST_MEM_FALLBACK:BOOL": "ON",
+      "GGML_SYCL_SUPPORT_LEVEL_ZERO_API:BOOL": "ON",
+      "GGML_SYCL_SUPPORT_XMX:BOOL": "ON",
+      "GGML_SYCL_XMX_EMULATION:BOOL": "OFF",
+      "GGML_VIRTGPU:BOOL": "OFF",
+      "GGML_VIRTGPU_BACKEND:BOOL": "OFF",
+      "GGML_VULKAN:BOOL": "OFF",
+      "GGML_VULKAN_CHECK_RESULTS:BOOL": "OFF",
+      "GGML_VULKAN_DEBUG:BOOL": "OFF",
+      "GGML_VULKAN_MEMORY_DEBUG:BOOL": "OFF",
+      "GGML_VULKAN_RUN_TESTS:BOOL": "OFF",
+      "GGML_VULKAN_SHADERC_SHARED:BOOL": "OFF",
+      "GGML_VULKAN_SHADER_DEBUG_INFO:BOOL": "OFF",
+      "GGML_VULKAN_VALIDATE:BOOL": "OFF",
+      "GGML_VXE:BOOL": "ON",
+      "GGML_WEBGPU:BOOL": "OFF",
+      "GGML_WEBGPU_CPU_PROFILE:BOOL": "OFF",
+      "GGML_WEBGPU_DEBUG:BOOL": "OFF",
+      "GGML_WEBGPU_GPU_PROFILE:BOOL": "OFF",
+      "GGML_WEBGPU_JSPI:BOOL": "ON",
+      "GGML_XTHEADVECTOR:BOOL": "OFF",
+      "GGML_ZDNN:BOOL": "OFF",
+      "GGML_ZENDNN:BOOL": "OFF",
+      "LLAMA_ALL_WARNINGS:BOOL": "ON",
+      "LLAMA_ALL_WARNINGS_3RD_PARTY:BOOL": "OFF",
+      "LLAMA_BUILD_APP:BOOL": "ON",
+      "LLAMA_BUILD_COMMON:BOOL": "ON",
+      "LLAMA_BUILD_EXAMPLES:BOOL": "OFF",
+      "LLAMA_BUILD_IS_DEV:BOOL": "ON",
+      "LLAMA_BUILD_MTMD:BOOL": "OFF",
+      "LLAMA_BUILD_SERVER:BOOL": "OFF",
+      "LLAMA_BUILD_TESTS:BOOL": "OFF",
+      "LLAMA_BUILD_TOOLS:BOOL": "OFF",
+      "LLAMA_BUILD_UI:BOOL": "OFF",
+      "LLAMA_CONNECT:BOOL": "OFF",
+      "LLAMA_FATAL_WARNINGS:BOOL": "OFF",
+      "LLAMA_LLGUIDANCE:BOOL": "OFF",
+      "LLAMA_OPENSSL:BOOL": "ON",
+      "LLAMA_SANITIZE_ADDRESS:BOOL": "OFF",
+      "LLAMA_SANITIZE_THREAD:BOOL": "OFF",
+      "LLAMA_SANITIZE_UNDEFINED:BOOL": "OFF",
+      "LLAMA_SUBPROCESS:BOOL": "ON",
+      "LLAMA_TESTS_INSTALL:BOOL": "ON",
+      "LLAMA_TOOLS_INSTALL:BOOL": "ON",
+      "LLAMA_USE_PREBUILT_UI:BOOL": "ON",
+      "LLAMA_USE_SYSTEM_GGML:BOOL": "OFF",
+      "LLAMA_WASM_MEM64:BOOL": "ON"
+    },
+    "build_commands": {
+      "compile_commands.json": "36a086233d626e8ca3a6203505136e018a205238f68d1498f85fdabec7d1f526",
+      "app/CMakeFiles/llama-app.dir/link.txt": "1906f3f5bcd787cce9253fb815ba53acfb0ebcf1a1032864197f7cd24d187bdc",
+      "common/CMakeFiles/llama-common-base.dir/link.txt": "d2f8d17dcb70c8681239c59f8687deb367c520ce52300194aec1063fecb209ad",
+      "common/CMakeFiles/llama-common.dir/link.txt": "51dff5b0b627cf9d736dde2cdaba4f11f46129b1a4476bf0c05bb4df8a4d5a55",
+      "ggml/src/CMakeFiles/ggml-base.dir/link.txt": "1e74cd774456c8fc37ef2e6cad10e540a1c61e0e9551328c435ff99dd1ba2baf",
+      "ggml/src/CMakeFiles/ggml-cpu.dir/link.txt": "f79c49195e27d064c399c69274db92b4e5e48f7b7fe989697912626daee475ae",
+      "ggml/src/CMakeFiles/ggml.dir/link.txt": "d5f794be0fe6f7e1ce469b42571c902eb7a6fea421226622fca5ee47c4f40476",
+      "ggml/src/ggml-blas/CMakeFiles/ggml-blas.dir/link.txt": "ddda5e0d167059161cecda9746cd75c1e361b55c1182666994c82fcab63dde66",
+      "src/CMakeFiles/llama.dir/link.txt": "51290ae5391786a023811d3f5c823d03c83d31ed7e0060b04b8826c0796100a7",
+      "vendor/cpp-httplib/CMakeFiles/cpp-httplib.dir/link.txt": "dced8cb318dc8559eeff7a7b3e71eff7eefa95e4d6228c1f78d46e0024c2c922",
+      "vendor/hash/CMakeFiles/vendor-hash.dir/link.txt": "d05b7bdf970577af3421840024868baaaf7e60e4622b2f2b1abe91aa217af449",
+      "vendor/wuffs/CMakeFiles/vendor-wuffs.dir/link.txt": "18039c5eda685d107bb3eb8c78ac3d2595b4ad440d7474053ad9c26ae6497908"
+    },
+    "cpu_flags": [
+      "-O3",
+      "-mcpu=native+dotprod+i8mm+nosve+nosme"
+    ],
+    "probe_binary_sha256": "a71757cb94a19430b0446b7c8dc2c6f42669a5172c755c284cf55c40308a5f32",
+    "probe_compile_options": [
+      "-DCOZY_TRACE",
+      "-std=c++17",
+      "-O2"
+    ]
+  },
+  "fixtures": {
+    "chat-boundary": {
+      "tokens": [
+        248044,
+        248045,
+        872,
+        198,
+        9707,
+        248046,
+        198,
+        248045
+      ],
+      "prefill": 6,
+      "reference": {
+        "load_s": 16.1762,
+        "vocab": 248320,
+        "architecture": "qwen4exp",
+        "schema": "",
+        "runs": [
+          {
+            "context_s": 0.0359105,
+            "step_s": [
+              2.97464,
+              0.160564,
+              0.127915
+            ],
+            "hook": false,
+            "minor_faults": 33356,
+            "major_faults": 62945,
+            "process_peak_rss_bytes": 7634272256,
+            "row_sha256": [
+              "99882dfa8bda947b611793797c66efd0a8e9b73952e5863c600bfba0e74d1b7b",
+              "b2dee0f7403423d3031932f5c400aab3a5f774a019478a109ef984c0f96b1da7",
+              "2fa79a560380a93f698dba1f99ac71beb4b887d6a30ce8ad5620db8c754bf590"
+            ],
+            "logits_sha256": "3ae01fe1afc0b7559075eb7b85e97a0232a6cc0d6d4c496b7ffcc2e67d303ce3"
+          },
+          {
+            "context_s": 0.0419623,
+            "step_s": [
+              0.280983,
+              0.0679466,
+              0.0637472
+            ],
+            "hook": false,
+            "minor_faults": 10036,
+            "major_faults": 135,
+            "process_peak_rss_bytes": 7634272256,
+            "row_sha256": [
+              "99882dfa8bda947b611793797c66efd0a8e9b73952e5863c600bfba0e74d1b7b",
+              "b2dee0f7403423d3031932f5c400aab3a5f774a019478a109ef984c0f96b1da7",
+              "2fa79a560380a93f698dba1f99ac71beb4b887d6a30ce8ad5620db8c754bf590"
+            ],
+            "logits_sha256": "3ae01fe1afc0b7559075eb7b85e97a0232a6cc0d6d4c496b7ffcc2e67d303ce3"
+          },
+          {
+            "context_s": 0.0236094,
+            "step_s": [
+              0.261942,
+              0.0665708,
+              0.0653382
+            ],
+            "hook": false,
+            "minor_faults": 7782,
+            "major_faults": 0,
+            "process_peak_rss_bytes": 7634272256,
+            "row_sha256": [
+              "99882dfa8bda947b611793797c66efd0a8e9b73952e5863c600bfba0e74d1b7b",
+              "b2dee0f7403423d3031932f5c400aab3a5f774a019478a109ef984c0f96b1da7",
+              "2fa79a560380a93f698dba1f99ac71beb4b887d6a30ce8ad5620db8c754bf590"
+            ],
+            "logits_sha256": "3ae01fe1afc0b7559075eb7b85e97a0232a6cc0d6d4c496b7ffcc2e67d303ce3"
+          }
+        ],
+        "cpu_system_info": "CPU : NEON = 1 | ARM_FMA = 1 | FP16_VA = 1 | MATMUL_INT8 = 1 | DOTPROD = 1 | ACCELERATE = 1 | REPACK = 1 |",
+        "loaded_libraries_sha256": {
+          "libggml-base.1.3.0.dylib": "c6c1557cddbdf87517ab47293e5bc042cb06c7bdc6520e9933dbe401c5bdc092",
+          "libggml-blas.1.3.0.dylib": "301e3a3905d7a2293a6268294c451680ab54fa991c486a056c9e88802ee42e26",
+          "libggml-cpu.1.3.0.dylib": "8efb1643b1498d7f00e83db5f7512f9415abd7a246deaa92c923c10b529f9a2e",
+          "libggml.1.3.0.dylib": "335eaa79f5da94cc75277e4fb3e458180343879523e02af828d79e215cef6eee",
+          "libllama.1.2.0.dylib": "d90f7f1c21a63cd47599238f6df361805d02d3d2340d5377f7815eefbf9454fb"
+        }
+      },
+      "aa": [
+        {
+          "max_abs": 0.0,
+          "mean_abs": 0.0,
+          "max_relative": 0.0,
+          "cosine_min": 1.0,
+          "kl_reference_to_candidate_max": 0.0,
+          "top1_agreement": 1.0,
+          "top5_overlap": 1.0,
+          "same_f32_bytes": true,
+          "first_different_output": null
+        },
+        {
+          "max_abs": 0.0,
+          "mean_abs": 0.0,
+          "max_relative": 0.0,
+          "cosine_min": 1.0,
+          "kl_reference_to_candidate_max": 0.0,
+          "top1_agreement": 1.0,
+          "top5_overlap": 1.0,
+          "same_f32_bytes": true,
+          "first_different_output": null
+        }
+      ],
+      "other": {
+        "load_s": 12.3242,
+        "vocab": 248320,
+        "architecture": "qwen4exp",
+        "schema": "",
+        "runs": [
+          {
+            "context_s": 0.0336406,
+            "step_s": [
+              3.93573,
+              0.22135,
+              0.149472
+            ],
+            "hook": false,
+            "minor_faults": 52938,
+            "major_faults": 92960,
+            "process_peak_rss_bytes": 7634944000,
+            "row_sha256": [
+              "99882dfa8bda947b611793797c66efd0a8e9b73952e5863c600bfba0e74d1b7b",
+              "b2dee0f7403423d3031932f5c400aab3a5f774a019478a109ef984c0f96b1da7",
+              "2fa79a560380a93f698dba1f99ac71beb4b887d6a30ce8ad5620db8c754bf590"
+            ],
+            "logits_sha256": "3ae01fe1afc0b7559075eb7b85e97a0232a6cc0d6d4c496b7ffcc2e67d303ce3"
+          },
+          {
+            "context_s": 0.0226431,
+            "step_s": [
+              0.263728,
+              0.0687941,
+              0.0636695
+            ],
+            "hook": false,
+            "minor_faults": 7981,
+            "major_faults": 29,
+            "process_peak_rss_bytes": 7634944000,
+            "row_sha256": [
+              "99882dfa8bda947b611793797c66efd0a8e9b73952e5863c600bfba0e74d1b7b",
+              "b2dee0f7403423d3031932f5c400aab3a5f774a019478a109ef984c0f96b1da7",
+              "2fa79a560380a93f698dba1f99ac71beb4b887d6a30ce8ad5620db8c754bf590"
+            ],
+            "logits_sha256": "3ae01fe1afc0b7559075eb7b85e97a0232a6cc0d6d4c496b7ffcc2e67d303ce3"
+          },
+          {
+            "context_s": 0.0228883,
+            "step_s": [
+              0.2608,
+              0.064872,
+              0.0631497
+            ],
+            "hook": false,
+            "minor_faults": 7783,
+            "major_faults": 0,
+            "process_peak_rss_bytes": 7634944000,
+            "row_sha256": [
+              "99882dfa8bda947b611793797c66efd0a8e9b73952e5863c600bfba0e74d1b7b",
+              "b2dee0f7403423d3031932f5c400aab3a5f774a019478a109ef984c0f96b1da7",
+              "2fa79a560380a93f698dba1f99ac71beb4b887d6a30ce8ad5620db8c754bf590"
+            ],
+            "logits_sha256": "3ae01fe1afc0b7559075eb7b85e97a0232a6cc0d6d4c496b7ffcc2e67d303ce3"
+          }
+        ],
+        "cpu_system_info": "CPU : NEON = 1 | ARM_FMA = 1 | FP16_VA = 1 | MATMUL_INT8 = 1 | DOTPROD = 1 | ACCELERATE = 1 | REPACK = 1 |",
+        "loaded_libraries_sha256": {
+          "libggml-base.1.3.0.dylib": "a4c4ac57f8cae1e3e50b59b8dbf6b601c79c6b76e479d13d3d08df7496369288",
+          "libggml-blas.1.3.0.dylib": "1c03a2a2a2816fa7e9e708c29c24144898682cbf074b47671379f2b0c78d8a5b",
+          "libggml-cpu.1.3.0.dylib": "6c3954038197cbe2bbba3ee986b195bfb7233126502d2f519f80b583cb142738",
+          "libggml.1.3.0.dylib": "cdd0a12b62bac3feaf5d8c7da6bd2eedd4432c6ded5c7ac02e9311d579fa823b",
+          "libllama.1.2.0.dylib": "8403561a31b2542baef26bad109507de6eff5306d3188645c2dba32be5a11b5c"
+        }
+      },
+      "aa_other": [
+        {
+          "max_abs": 0.0,
+          "mean_abs": 0.0,
+          "max_relative": 0.0,
+          "cosine_min": 1.0,
+          "kl_reference_to_candidate_max": 0.0,
+          "top1_agreement": 1.0,
+          "top5_overlap": 1.0,
+          "same_f32_bytes": true,
+          "first_different_output": null
+        },
+        {
+          "max_abs": 0.0,
+          "mean_abs": 0.0,
+          "max_relative": 0.0,
+          "cosine_min": 1.0,
+          "kl_reference_to_candidate_max": 0.0,
+          "top1_agreement": 1.0,
+          "top5_overlap": 1.0,
+          "same_f32_bytes": true,
+          "first_different_output": null
+        }
+      ],
+      "cross_build": {
+        "max_abs": 0.0,
+        "mean_abs": 0.0,
+        "max_relative": 0.0,
+        "cosine_min": 1.0,
+        "kl_reference_to_candidate_max": 0.0,
+        "top1_agreement": 1.0,
+        "top5_overlap": 1.0,
+        "same_f32_bytes": true,
+        "first_different_output": null
+      },
+      "paired": {
+        "load_s": 15.0291,
+        "vocab": 248320,
+        "architecture": "qwen4exp",
+        "schema": "",
+        "runs": [
+          {
+            "context_s": 0.0315539,
+            "step_s": [
+              3.21589,
+              0.181585,
+              0.14022
+            ],
+            "hook": false,
+            "minor_faults": 34888,
+            "major_faults": 76591,
+            "process_peak_rss_bytes": 7666106368,
+            "row_sha256": [
+              "99882dfa8bda947b611793797c66efd0a8e9b73952e5863c600bfba0e74d1b7b",
+              "b2dee0f7403423d3031932f5c400aab3a5f774a019478a109ef984c0f96b1da7",
+              "2fa79a560380a93f698dba1f99ac71beb4b887d6a30ce8ad5620db8c754bf590"
+            ],
+            "logits_sha256": "3ae01fe1afc0b7559075eb7b85e97a0232a6cc0d6d4c496b7ffcc2e67d303ce3"
+          },
+          {
+            "context_s": 0.0238638,
+            "step_s": [
+              0.315738,
+              0.0754765,
+              0.0745667
+            ],
+            "hook": true,
+            "minor_faults": 12807,
+            "major_faults": 1090,
+            "process_peak_rss_bytes": 7666106368,
+            "row_sha256": [
+              "99882dfa8bda947b611793797c66efd0a8e9b73952e5863c600bfba0e74d1b7b",
+              "b2dee0f7403423d3031932f5c400aab3a5f774a019478a109ef984c0f96b1da7",
+              "2fa79a560380a93f698dba1f99ac71beb4b887d6a30ce8ad5620db8c754bf590"
+            ],
+            "logits_sha256": "3ae01fe1afc0b7559075eb7b85e97a0232a6cc0d6d4c496b7ffcc2e67d303ce3"
+          },
+          {
+            "context_s": 0.0226425,
+            "step_s": [
+              0.270408,
+              0.0749335,
+              0.07251
+            ],
+            "hook": true,
+            "minor_faults": 11632,
+            "major_faults": 0,
+            "process_peak_rss_bytes": 7666106368,
+            "row_sha256": [
+              "99882dfa8bda947b611793797c66efd0a8e9b73952e5863c600bfba0e74d1b7b",
+              "b2dee0f7403423d3031932f5c400aab3a5f774a019478a109ef984c0f96b1da7",
+              "2fa79a560380a93f698dba1f99ac71beb4b887d6a30ce8ad5620db8c754bf590"
+            ],
+            "logits_sha256": "3ae01fe1afc0b7559075eb7b85e97a0232a6cc0d6d4c496b7ffcc2e67d303ce3"
+          },
+          {
+            "context_s": 0.0224372,
+            "step_s": [
+              0.259813,
+              0.0662735,
+              0.0625687
+            ],
+            "hook": false,
+            "minor_faults": 7783,
+            "major_faults": 0,
+            "process_peak_rss_bytes": 7666106368,
+            "row_sha256": [
+              "99882dfa8bda947b611793797c66efd0a8e9b73952e5863c600bfba0e74d1b7b",
+              "b2dee0f7403423d3031932f5c400aab3a5f774a019478a109ef984c0f96b1da7",
+              "2fa79a560380a93f698dba1f99ac71beb4b887d6a30ce8ad5620db8c754bf590"
+            ],
+            "logits_sha256": "3ae01fe1afc0b7559075eb7b85e97a0232a6cc0d6d4c496b7ffcc2e67d303ce3"
+          },
+          {
+            "context_s": 0.0222842,
+            "step_s": [
+              0.260309,
+              0.0657136,
+              0.0642928
+            ],
+            "hook": false,
+            "minor_faults": 7790,
+            "major_faults": 0,
+            "process_peak_rss_bytes": 7666106368,
+            "row_sha256": [
+              "99882dfa8bda947b611793797c66efd0a8e9b73952e5863c600bfba0e74d1b7b",
+              "b2dee0f7403423d3031932f5c400aab3a5f774a019478a109ef984c0f96b1da7",
+              "2fa79a560380a93f698dba1f99ac71beb4b887d6a30ce8ad5620db8c754bf590"
+            ],
+            "logits_sha256": "3ae01fe1afc0b7559075eb7b85e97a0232a6cc0d6d4c496b7ffcc2e67d303ce3"
+          },
+          {
+            "context_s": 0.0222325,
+            "step_s": [
+              0.270225,
+              0.0789799,
+              0.0747398
+            ],
+            "hook": true,
+            "minor_faults": 11618,
+            "major_faults": 0,
+            "process_peak_rss_bytes": 7666106368,
+            "row_sha256": [
+              "99882dfa8bda947b611793797c66efd0a8e9b73952e5863c600bfba0e74d1b7b",
+              "b2dee0f7403423d3031932f5c400aab3a5f774a019478a109ef984c0f96b1da7",
+              "2fa79a560380a93f698dba1f99ac71beb4b887d6a30ce8ad5620db8c754bf590"
+            ],
+            "logits_sha256": "3ae01fe1afc0b7559075eb7b85e97a0232a6cc0d6d4c496b7ffcc2e67d303ce3"
+          },
+          {
+            "context_s": 0.022285,
+            "step_s": [
+              0.269932,
+              0.0760472,
+              0.0752875
+            ],
+            "hook": true,
+            "minor_faults": 11638,
+            "major_faults": 0,
+            "process_peak_rss_bytes": 7666106368,
+            "row_sha256": [
+              "99882dfa8bda947b611793797c66efd0a8e9b73952e5863c600bfba0e74d1b7b",
+              "b2dee0f7403423d3031932f5c400aab3a5f774a019478a109ef984c0f96b1da7",
+              "2fa79a560380a93f698dba1f99ac71beb4b887d6a30ce8ad5620db8c754bf590"
+            ],
+            "logits_sha256": "3ae01fe1afc0b7559075eb7b85e97a0232a6cc0d6d4c496b7ffcc2e67d303ce3"
+          },
+          {
+            "context_s": 0.0222836,
+            "step_s": [
+              0.262123,
+              0.0645502,
+              0.0631928
+            ],
+            "hook": false,
+            "minor_faults": 7795,
+            "major_faults": 0,
+            "process_peak_rss_bytes": 7666106368,
+            "row_sha256": [
+              "99882dfa8bda947b611793797c66efd0a8e9b73952e5863c600bfba0e74d1b7b",
+              "b2dee0f7403423d3031932f5c400aab3a5f774a019478a109ef984c0f96b1da7",
+              "2fa79a560380a93f698dba1f99ac71beb4b887d6a30ce8ad5620db8c754bf590"
+            ],
+            "logits_sha256": "3ae01fe1afc0b7559075eb7b85e97a0232a6cc0d6d4c496b7ffcc2e67d303ce3"
+          }
+        ],
+        "cpu_system_info": "CPU : NEON = 1 | ARM_FMA = 1 | FP16_VA = 1 | MATMUL_INT8 = 1 | DOTPROD = 1 | ACCELERATE = 1 | REPACK = 1 |",
+        "loaded_libraries_sha256": {
+          "libggml-base.1.3.0.dylib": "c6c1557cddbdf87517ab47293e5bc042cb06c7bdc6520e9933dbe401c5bdc092",
+          "libggml-blas.1.3.0.dylib": "301e3a3905d7a2293a6268294c451680ab54fa991c486a056c9e88802ee42e26",
+          "libggml-cpu.1.3.0.dylib": "8efb1643b1498d7f00e83db5f7512f9415abd7a246deaa92c923c10b529f9a2e",
+          "libggml.1.3.0.dylib": "335eaa79f5da94cc75277e4fb3e458180343879523e02af828d79e215cef6eee",
+          "libllama.1.2.0.dylib": "d90f7f1c21a63cd47599238f6df361805d02d3d2340d5377f7815eefbf9454fb"
+        }
+      },
+      "q2": [
+        {
+          "max_abs": 0.0,
+          "mean_abs": 0.0,
+          "max_relative": 0.0,
+          "cosine_min": 1.0,
+          "kl_reference_to_candidate_max": 0.0,
+          "top1_agreement": 1.0,
+          "top5_overlap": 1.0,
+          "same_f32_bytes": true,
+          "first_different_output": null
+        },
+        {
+          "max_abs": 0.0,
+          "mean_abs": 0.0,
+          "max_relative": 0.0,
+          "cosine_min": 1.0,
+          "kl_reference_to_candidate_max": 0.0,
+          "top1_agreement": 1.0,
+          "top5_overlap": 1.0,
+          "same_f32_bytes": true,
+          "first_different_output": null
+        },
+        {
+          "max_abs": 0.0,
+          "mean_abs": 0.0,
+          "max_relative": 0.0,
+          "cosine_min": 1.0,
+          "kl_reference_to_candidate_max": 0.0,
+          "top1_agreement": 1.0,
+          "top5_overlap": 1.0,
+          "same_f32_bytes": true,
+          "first_different_output": null
+        },
+        {
+          "max_abs": 0.0,
+          "mean_abs": 0.0,
+          "max_relative": 0.0,
+          "cosine_min": 1.0,
+          "kl_reference_to_candidate_max": 0.0,
+          "top1_agreement": 1.0,
+          "top5_overlap": 1.0,
+          "same_f32_bytes": true,
+          "first_different_output": null
+        },
+        {
+          "max_abs": 0.0,
+          "mean_abs": 0.0,
+          "max_relative": 0.0,
+          "cosine_min": 1.0,
+          "kl_reference_to_candidate_max": 0.0,
+          "top1_agreement": 1.0,
+          "top5_overlap": 1.0,
+          "same_f32_bytes": true,
+          "first_different_output": null
+        },
+        {
+          "max_abs": 0.0,
+          "mean_abs": 0.0,
+          "max_relative": 0.0,
+          "cosine_min": 1.0,
+          "kl_reference_to_candidate_max": 0.0,
+          "top1_agreement": 1.0,
+          "top5_overlap": 1.0,
+          "same_f32_bytes": true,
+          "first_different_output": null
+        },
+        {
+          "max_abs": 0.0,
+          "mean_abs": 0.0,
+          "max_relative": 0.0,
+          "cosine_min": 1.0,
+          "kl_reference_to_candidate_max": 0.0,
+          "top1_agreement": 1.0,
+          "top5_overlap": 1.0,
+          "same_f32_bytes": true,
+          "first_different_output": null
+        },
+        {
+          "max_abs": 0.0,
+          "mean_abs": 0.0,
+          "max_relative": 0.0,
+          "cosine_min": 1.0,
+          "kl_reference_to_candidate_max": 0.0,
+          "top1_agreement": 1.0,
+          "top5_overlap": 1.0,
+          "same_f32_bytes": true,
+          "first_different_output": null
+        }
+      ],
+      "trace_coverage": true,
+      "first_pair": {
+        "paired_overhead_fraction": {
+          "n": 1,
+          "median": -0.8683376605388536,
+          "p95": -0.8683376605388536,
+          "mad": 0.0
+        },
+        "prefill_s": {
+          "off": {
+            "n": 1,
+            "median": 3.21589,
+            "p95": 3.21589,
+            "mad": 0.0
+          },
+          "on": {
+            "n": 1,
+            "median": 0.315738,
+            "p95": 0.315738,
+            "mad": 0.0
+          }
+        },
+        "decode_s": {
+          "off": {
+            "n": 1,
+            "median": 0.321805,
+            "p95": 0.321805,
+            "mad": 0.0
+          },
+          "on": {
+            "n": 1,
+            "median": 0.1500432,
+            "p95": 0.1500432,
+            "mad": 0.0
+          }
+        },
+        "minor_faults": {
+          "off": {
+            "n": 1,
+            "median": 34888,
+            "p95": 34888,
+            "mad": 0
+          },
+          "on": {
+            "n": 1,
+            "median": 12807,
+            "p95": 12807,
+            "mad": 0
+          }
+        },
+        "major_faults": {
+          "off": {
+            "n": 1,
+            "median": 76591,
+            "p95": 76591,
+            "mad": 0
+          },
+          "on": {
+            "n": 1,
+            "median": 1090,
+            "p95": 1090,
+            "mad": 0
+          }
+        }
+      },
+      "warm_pairs": {
+        "paired_overhead_fraction": {
+          "n": 3,
+          "median": 0.08054228888900283,
+          "p95": 0.08615929579002013,
+          "mad": 0.005420947401741261
+        },
+        "prefill_s": {
+          "off": {
+            "n": 3,
+            "median": 0.260309,
+            "p95": 0.262123,
+            "mad": 0.0004959999999999964
+          },
+          "on": {
+            "n": 3,
+            "median": 0.270225,
+            "p95": 0.270408,
+            "mad": 0.00018299999999998873
+          }
+        },
+        "decode_s": {
+          "off": {
+            "n": 3,
+            "median": 0.12884220000000002,
+            "p95": 0.1300064,
+            "mad": 0.0010992000000000224
+          },
+          "on": {
+            "n": 3,
+            "median": 0.1513347,
+            "p95": 0.15371970000000001,
+            "mad": 0.002385000000000026
+          }
+        },
+        "minor_faults": {
+          "off": {
+            "n": 3,
+            "median": 7790,
+            "p95": 7795,
+            "mad": 5
+          },
+          "on": {
+            "n": 3,
+            "median": 11632,
+            "p95": 11638,
+            "mad": 6
+          }
+        },
+        "major_faults": {
+          "off": {
+            "n": 3,
+            "median": 0,
+            "p95": 0,
+            "mad": 0
+          },
+          "on": {
+            "n": 3,
+            "median": 0,
+            "p95": 0,
+            "mad": 0
+          }
+        }
+      },
+      "warm_median_meets_target": false,
+      "process_peak_rss_bytes": 7666106368
+    }
+  },
+  "other_provenance": {
+    "declared_source_revision": "7b923e60af99239b876f33c192b736623ab573cf",
+    "source_tree": "a9bae5759585c4ddb18a0978dbae7bb74018ecb4",
+    "tracked_native_source_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "libraries_sha256": {
+      "libggml-base.1.3.0.dylib": "a4c4ac57f8cae1e3e50b59b8dbf6b601c79c6b76e479d13d3d08df7496369288",
+      "libggml-blas.1.3.0.dylib": "1c03a2a2a2816fa7e9e708c29c24144898682cbf074b47671379f2b0c78d8a5b",
+      "libggml-cpu.1.3.0.dylib": "6c3954038197cbe2bbba3ee986b195bfb7233126502d2f519f80b583cb142738",
+      "libggml.1.3.0.dylib": "cdd0a12b62bac3feaf5d8c7da6bd2eedd4432c6ded5c7ac02e9311d579fa823b",
+      "libllama.1.2.0.dylib": "8403561a31b2542baef26bad109507de6eff5306d3188645c2dba32be5a11b5c"
+    },
+    "compiler": [
+      "Apple clang version 21.0.0 (clang-2100.3.34.2)",
+      "Target: arm64-apple-darwin27.0.0"
+    ],
+    "system": {
+      "os": "Darwin",
+      "release": "27.0.0",
+      "isa": "arm64"
+    },
+    "runtime_flags": {
+      "gpu_layers": 0,
+      "threads": 4,
+      "ctx": 2048,
+      "batch": 16,
+      "ubatch": 16,
+      "kv": "f16",
+      "mmap": true,
+      "lazy": true,
+      "repack": false,
+      "sampling": false,
+      "template": false
+    },
+    "sources_sha256": {
+      "q1_logits.cpp": "98738a0d23b1a9fd45e3dc5d14ec6a4817f12ee4069ef8d0fb902f6c796ac36a",
+      "q2_trace.h": "626ce8518289c890fd617330ad596678a42912c614bea460124f48725effade8",
+      "q1_activation_trace.h": "c8c20f6f0f4297b3d9eb5ae3c872b56ce503efb0235ad68754c0840e39c24109",
+      "q1_compare.py": "be0d4e4a6100475cb28da0ff1d3270525f2ebd9b8ad02432cbea54504b65c747",
+      "q1_build_pair.sh": "aafc9d0d0a0981a1fc09798d38519499cdcce7bbadfb79f470242e82c624e20f",
+      "q1_matched.py": "6f7fb63de3c33cf60891ef5b8e82fc9d0da836cd77e4a41202db33456b5b631e"
+    },
+    "cmake_cache_sha256": "58250cf434ecd406157665881de5f485a11cda5c6f091f763083fad5a420b84b",
+    "cmake_options": {
+      "GGML_ACCELERATE:BOOL": "ON",
+      "GGML_ALL_WARNINGS_3RD_PARTY:BOOL": "OFF",
+      "GGML_AMX_BF16:BOOL": "OFF",
+      "GGML_AMX_INT8:BOOL": "OFF",
+      "GGML_AMX_TILE:BOOL": "OFF",
+      "GGML_AVX:BOOL": "OFF",
+      "GGML_AVX2:BOOL": "OFF",
+      "GGML_AVX512:BOOL": "OFF",
+      "GGML_AVX512_BF16:BOOL": "OFF",
+      "GGML_AVX512_VBMI:BOOL": "OFF",
+      "GGML_AVX512_VNNI:BOOL": "OFF",
+      "GGML_AVX_VNNI:BOOL": "OFF",
+      "GGML_BACKEND_DL:BOOL": "OFF",
+      "GGML_BLAS:BOOL": "ON",
+      "GGML_BMI2:BOOL": "OFF",
+      "GGML_BUILD_EXAMPLES:BOOL": "OFF",
+      "GGML_BUILD_TESTS:BOOL": "OFF",
+      "GGML_CCACHE:BOOL": "OFF",
+      "GGML_CPU:BOOL": "ON",
+      "GGML_CPU_ALL_VARIANTS:BOOL": "OFF",
+      "GGML_CPU_HBM:BOOL": "OFF",
+      "GGML_CPU_KLEIDIAI:BOOL": "OFF",
+      "GGML_CPU_REPACK:BOOL": "ON",
+      "GGML_CUDA:BOOL": "OFF",
+      "GGML_CUDA_FA:BOOL": "ON",
+      "GGML_CUDA_FA_ALL_QUANTS:BOOL": "OFF",
+      "GGML_CUDA_FORCE_CUBLAS:BOOL": "OFF",
+      "GGML_CUDA_FORCE_MMQ:BOOL": "OFF",
+      "GGML_CUDA_GRAPHS:BOOL": "ON",
+      "GGML_CUDA_NCCL:BOOL": "ON",
+      "GGML_CUDA_NO_PEER_COPY:BOOL": "OFF",
+      "GGML_CUDA_NO_VMM:BOOL": "OFF",
+      "GGML_ET:BOOL": "OFF",
+      "GGML_ET_SYSEMU:BOOL": "OFF",
+      "GGML_F16C:BOOL": "OFF",
+      "GGML_FMA:BOOL": "OFF",
+      "GGML_GPROF:BOOL": "OFF",
+      "GGML_HEXAGON:BOOL": "OFF",
+      "GGML_HEXAGON_STUB:BOOL": "OFF",
+      "GGML_HIP:BOOL": "OFF",
+      "GGML_HIP_EXPORT_METRICS:BOOL": "OFF",
+      "GGML_HIP_GRAPHS:BOOL": "ON",
+      "GGML_HIP_MMQ_MFMA:BOOL": "ON",
+      "GGML_HIP_NO_VMM:BOOL": "ON",
+      "GGML_HIP_RCCL:BOOL": "OFF",
+      "GGML_HRX:BOOL": "OFF",
+      "GGML_LASX:BOOL": "ON",
+      "GGML_LLAMAFILE:BOOL": "ON",
+      "GGML_LSX:BOOL": "ON",
+      "GGML_LTO:BOOL": "OFF",
+      "GGML_METAL:BOOL": "OFF",
+      "GGML_METAL_EMBED_LIBRARY:BOOL": "OFF",
+      "GGML_METAL_NDEBUG:BOOL": "OFF",
+      "GGML_METAL_SHADER_DEBUG:BOOL": "OFF",
+      "GGML_MUSA:BOOL": "OFF",
+      "GGML_MUSA_GRAPHS:BOOL": "OFF",
+      "GGML_MUSA_MUDNN_COPY:BOOL": "OFF",
+      "GGML_NATIVE:BOOL": "ON",
+      "GGML_OPENCL:BOOL": "OFF",
+      "GGML_OPENCL_ADRENO_BIN_KERNELS_FETCH:BOOL": "ON",
+      "GGML_OPENCL_EMBED_KERNELS:BOOL": "ON",
+      "GGML_OPENCL_PROFILING:BOOL": "OFF",
+      "GGML_OPENCL_USE_ADRENO_BIN_KERNELS:BOOL": "ON",
+      "GGML_OPENCL_USE_ADRENO_KERNELS:BOOL": "ON",
+      "GGML_OPENMP:BOOL": "OFF",
+      "GGML_OPENMP_FETCH:BOOL": "OFF",
+      "GGML_OPENVINO:BOOL": "OFF",
+      "GGML_RPC:BOOL": "OFF",
+      "GGML_RVV:BOOL": "ON",
+      "GGML_RV_ZFH:BOOL": "ON",
+      "GGML_RV_ZICBOP:BOOL": "ON",
+      "GGML_RV_ZIHINTPAUSE:BOOL": "ON",
+      "GGML_RV_ZVFBFWMA:BOOL": "OFF",
+      "GGML_RV_ZVFH:BOOL": "ON",
+      "GGML_SANITIZE_ADDRESS:BOOL": "OFF",
+      "GGML_SANITIZE_THREAD:BOOL": "OFF",
+      "GGML_SANITIZE_UNDEFINED:BOOL": "OFF",
+      "GGML_SCHED_NO_REALLOC:BOOL": "OFF",
+      "GGML_SSE42:BOOL": "OFF",
+      "GGML_STATIC:BOOL": "OFF",
+      "GGML_SYCL:BOOL": "OFF",
+      "GGML_SYCL_DNN:BOOL": "ON",
+      "GGML_SYCL_F16:BOOL": "OFF",
+      "GGML_SYCL_GRAPH:BOOL": "ON",
+      "GGML_SYCL_HOST_MEM_FALLBACK:BOOL": "ON",
+      "GGML_SYCL_SUPPORT_LEVEL_ZERO_API:BOOL": "ON",
+      "GGML_SYCL_SUPPORT_XMX:BOOL": "ON",
+      "GGML_SYCL_XMX_EMULATION:BOOL": "OFF",
+      "GGML_VIRTGPU:BOOL": "OFF",
+      "GGML_VIRTGPU_BACKEND:BOOL": "OFF",
+      "GGML_VULKAN:BOOL": "OFF",
+      "GGML_VULKAN_CHECK_RESULTS:BOOL": "OFF",
+      "GGML_VULKAN_DEBUG:BOOL": "OFF",
+      "GGML_VULKAN_MEMORY_DEBUG:BOOL": "OFF",
+      "GGML_VULKAN_RUN_TESTS:BOOL": "OFF",
+      "GGML_VULKAN_SHADERC_SHARED:BOOL": "OFF",
+      "GGML_VULKAN_SHADER_DEBUG_INFO:BOOL": "OFF",
+      "GGML_VULKAN_VALIDATE:BOOL": "OFF",
+      "GGML_VXE:BOOL": "ON",
+      "GGML_WEBGPU:BOOL": "OFF",
+      "GGML_WEBGPU_CPU_PROFILE:BOOL": "OFF",
+      "GGML_WEBGPU_DEBUG:BOOL": "OFF",
+      "GGML_WEBGPU_GPU_PROFILE:BOOL": "OFF",
+      "GGML_WEBGPU_JSPI:BOOL": "ON",
+      "GGML_XTHEADVECTOR:BOOL": "OFF",
+      "GGML_ZDNN:BOOL": "OFF",
+      "GGML_ZENDNN:BOOL": "OFF",
+      "LLAMA_ALL_WARNINGS:BOOL": "ON",
+      "LLAMA_ALL_WARNINGS_3RD_PARTY:BOOL": "OFF",
+      "LLAMA_BUILD_APP:BOOL": "ON",
+      "LLAMA_BUILD_COMMON:BOOL": "ON",
+      "LLAMA_BUILD_EXAMPLES:BOOL": "OFF",
+      "LLAMA_BUILD_IS_DEV:BOOL": "ON",
+      "LLAMA_BUILD_MTMD:BOOL": "OFF",
+      "LLAMA_BUILD_SERVER:BOOL": "OFF",
+      "LLAMA_BUILD_TESTS:BOOL": "OFF",
+      "LLAMA_BUILD_TOOLS:BOOL": "OFF",
+      "LLAMA_BUILD_UI:BOOL": "OFF",
+      "LLAMA_CONNECT:BOOL": "OFF",
+      "LLAMA_FATAL_WARNINGS:BOOL": "OFF",
+      "LLAMA_LLGUIDANCE:BOOL": "OFF",
+      "LLAMA_OPENSSL:BOOL": "ON",
+      "LLAMA_SANITIZE_ADDRESS:BOOL": "OFF",
+      "LLAMA_SANITIZE_THREAD:BOOL": "OFF",
+      "LLAMA_SANITIZE_UNDEFINED:BOOL": "OFF",
+      "LLAMA_SUBPROCESS:BOOL": "ON",
+      "LLAMA_TESTS_INSTALL:BOOL": "ON",
+      "LLAMA_TOOLS_INSTALL:BOOL": "ON",
+      "LLAMA_USE_PREBUILT_UI:BOOL": "ON",
+      "LLAMA_USE_SYSTEM_GGML:BOOL": "OFF",
+      "LLAMA_WASM_MEM64:BOOL": "ON"
+    },
+    "build_commands": {
+      "compile_commands.json": "36a086233d626e8ca3a6203505136e018a205238f68d1498f85fdabec7d1f526",
+      "app/CMakeFiles/llama-app.dir/link.txt": "1906f3f5bcd787cce9253fb815ba53acfb0ebcf1a1032864197f7cd24d187bdc",
+      "common/CMakeFiles/llama-common-base.dir/link.txt": "d2f8d17dcb70c8681239c59f8687deb367c520ce52300194aec1063fecb209ad",
+      "common/CMakeFiles/llama-common.dir/link.txt": "51dff5b0b627cf9d736dde2cdaba4f11f46129b1a4476bf0c05bb4df8a4d5a55",
+      "ggml/src/CMakeFiles/ggml-base.dir/link.txt": "1e74cd774456c8fc37ef2e6cad10e540a1c61e0e9551328c435ff99dd1ba2baf",
+      "ggml/src/CMakeFiles/ggml-cpu.dir/link.txt": "f79c49195e27d064c399c69274db92b4e5e48f7b7fe989697912626daee475ae",
+      "ggml/src/CMakeFiles/ggml.dir/link.txt": "d5f794be0fe6f7e1ce469b42571c902eb7a6fea421226622fca5ee47c4f40476",
+      "ggml/src/ggml-blas/CMakeFiles/ggml-blas.dir/link.txt": "ddda5e0d167059161cecda9746cd75c1e361b55c1182666994c82fcab63dde66",
+      "src/CMakeFiles/llama.dir/link.txt": "51290ae5391786a023811d3f5c823d03c83d31ed7e0060b04b8826c0796100a7",
+      "vendor/cpp-httplib/CMakeFiles/cpp-httplib.dir/link.txt": "dced8cb318dc8559eeff7a7b3e71eff7eefa95e4d6228c1f78d46e0024c2c922",
+      "vendor/hash/CMakeFiles/vendor-hash.dir/link.txt": "d05b7bdf970577af3421840024868baaaf7e60e4622b2f2b1abe91aa217af449",
+      "vendor/wuffs/CMakeFiles/vendor-wuffs.dir/link.txt": "18039c5eda685d107bb3eb8c78ac3d2595b4ad440d7474053ad9c26ae6497908"
+    },
+    "cpu_flags": [
+      "-O3",
+      "-mcpu=native+dotprod+i8mm+nosve+nosme"
+    ]
+  },
+  "shards_before_sha256": {
+    "Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf": "a3279790ac5ed52479275f9d7877f473f98261620541184d51a46d4414e2cc3b",
+    "Qwen4-35B-A3B-UD-IQ2_XXS-00002-of-00002.gguf": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
+  },
+  "verify_before_s": 27.747923542003264,
+  "swap_before": "total = 4096.00M  used = 3161.00M  free = 935.00M  (encrypted)",
+  "shards_after_sha256": {
+    "Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf": "a3279790ac5ed52479275f9d7877f473f98261620541184d51a46d4414e2cc3b",
+    "Qwen4-35B-A3B-UD-IQ2_XXS-00002-of-00002.gguf": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
+  },
+  "verify_after_s": 27.775610875003622,
+  "swap_after": "total = 4096.00M  used = 3161.00M  free = 935.00M  (encrypted)",
+  "exact_and_coverage_passed": true,
+  "q2_executed": true
+}
