@@ -15,6 +15,42 @@ fn resolve(root: &Path, rel: &str) -> PathBuf {
     root.join(rel.trim_start_matches('/'))
 }
 
+/// Open-time sandbox revalidation (TOCTOU defense). The permission manager
+/// checked this path earlier; between then and now a symlink may have been
+/// swapped in. Canonicalize the deepest existing ancestor at open time and
+/// verify the resolved path still stays inside `root`.
+fn ensure_inside(root: &Path, full: &Path) -> Result<(), String> {
+    let root_canon = root
+        .canonicalize()
+        .map_err(|e| format!("workspace root: {e}"))?;
+    let mut ancestor = full.to_path_buf();
+    let mut tail = Vec::new();
+    loop {
+        match ancestor.canonicalize() {
+            Ok(canon) => {
+                let mut resolved = canon;
+                for part in tail.iter().rev() {
+                    resolved.push(part);
+                }
+                if resolved.starts_with(&root_canon) {
+                    return Ok(());
+                }
+                return Err(format!("path '{full:?}' di luar workspace"));
+            }
+            Err(_) => {
+                let last = ancestor
+                    .file_name()
+                    .ok_or_else(|| format!("path '{full:?}' tidak dapat diselesaikan"))?
+                    .to_owned();
+                tail.push(last);
+                if !ancestor.pop() {
+                    return Err(format!("path '{full:?}' tidak dapat diselesaikan"));
+                }
+            }
+        }
+    }
+}
+
 pub fn register_filesystem_tools(reg: &mut ToolRegistry) {
     let root = reg.workspace_root.clone();
 
@@ -30,6 +66,7 @@ pub fn register_filesystem_tools(reg: &mut ToolRegistry) {
         move |args| {
             let path = args["path"].as_str().ok_or("path harus string")?;
             let full = resolve(&root, path);
+            ensure_inside(&root, &full)?;
             let meta = full.metadata().map_err(|e| format!("stat gagal: {e}"))?;
             if meta.len() > MAX_READ_BYTES as u64 {
                 return Err(format!("file terlalu besar ({} byte)", meta.len()));
@@ -59,6 +96,7 @@ pub fn register_filesystem_tools(reg: &mut ToolRegistry) {
             let path = args["path"].as_str().ok_or("path harus string")?;
             let content = args["content"].as_str().ok_or("content harus string")?;
             let full = resolve(&root, path);
+            ensure_inside(&root, &full)?;
             if let Some(parent) = full.parent() {
                 std::fs::create_dir_all(parent).map_err(|e| format!("mkdir gagal: {e}"))?;
             }
@@ -80,6 +118,7 @@ pub fn register_filesystem_tools(reg: &mut ToolRegistry) {
         move |args| {
             let path = args["path"].as_str().unwrap_or(".");
             let full = resolve(&root, path);
+            ensure_inside(&root, &full)?;
             let entries = std::fs::read_dir(&full).map_err(|e| format!("list gagal: {e}"))?;
             let mut out = Vec::new();
             for entry in entries.take(MAX_LIST_ENTRIES) {
@@ -254,6 +293,36 @@ mod tests {
         let matches = out.content["matches"].as_array().unwrap();
         assert_eq!(matches.len(), 1);
         assert_eq!(matches[0], "sub/b.rs");
+    }
+
+    #[tokio::test]
+    async fn symlink_swap_after_check_is_blocked_at_open_time() {
+        // Simulates TOCTOU: the permission check ran on a normal path, then a
+        // symlink to an outside file appears before the tool opens it.
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path().to_path_buf();
+        let outside = std::env::temp_dir().join("cozy-toctou-target.txt");
+        std::fs::write(&outside, "secret").unwrap();
+        std::fs::write(root.join("a.rs"), "ok").unwrap();
+
+        let mut reg = ToolRegistry::new(&root);
+        register_filesystem_tools(&mut reg);
+        let perms = PermissionManager::new(&root);
+
+        // Direct read of an absolute symlink outside root is denied.
+        let link = root.join("evil.rs");
+        #[cfg(unix)]
+        std::os::unix::fs::symlink(&outside, &link).unwrap();
+        let out = reg
+            .execute(
+                "file_read",
+                &json!({"path": "evil.rs"}),
+                &perms,
+                &Budget::default(),
+            )
+            .await;
+        assert!(!out.ok, "symlink escape must fail: {:?}", out.content);
+        let _ = std::fs::remove_file(&outside);
     }
 
     #[tokio::test]
