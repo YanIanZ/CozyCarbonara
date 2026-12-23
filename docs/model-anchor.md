@@ -80,8 +80,9 @@ otorisasi, penulisan state persisten atau aksi tool pada decoder.
 
 ## Hasil dan keterbatasan
 
-[Hasil simbolik](../reports/training/unified-v2/summary.json) memakai
-split 180/20/40 terikat SHA-256
+[Hasil simbolik](../reports/training/unified-v3-balance/summary.json)
+(v0.2.5, auxiliary loss kuadratik; run [v2](../reports/training/unified-v2/summary.json)
+linear untuk pembanding) memakai split 180/20/40 terikat SHA-256
 `a75be78867dd73a97a1b9bbb2d6def26f9a7cd10f81c7b6412742aa7f7c2c3ac`.
 Dua panjang test 14 dan 32 token adalah variasi berpasangan, sehingga
 interval Wilson per contoh bersifat deskriptif. Input tiap arm memuat
@@ -91,15 +92,18 @@ interval Wilson per contoh bersifat deskriptif. Input tiap arm memuat
 |---|---|---|---|---|
 | Basis mod17 | 0 / 0 | 0 / 0 | 0 / 0 | 2 / 2 |
 | Bank tanpa conditioning | 12 / 12 | 13 / 11 | 2 / 2 | 2 / 1 |
-| Bank + Anchor | 40 / 37 | 0 / 0 | 10 / 10 | 0 / 0 |
+| Bank + Anchor | 40 / 40 | 0 / 0 | 10 / 10 | 0 / 0 |
 | Model Anchor dengan conditioning OFF | 12 / 11 | 11 / 9 | 2 / 2 | 1 / 1 |
 
 Base sering memprediksi token di luar enam aksi. Drift proxy nol
-tidak berarti tugas berhasil. Pada seed 218 satu expert menerima
-19.102 dari 22.656 pilihan fase 1. Jalur ini belum seimbang. Posisi
-tujuan dipasok harness dan tugas pendek. Tidak ada bukti pengurangan
-drift pada agen riil. Respons cancel diukur sebagai prediksi simbolik
-terpisah dari uji interupsi sebelum inference.
+tidak berarti tugas berhasil. Loss keseimbangan kuadratik
+(v0.2.5) menaikkan seed 218 dari 37 menjadi 40 benar; dominasi
+expert tetap ada pada seed 218 (19.124 dari 22.656 pilihan fase 1),
+sehingga identitas expert belum seimbang lintas seed meski magnitudo
+collapse sudah terkendali. Posisi tujuan dipasok harness dan tugas
+pendek. Tidak ada bukti pengurangan drift pada agen riil. Respons
+cancel diukur sebagai prediksi simbolik terpisah dari uji interupsi
+sebelum inference.
 
 [Kontrol bahasa Qwen4](../reports/qwen4/anchor-choices.json) benar
 9/12, Wilson 95% 46,8–91,1%, ID 5/6 dan EN 4/6. Salah pada revisi

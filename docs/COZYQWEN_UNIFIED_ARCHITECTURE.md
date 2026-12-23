@@ -84,12 +84,13 @@ K/V secara inkremental dari token pertama sampai akhir. Python menghitung
 prefill penuh. Reset antarkasus, cancel sebelum request dan urutan ulang
 diuji. Interupsi di tengah kernel masih milik runtime.
 
-[Dua seed](../reports/training/unified-v2/native.json) masing-masing
-memeriksa 120 request, 5.520 pilihan native dan 1.840 pilihan CozyMind.
-Semua ID identik. Maksimum galat logit 0,00042725 memenuhi syarat
-per elemen `abs(error) <= 0.0002 + 0.00002 * abs(native)`.
+[Dua seed](../reports/training/unified-v3-balance/native.json) (v0.2.5;
+run [v2](../reports/training/unified-v2/native.json) untuk pembanding)
+masing-masing memeriksa 120 request, 5.520 pilihan native dan 1.840
+pilihan CozyMind. Semua ID identik. Maksimum galat logit 0,00018311
+memenuhi syarat per elemen `abs(error) <= 0.0002 + 0.00002 * abs(native)`.
 Angka ini memakai gate F32 toy tersendiri. Q1 exact tetap nol.
-[Ringkasan training](../reports/training/unified-v2/summary.json)
+[Ringkasan training](../reports/training/unified-v3-balance/summary.json)
 memisahkan dua seed dan fase. Ada 2.049/2.625 elemen baru dengan gradien
 nonnol per fase serta 272/272 elemen head berubah. Pemilihan expert
 pada token prefix saja tidak menjamin gradien dari loss token terakhir.
