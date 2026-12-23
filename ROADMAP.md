@@ -10,6 +10,7 @@ M2-T02 A menangani gateway, Q1-T02 B menangani pembanding native, agen utama men
 | M1-T02 Chat lokal | M0 | Utama + C | VERIFIED | CozyQwen, SHA-256 dan SSE lulus. v0.2.2 nama lengkap cocok di API dan 2 jawaban identitas, 40 tes Rust lulus | cozy/m2-gateway | LOCAL | Pertahankan kompatibilitas alias |
 | M2-T02 Gateway | M1 | A + utama + C | ACTIVE | Compose CPU/GPU config, Go test/vet, Docker TLS listing, 401/403/429 dan restart lulus | cozy/m2-gateway | LOCAL | Staging HTTPS dari host kedua dan isolasi KV |
 | M3-T01 Privasi hybrid | M1 M2 | Utama | TODO | — | — | — | Tunggu M1 M2 |
+| H0-H4 CozyHarness | M1 | Utama | ACTIVE | 49 tes harness + e2e model tiruan lulus; 95 tes workspace; clippy 0; fmt bersih. v0.2.4. KozyQwen tool-calling BELUM terverifikasi pada bobot asli | cozy/cozyharness | LOCAL | H4 sisa tools, H5 keamanan, lalu H6-H10 |
 | M4-T01 Tools | M1 M3 | Utama | TODO | — | — | — | Tunggu M1 M3 |
 | M5-T01 Reasoning | M4 | Utama | TODO | — | — | — | Tunggu M4 |
 | M6-T01 Memori | M4 | Utama | TODO | — | — | — | Tunggu M4 |
@@ -31,6 +32,7 @@ M2-T02 A menangani gateway, Q1-T02 B menangani pembanding native, agen utama men
 | Q8-T01 Kedalaman | Q2 Q7 | Utama | TODO | — | — | — | Tunggu Q2 Q7 |
 | Q9-T01 Logits | Q1 Q2 | Utama | TODO | — | — | — | Tunggu Q1 Q2 |
 | Q10-T01 Evaluasi | Q3–Q9 M5 | Utama | TODO | — | — | — | Tunggu Q3–Q9 M5 |
+| CQ1 Kontrol arsitektur CozyQwen v1 | Q0 Q1 | Agent 01 | VERIFIED | Build native, paket split GGUF, parity logits CPU pada fixture EOS dan QSA | cozy/m2-gateway | LOCAL | Evaluasi kualitas dan kinerja sebelum promosi varian |
 
 ## Riwayat M0
 

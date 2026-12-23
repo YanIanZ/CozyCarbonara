@@ -22,6 +22,16 @@ pub enum Command {
         #[command(subcommand)]
         command: ModelCommand,
     },
+    /// Run the CozyHarness agent loop with tools on a local CozyQwen server
+    Harness {
+        #[arg(long)]
+        workspace: std::path::PathBuf,
+        /// Model alias served by the supervisor (default from config)
+        #[arg(long)]
+        model: Option<String>,
+        /// Objective for the agent
+        prompt: String,
+    },
     /// Chat with a model (local, cloud, or hybrid)
     Chat {
         /// Mode: local, cloud, hybrid
@@ -112,6 +122,11 @@ impl Cli {
                 Ok(())
             }
             Command::Model { command } => crate::cli_model::run(command),
+            Command::Harness {
+                workspace,
+                model,
+                prompt,
+            } => crate::harness::cli::run(workspace.clone(), model.as_deref(), prompt),
             Command::Chat {
                 mode,
                 model,

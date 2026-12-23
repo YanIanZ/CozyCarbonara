@@ -7,6 +7,8 @@ mod cli_model;
 mod cloud;
 mod config;
 mod doctor;
+#[path = "harness/mod.rs"]
+pub mod harness;
 mod identity;
 mod logging;
 mod mock;

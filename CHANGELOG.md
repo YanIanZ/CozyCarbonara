@@ -3,6 +3,30 @@
 All notable changes to CozyCarbonara are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/); versioning uses SemVer.
 
+## [Unreleased]
+
+### CozyQwen1.2
+
+- Promote the native PLE n-gram update and the opt-in 1,048,576-token profile under the CozyQwen1.2 model ID. Legacy aliases, including CozyQwen1.1, reuse the verified Qwen4 shards.
+- Fix web follow-ups when thinking is disabled alongside an enabled effort level. Browser chat drops reasoning from completed turns by default to make more room for follow-ups.
+
+## [0.2.4] — 2026-12-23
+
+### CozyHarness H0-H4 • native agent runtime
+
+- Add `cozy harness --workspace <path> <prompt>`: a bounded agent loop over the local CozyQwen server, adapted from the DeepSeek Harness (dsh) architecture and implemented natively in Rust. No dependency on DeepSeek hosted models; `cozy agent` (read-only) remains untouched.
+- H1 core: harness event envelope (15 event kinds), ordered broadcast bus with 512-event replay, JSONL session logs with checkpoints, deny-by-default permission manager with workspace sandbox (canonicalized ancestor + lexical tail, blocks `..` traversal and absolute escapes).
+- H2 model layer: `ModelAdapter` speaking the existing llama-server OpenAI protocol, `ModelClient` trait so the loop is backend-agnostic; OpenAI-style `tool_calls` are parsed structurally (malformed entries dropped, never regex-scraped from text). CozyQwen native tool-calling capability is NOT yet verified against real weights (honesty rule, brief §5): the loop correctly treats plain-text responses as chat-only.
+- H3 agent loop: bounded iterations/tool-calls/duration/retries, cancel support, drift checks (repeated-call, unplanned-tool, budget-exhausted), partial-finish never claims success.
+- H4 tools: `file_read`, `file_write`, `directory_list`, `file_search` — schema-validated, permission-gated (ReadOnly / WorkspaceWrite), executed with timeouts on a blocking thread pool.
+- Tests: 49 harness unit + integration tests including a scripted-model e2e (tool call → permission → tool → answer). 95 workspace tests pass; clippy 0 warnings; rustfmt clean.
+
+## [0.2.3] — 2026-12-23
+
+### CozyQwen1.1 • local inference and tools
+
+- Double the default context to 4096 tokens. Add optional n-gram speculative decoding and read-only workspace tools. Previous Cozy aliases still resolve to the same verified shards.
+
 ## [0.2.2] — 2026-12-23
 
 ### CozyQwen model identity and repository attribution
