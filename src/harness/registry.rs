@@ -138,7 +138,7 @@ impl ToolRegistry {
         // terminal tools in H4 (they own child processes).
         let run = tool.run.clone();
         let args = args.clone();
-        let timeout = tool.spec.timeout.max(Duration::from_millis(1));
+        let timeout = tool.spec.timeout.min(budget.max_duration);
         // Race the tool against its timeout: a hung tool returns a failure
         // promptly instead of hanging the loop. The losing blocking thread
         // cannot be killed and finishes in the background (bounded by the
@@ -148,7 +148,6 @@ impl ToolRegistry {
             Ok(joined) => joined.unwrap_or_else(|e| Err(format!("tool panic: {e}"))),
             Err(_) => Err(format!("tool melebihi batas waktu {timeout:?}")),
         };
-        let _ = budget;
         match result {
             Ok(content) => {
                 let summary = content

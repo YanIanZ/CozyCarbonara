@@ -22,7 +22,7 @@ pub struct HarnessEvent {
 impl HarnessEvent {
     pub fn new(session_id: &str, seq: u64, kind: EventKind) -> Self {
         Self {
-            id: uuid::Uuid::new_v4().to_string(),
+            id: format!("{session_id}:{seq}"),
             session_id: session_id.to_string(),
             seq,
             ts: Some(SystemTime::now()),
@@ -87,6 +87,9 @@ pub enum EventKind {
         marker: String,
     },
     AgentCompleted {
+        summary: String,
+    },
+    AgentBudgetExhausted {
         summary: String,
     },
     AgentCancelled {

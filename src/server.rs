@@ -8,16 +8,18 @@ use axum::{
     Json, Router,
     body::Body,
     extract::{DefaultBodyLimit, State},
-    http::StatusCode,
+    http::{HeaderMap, StatusCode, header},
     response::{IntoResponse, Response},
     routing::{get, post},
 };
 use serde_json::{Value, json};
 use std::{sync::Arc, time::Duration};
+use subtle::ConstantTimeEq;
 use tokio::sync::{Mutex, Semaphore};
 
 struct App {
     cfg: Config,
+    agent_token: Option<String>,
     runtime: Mutex<Option<Supervisor>>,
     slot: Arc<Semaphore>,
 }
@@ -30,6 +32,9 @@ pub fn cmd_serve(host: &str, port: u16) -> anyhow::Result<()> {
         let listener = tokio::net::TcpListener::bind((ip, port)).await?;
         let state = Arc::new(App {
             cfg,
+            agent_token: std::env::var("COZY_AGENT_TOKEN").ok().filter(|token| {
+                token.len() >= 32 && token.bytes().all(|byte| byte.is_ascii_graphic())
+            }),
             runtime: Mutex::new(None),
             slot: Arc::new(Semaphore::new(1)),
         });
@@ -97,8 +102,32 @@ async fn models(State(app): State<Arc<App>>) -> Json<Value> {
 /// the chat endpoint uses, so agent runs cannot pile up behind each other.
 async fn harness_run(
     State(app): State<Arc<App>>,
+    headers: HeaderMap,
     payload: Result<Json<Value>, axum::extract::rejection::JsonRejection>,
 ) -> Response {
+    let Some(expected_token) = &app.agent_token else {
+        return (
+            StatusCode::FORBIDDEN,
+            Json(json!({"error": "agent mode membutuhkan COZY_AGENT_TOKEN"})),
+        )
+            .into_response();
+    };
+    let authorized = headers
+        .get(header::AUTHORIZATION)
+        .and_then(|value| value.to_str().ok())
+        .and_then(|value| value.split_once(' '))
+        .is_some_and(|(scheme, token)| {
+            scheme.eq_ignore_ascii_case("Bearer")
+                && bool::from(token.as_bytes().ct_eq(expected_token.as_bytes()))
+        });
+    if !authorized {
+        return (
+            StatusCode::UNAUTHORIZED,
+            [(header::WWW_AUTHENTICATE, "Bearer")],
+            Json(json!({"error": "token agent tidak valid"})),
+        )
+            .into_response();
+    }
     let Ok(Json(body)) = payload else {
         return (
             StatusCode::BAD_REQUEST,
@@ -106,7 +135,23 @@ async fn harness_run(
         )
             .into_response();
     };
-    let prompt = body["prompt"].as_str().unwrap_or_default().to_string();
+    let Some(prompt) = body["prompt"]
+        .as_str()
+        .map(str::trim)
+        .filter(|p| !p.is_empty())
+    else {
+        return (
+            StatusCode::BAD_REQUEST,
+            Json(json!({"error": "prompt wajib diisi"})),
+        )
+            .into_response();
+    };
+    let workspace = match crate::harness::web::configured_workspace(&app.cfg.local) {
+        Ok(path) => path,
+        Err(error) => {
+            return (StatusCode::FORBIDDEN, Json(json!({"error": error}))).into_response();
+        }
+    };
     // Serialize with the chat slot: one inference at a time on this host.
     let _permit = match app.slot.try_acquire() {
         Ok(p) => p,
@@ -118,18 +163,20 @@ async fn harness_run(
                 .into_response();
         }
     };
-    let cfg = app.cfg.clone();
-    match crate::harness::web::run_agent(cfg, &prompt).await {
+    let result = async {
+        let (port, key) = app.inference_endpoint().await?;
+        crate::harness::web::run_agent(&workspace, &app.cfg.reasoning, port, &key, prompt).await
+    }
+    .await;
+    match result {
         Ok(reply) => (StatusCode::OK, Json(reply)).into_response(),
-        Err(e) => {
-            let status = if e.contains("agent mode tidak aktif")
-                || e.contains("agent_workspace tidak valid")
-            {
-                StatusCode::FORBIDDEN
-            } else {
-                StatusCode::INTERNAL_SERVER_ERROR
-            };
-            (status, Json(json!({"error": e}))).into_response()
+        Err(error) => {
+            tracing::error!("harness failed: {error:#}");
+            (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                Json(json!({"error": "agent lokal gagal"})),
+            )
+                .into_response()
         }
     }
 }
@@ -221,25 +268,12 @@ async fn forward(
 ) -> anyhow::Result<Response> {
     let start = tokio::time::Instant::now();
     use futures::StreamExt;
-    let mut runtime = app.runtime.lock().await;
-    let live = match runtime.as_mut() {
-        Some(s) => s.healthy().await,
-        None => false,
-    };
-    if !live {
-        if let Some(mut s) = runtime.take() {
-            s.stop().await?;
-        }
-        let port = pick_port(18200, 18300).await?;
-        *runtime = Some(Supervisor::start(&app.cfg.local.model, port, &app.cfg.local).await?);
-    }
-    let s = runtime.as_ref().unwrap();
+    let (port, key) = app.inference_endpoint().await?;
     let request = client()?
-        .post(format!("http://127.0.0.1:{}/v1/chat/completions", s.port))
-        .bearer_auth(&s.key)
+        .post(format!("http://127.0.0.1:{port}/v1/chat/completions"))
+        .bearer_auth(key)
         .timeout(timeout.saturating_sub(start.elapsed()))
         .json(&body);
-    drop(runtime);
     let upstream = request.send().await?;
     anyhow::ensure!(upstream.status().is_success(), "backend error");
     let mime = if body["stream"] == true {
@@ -254,6 +288,27 @@ async fn forward(
     Ok(Response::builder()
         .header("content-type", mime)
         .body(Body::from_stream(stream))?)
+}
+
+impl App {
+    /// The caller holds the shared inference permit. Release the runtime mutex
+    /// before streaming so readiness checks can still probe the live child.
+    async fn inference_endpoint(&self) -> anyhow::Result<(u16, String)> {
+        let mut runtime = self.runtime.lock().await;
+        let live = match runtime.as_mut() {
+            Some(child) => child.healthy().await,
+            None => false,
+        };
+        if !live {
+            if let Some(mut child) = runtime.take() {
+                child.stop().await?;
+            }
+            let port = pick_port(18200, 18300).await?;
+            *runtime = Some(Supervisor::start(&self.cfg.local.model, port, &self.cfg.local).await?);
+        }
+        let child = runtime.as_ref().expect("live runtime is present");
+        Ok((child.port, child.key.clone()))
+    }
 }
 
 #[cfg(test)]

@@ -19,7 +19,6 @@ use crate::harness::session::SessionManager;
 use crate::harness::tools_fs::register_filesystem_tools;
 use crate::harness::tools_git::register_git_tools;
 use crate::harness::tools_net::register_net_tools;
-use crate::supervisor::Supervisor;
 use serde_json::json;
 use std::time::Duration;
 
@@ -52,63 +51,52 @@ pub fn web_registry(workspace: &std::path::Path) -> crate::harness::registry::To
     reg
 }
 
-/// Run one agent turn for the web endpoint. Returns the reply JSON or an
-/// error message; HTTP status mapping stays in server.rs. `cfg` is a snapshot
-/// of the server config; the workspace never comes from the request.
-pub async fn run_agent(
-    cfg: crate::config::Config,
-    prompt: &str,
-) -> Result<serde_json::Value, String> {
-    let prompt = prompt.trim();
-    if prompt.is_empty() {
-        return Err("prompt wajib diisi".into());
-    }
-    let Some(workspace) = cfg
-        .local
+/// Resolve the operator-configured workspace before requesting inference.
+pub fn configured_workspace(
+    cfg: &crate::config::LocalConfig,
+) -> Result<std::path::PathBuf, &'static str> {
+    let path = cfg
         .agent_workspace
-        .clone()
-        .map(std::path::PathBuf::from)
-    else {
-        return Err("agent mode tidak aktif: set local.agent_workspace di config".into());
-    };
-    let workspace = workspace
+        .as_deref()
+        .ok_or("agent mode tidak aktif: set local.agent_workspace di config")?;
+    let workspace = std::path::Path::new(path)
         .canonicalize()
-        .map_err(|e| format!("agent_workspace tidak valid: {e}"))?;
-
-    let budget = web_budget(&cfg.reasoning);
-    let session_dir = std::env::temp_dir().join("cozy-harness-sessions");
-    let port = crate::supervisor::pick_port(18100, 18200)
-        .await
-        .map_err(|e| format!("tidak ada port: {e}"))?;
-    let local_cfg = cfg.local.clone();
-    let mut sup = Supervisor::start(&local_cfg.model, port, &local_cfg)
-        .await
-        .map_err(|e| format!("model gagal dimulai: {e}"))?;
-    let result = drive(&workspace, &mut sup, prompt, &session_dir, budget).await;
-    let _ = sup.stop().await;
-    result.map_err(|e| e.to_string())
+        .map_err(|_| "agent_workspace tidak valid")?;
+    if !workspace.is_dir() {
+        return Err("agent_workspace harus direktori");
+    }
+    Ok(workspace)
 }
 
-async fn drive(
+/// Run the web agent against the same supervised listener that serves chat.
+pub async fn run_agent(
     workspace: &std::path::Path,
-    sup: &mut Supervisor,
+    reasoning: &crate::config::ReasoningConfig,
+    port: u16,
+    key: &str,
     prompt: &str,
-    session_dir: &std::path::Path,
-    budget: Budget,
 ) -> anyhow::Result<serde_json::Value> {
-    let mut run = AgentRun::new(prompt, workspace, session_dir)?;
-    run.budget = budget;
+    let session_dir = std::env::temp_dir().join("cozy-harness-sessions");
+    let mut run = AgentRun::new(prompt, workspace, &session_dir)?;
+    run.budget = web_budget(reasoning);
     run.registry = web_registry(workspace);
-    let mut adapter = crate::harness::model::ModelAdapter::new(sup);
+    let mut adapter = crate::harness::model::ModelAdapter::loopback(port, key, None)?;
     let outcome = run.run(&mut adapter).await?;
     let session_id = run.session.session_id().to_string();
-    let records = SessionManager::replay(session_dir, &session_id)?;
+    let records = SessionManager::replay(&session_dir, &session_id)?;
     let transcript: Vec<serde_json::Value> = records
         .iter()
         .filter_map(|r| {
             let kind = r.payload.get("type")?.as_str()?;
             if kind.starts_with("tool_") || kind.starts_with("agent_") || kind == "message_delta" {
-                Some(json!({"seq": r.seq, "kind": kind, "payload": r.payload}))
+                Some(json!({
+                    "id": format!("{session_id}:{}", r.seq),
+                    "session_id": session_id,
+                    "seq": r.seq,
+                    "timestamp_ms": r.timestamp_ms,
+                    "kind": kind,
+                    "payload": r.payload,
+                }))
             } else {
                 None
             }
@@ -147,6 +135,22 @@ mod tests {
         assert!(b.max_iterations <= WEB_MAX_ITERATIONS);
         assert!(b.max_duration <= Duration::from_secs(WEB_MAX_DURATION_SECS));
         assert!(b.max_duration >= Duration::from_secs(60));
+    }
+
+    #[test]
+    fn workspace_must_be_a_configured_directory() {
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("fixture.txt");
+        std::fs::write(&file, "fixture").unwrap();
+        let mut config = crate::config::LocalConfig::default();
+        assert!(configured_workspace(&config).is_err());
+        config.agent_workspace = Some(file.display().to_string());
+        assert!(configured_workspace(&config).is_err());
+        config.agent_workspace = Some(dir.path().display().to_string());
+        assert_eq!(
+            configured_workspace(&config).unwrap(),
+            dir.path().canonicalize().unwrap()
+        );
     }
 
     #[test]

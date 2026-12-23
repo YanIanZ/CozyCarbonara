@@ -22,15 +22,13 @@ pub fn run(workspace: std::path::PathBuf, model: Option<&str>, prompt: &str) -> 
         max_duration: Duration::from_secs(cfg.reasoning.timeout_seconds.max(120)),
         max_retries: cfg.reasoning.max_attempts.max(1),
     };
-    tokio::runtime::Runtime::new()?.block_on(async {
-        tokio::select! {
-            _ = tokio::signal::ctrl_c() => anyhow::bail!("dibatalkan"),
-            result = tokio::time::timeout(
-                Duration::from_secs(cfg.reasoning.timeout_seconds.max(300)),
-                run_async(&workspace, &alias, prompt, &session_dir, budget),
-            ) => result?,
-        }
-    })
+    tokio::runtime::Runtime::new()?.block_on(run_async(
+        &workspace,
+        &alias,
+        prompt,
+        &session_dir,
+        budget,
+    ))
 }
 
 async fn run_async(
@@ -42,7 +40,13 @@ async fn run_async(
 ) -> anyhow::Result<()> {
     let port = crate::supervisor::pick_port(18100, 18200).await?;
     let local_cfg = Config::current()?.local;
-    let mut sup = Supervisor::start(alias, port, &local_cfg).await?;
+    let mut sup = tokio::select! {
+        signal = tokio::signal::ctrl_c() => {
+            signal?;
+            anyhow::bail!("dibatalkan");
+        }
+        result = Supervisor::start(alias, port, &local_cfg) => result?,
+    };
     let result = drive_agent(workspace, &mut sup, prompt, session_dir, budget).await;
     sup.stop().await?;
     result
@@ -58,8 +62,20 @@ async fn drive_agent(
     let mut run = crate::harness::agent::AgentRun::new(prompt, workspace, session_dir)?;
     run.budget = budget;
     run.registry = crate::harness::default_registry(workspace);
-    let mut adapter = crate::harness::model::ModelAdapter::new(sup);
-    let outcome = run.run(&mut adapter).await?;
+    let mut adapter = crate::harness::model::ModelAdapter::new(sup)?;
+    let cancellation = run.cancellation();
+    let outcome = {
+        let execution = run.run(&mut adapter);
+        tokio::pin!(execution);
+        tokio::select! {
+            signal = tokio::signal::ctrl_c() => {
+                signal?;
+                cancellation.cancel("dibatalkan oleh pengguna");
+                execution.await
+            }
+            result = &mut execution => result,
+        }
+    }?;
     match outcome {
         crate::harness::agent::RunOutcome::Completed { answer, tool_calls } => {
             println!("{answer}");
@@ -68,8 +84,7 @@ async fn drive_agent(
         }
         crate::harness::agent::RunOutcome::BudgetExhausted { answer, tool_calls } => {
             println!("{answer}");
-            eprintln!("anggaran habis setelah {tool_calls} tool calls");
-            Ok(())
+            anyhow::bail!("anggaran habis setelah {tool_calls} tool calls")
         }
         crate::harness::agent::RunOutcome::Cancelled { reason } => {
             anyhow::bail!("dibatalkan: {reason}")

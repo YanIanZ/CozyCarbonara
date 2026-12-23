@@ -25,6 +25,7 @@ pub mod core;
 pub mod goal;
 pub mod mcp;
 pub mod model;
+mod model_stream;
 pub mod permissions;
 pub mod registry;
 pub mod security;

@@ -10,6 +10,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/); versioning uses 
 - Promote the native PLE n-gram update and the opt-in 1,048,576-token profile under the CozyQwen1.2 model ID. Legacy aliases, including CozyQwen1.1, reuse the verified Qwen4 shards.
 - Fix web follow-ups when thinking is disabled alongside an enabled effort level. Browser chat drops reasoning from completed turns by default to make more room for follow-ups.
 
+## [0.2.7] — 2026-12-23
+
+### CozyHarness model protocol and verification
+
+- Assemble tool-call arguments from llama-server SSE, reject malformed batches before dispatch and retry within the run budget.
+- Pass the remaining wall-clock budget to model turns and tool waits. Report budget exhaustion separately from successful completion.
+- Require a dedicated bearer token for the loopback agent endpoint. Share the Axum inference supervisor between chat and the agent endpoint. Add opt-in CozyQwen tests for workspace reads and dependent calls.
+- Interrupt active model requests when the harness CLI receives Ctrl-C and journal the cancellation. Keep stable event IDs and timestamps in replay and replace checkpoints atomically.
+- Pin the DeepSeek Harness and Cordis references, retain their MIT notices, and document the local baseline and production gates.
+
 ## [0.2.4] — 2026-12-23
 
 ### CozyHarness H0-H4 • native agent runtime

@@ -9,11 +9,14 @@ use serde::{Deserialize, Serialize};
 use std::fs::{File, OpenOptions};
 use std::io::{BufRead, BufReader, Write};
 use std::path::{Path, PathBuf};
+use std::time::{Duration, SystemTime};
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SessionRecord {
     pub seq: u64,
     pub kind: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub timestamp_ms: Option<u64>,
     /// Compact JSON payload; never raw private reasoning.
     pub payload: serde_json::Value,
 }
@@ -30,7 +33,14 @@ impl SessionManager {
     pub fn open(dir: &Path, session_id: &str) -> std::io::Result<Self> {
         std::fs::create_dir_all(dir)?;
         let path = dir.join(format!("{session_id}.jsonl"));
-        let log = OpenOptions::new().create(true).append(true).open(path)?;
+        let mut options = OpenOptions::new();
+        options.create(true).append(true);
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::OpenOptionsExt;
+            options.mode(0o600).custom_flags(libc::O_NOFOLLOW);
+        }
+        let log = options.open(path)?;
         Ok(Self {
             dir: dir.to_path_buf(),
             session_id: session_id.to_string(),
@@ -43,14 +53,36 @@ impl SessionManager {
         &self.session_id
     }
 
-    /// Append one durable record. Flushes every write: a crash may lose the
-    /// in-flight event but never a prefix of the log. Payloads are redacted
-    /// before they touch disk (brief section 13): credentials that leaked
-    /// into tool output or model messages cannot survive in the transcript.
+    /// Append one record with the original event time. Redact the payload
+    /// before writing the journal.
+    pub fn append_event(&mut self, event: &HarnessEvent) -> std::io::Result<()> {
+        let timestamp_ms = event
+            .ts
+            .and_then(|time| time.duration_since(SystemTime::UNIX_EPOCH).ok())
+            .and_then(|elapsed| u64::try_from(elapsed.as_millis()).ok());
+        self.append_record(
+            event.seq,
+            "event",
+            timestamp_ms,
+            &serde_json::to_value(&event.kind)?,
+        )
+    }
+
+    #[cfg(test)]
     pub fn append(
         &mut self,
         seq: u64,
         kind: &str,
+        payload: &serde_json::Value,
+    ) -> std::io::Result<()> {
+        self.append_record(seq, kind, None, payload)
+    }
+
+    fn append_record(
+        &mut self,
+        seq: u64,
+        kind: &str,
+        timestamp_ms: Option<u64>,
         payload: &serde_json::Value,
     ) -> std::io::Result<()> {
         let mut payload = payload.clone();
@@ -58,6 +90,7 @@ impl SessionManager {
         let rec = SessionRecord {
             seq,
             kind: kind.to_string(),
+            timestamp_ms,
             payload,
         };
         let mut line = serde_json::to_string(&rec)?;
@@ -124,7 +157,9 @@ impl SessionManager {
             "seq": seq,
             "marker": marker,
         });
-        std::fs::write(&path, serde_json::to_string_pretty(&body)?)?;
+        let mut pending = tempfile::NamedTempFile::new_in(&self.dir)?;
+        serde_json::to_writer_pretty(pending.as_file_mut(), &body)?;
+        pending.persist(&path)?;
         Ok(path)
     }
 
@@ -150,10 +185,12 @@ impl SessionManager {
             .filter_map(|r| {
                 let kind: super::core::EventKind = serde_json::from_value(r.payload).ok()?;
                 Some(HarnessEvent {
-                    id: uuid::Uuid::new_v4().to_string(),
+                    id: format!("{session_id}:{}", r.seq),
                     session_id: session_id.to_string(),
                     seq: r.seq,
-                    ts: None,
+                    ts: r.timestamp_ms.and_then(|ms| {
+                        SystemTime::UNIX_EPOCH.checked_add(Duration::from_millis(ms))
+                    }),
                     kind,
                 })
             })
@@ -164,6 +201,19 @@ impl SessionManager {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn replay_preserves_event_envelope() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut session = SessionManager::open(dir.path(), "session").unwrap();
+        let event = HarnessEvent::new("session", 1, super::super::core::EventKind::SessionStarted);
+        session.append_event(&event).unwrap();
+        let events = SessionManager::events_from_log(dir.path(), "session").unwrap();
+        assert_eq!(
+            serde_json::to_value(&events[0]).unwrap(),
+            serde_json::to_value(event).unwrap()
+        );
+    }
 
     #[test]
     fn append_and_replay_roundtrip() {

@@ -1,15 +1,15 @@
 //! CozyQwen model adapter (H2). Speaks the existing local llama-server
-//! OpenAI-compatible protocol through the Supervisor, exposing streaming
-//! text and structured tool-call extraction.
+//! OpenAI-compatible protocol through the Supervisor, extracting structured
+//! tool calls from streamed completion messages.
 //!
 //! Honesty rule (brief section 5): CozyQwen's native tool-calling support is
 //! NOT assumed. The adapter requests OpenAI-style `tools`/`tool_choice`; if
-//! the runtime answers with plain text, the adapter reports
-//! `ToolCallParse::None` and the agent loop treats the run as chat-only
-//! rather than fabricating calls. Capability is probed at runtime.
+//! the runtime answers with plain text, the adapter reports a text turn.
+//! Malformed batches are reported to the agent without executing any calls.
 
 use crate::supervisor::Supervisor;
 use serde_json::{Value, json};
+use std::collections::HashSet;
 
 /// One parsed tool call from a model response.
 #[derive(Debug, Clone, PartialEq)]
@@ -23,6 +23,7 @@ pub struct ParsedToolCall {
 #[derive(Debug, Clone, PartialEq)]
 pub enum ToolCallParse {
     None,
+    Invalid(&'static str),
     Calls(Vec<ParsedToolCall>),
 }
 
@@ -37,7 +38,10 @@ pub struct Completion {
 }
 
 pub struct ModelAdapter<'a> {
-    sup: &'a mut Supervisor,
+    client: reqwest::Client,
+    url: String,
+    key: &'a str,
+    model: Option<&'a str>,
 }
 
 /// Backend-agnostic completion client. `AgentRun` depends on this trait, so
@@ -51,53 +55,69 @@ pub trait ModelClient {
     ) -> impl std::future::Future<Output = anyhow::Result<Completion>> + Send;
 }
 
-/// Extract OpenAI-style tool_calls from a response message. Returns
-/// `ToolCallParse::None` for plain chat and for malformed entries, so the
-/// caller never guesses.
+/// Decode a complete batch atomically. Every call needs a unique correlation
+/// ID and a JSON object that can be validated before dispatch.
 pub fn parse_tool_calls(message: &Value) -> ToolCallParse {
-    let Some(calls) = message.get("tool_calls").and_then(|c| c.as_array()) else {
+    let field = &message["tool_calls"];
+    if field.is_null() {
         return ToolCallParse::None;
+    }
+    let Some(calls) = field.as_array() else {
+        return ToolCallParse::Invalid("tool_calls must be an array");
     };
-    let mut out = Vec::new();
+    if calls.is_empty() {
+        return ToolCallParse::None;
+    }
+    let mut out = Vec::with_capacity(calls.len());
+    let mut ids = HashSet::with_capacity(calls.len());
     for call in calls {
-        let (Some(name), Some(args)) = (
-            call.get("function")
-                .and_then(|f| f.get("name"))
-                .and_then(|n| n.as_str()),
-            call.get("function").and_then(|f| f.get("arguments")),
-        ) else {
-            continue;
+        let Some(id) = call["id"].as_str().filter(|id| !id.trim().is_empty()) else {
+            return ToolCallParse::Invalid("tool call ID missing");
         };
-        // Arguments arrive as a JSON string in OpenAI protocol; accept a
-        // pre-parsed object too, but never regex-scrape content text.
-        let arguments = match args {
-            Value::String(s) => match serde_json::from_str::<Value>(s) {
-                Ok(v) => v,
-                Err(_) => continue,
-            },
-            v @ Value::Object(_) => v.clone(),
-            _ => continue,
+        if !ids.insert(id) {
+            return ToolCallParse::Invalid("duplicate tool call ID");
+        }
+        if !call["type"].is_null() && call["type"] != "function" {
+            return ToolCallParse::Invalid("unsupported tool call type");
+        }
+        let Some(name) = call["function"]["name"]
+            .as_str()
+            .filter(|name| !name.trim().is_empty())
+        else {
+            return ToolCallParse::Invalid("tool call function name missing");
         };
+        let arguments = match &call["function"]["arguments"] {
+            Value::String(raw) => serde_json::from_str(raw).unwrap_or(Value::Null),
+            value => value.clone(),
+        };
+        if !arguments.is_object() {
+            return ToolCallParse::Invalid("tool arguments must be a JSON object");
+        }
         out.push(ParsedToolCall {
-            id: call
-                .get("id")
-                .and_then(|i| i.as_str())
-                .unwrap_or_default()
-                .to_string(),
-            name: name.to_string(),
+            id: id.to_owned(),
+            name: name.to_owned(),
             arguments,
         });
     }
-    if out.is_empty() {
-        ToolCallParse::None
-    } else {
-        ToolCallParse::Calls(out)
-    }
+    ToolCallParse::Calls(out)
 }
 
 impl<'a> ModelAdapter<'a> {
-    pub fn new(sup: &'a mut Supervisor) -> Self {
-        Self { sup }
+    pub fn new(sup: &'a Supervisor) -> anyhow::Result<Self> {
+        Self::loopback(sup.port, &sup.key, None)
+    }
+
+    pub(super) fn loopback(
+        port: u16,
+        key: &'a str,
+        model: Option<&'a str>,
+    ) -> anyhow::Result<Self> {
+        Ok(Self {
+            client: crate::supervisor::client()?,
+            url: format!("http://127.0.0.1:{port}/v1/chat/completions"),
+            key,
+            model,
+        })
     }
 }
 
@@ -113,56 +133,35 @@ impl ModelClient for ModelAdapter<'_> {
 }
 
 impl ModelAdapter<'_> {
-    /// One non-streaming completion against local CozyQwen. Tool schemas are
-    /// injected only when `tools` is non-empty (brief section 14).
+    /// Receive one completion over the local server's SSE transport.
     async fn complete_impl(
         &mut self,
         messages: &[Value],
         tools: &Value,
         timeout: std::time::Duration,
     ) -> anyhow::Result<Completion> {
-        let mut body = json!({ "messages": messages, "stream": false });
+        let mut body = json!({
+            "messages": messages,
+            "stream": true,
+            "stream_options": {"include_usage": true},
+        });
         if let Value::Array(items) = tools
             && !items.is_empty()
         {
             body["tools"] = tools.clone();
             body["tool_choice"] = json!("auto");
         }
-        let url = format!("http://127.0.0.1:{}/v1/chat/completions", self.sup.port);
-        let resp = crate::supervisor::client()?
-            .post(&url)
-            .bearer_auth(&self.sup.key)
-            .json(&body)
-            .timeout(timeout)
-            .send()
-            .await?;
-        let status = resp.status();
-        let payload: Value = resp.json().await?;
-        if !status.is_success() {
-            anyhow::bail!("llama-server {status}: {payload}");
+        if let Some(model) = self.model {
+            body["model"] = json!(model);
         }
-        let message = payload
-            .pointer("/choices/0/message")
-            .cloned()
-            .ok_or_else(|| anyhow::anyhow!("respons tanpa pesan"))?;
-        let finish_reason = payload
-            .pointer("/choices/0/finish_reason")
-            .and_then(|f| f.as_str())
-            .unwrap_or("stop")
-            .to_string();
-        let text = message
-            .get("content")
-            .and_then(|c| c.as_str())
-            .unwrap_or("")
-            .to_string();
-        let tool_calls = parse_tool_calls(&message);
-        Ok(Completion {
-            text,
-            tool_calls,
-            finish_reason,
-            prompt_tokens: payload["usage"]["prompt_tokens"].as_u64().unwrap_or(0),
-            completion_tokens: payload["usage"]["completion_tokens"].as_u64().unwrap_or(0),
-        })
+        let mut request = self.client.post(&self.url);
+        if !self.key.is_empty() {
+            request = request.bearer_auth(self.key);
+        }
+        let resp = request.json(&body).timeout(timeout).send().await?;
+        let status = resp.status();
+        anyhow::ensure!(status.is_success(), "llama-server {status}");
+        super::model_stream::read(resp).await
     }
 }
 
@@ -193,26 +192,31 @@ mod tests {
                 assert_eq!(calls[0].arguments["path"], "a.rs");
                 assert_eq!(calls[0].id, "c1");
             }
-            ToolCallParse::None => panic!("should parse"),
+            other => panic!("expected calls, got {other:?}"),
         }
     }
 
     #[test]
-    fn malformed_arguments_are_skipped_not_fabricated() {
+    fn malformed_batch_never_partially_executes() {
         let msg = json!({
-            "role": "assistant",
             "tool_calls": [
                 {"id": "c1", "function": {"name": "file_read", "arguments": "{not json"}},
-                {"id": "c2", "function": {"name": "file_read", "arguments": "{\"path\": \"b.rs\"}"}}
+                {"id": "c2", "function": {"name": "file_read", "arguments": {"path": "b.rs"}}}
             ]
         });
-        match parse_tool_calls(&msg) {
-            ToolCallParse::Calls(calls) => {
-                assert_eq!(calls.len(), 1, "broken call dropped, valid kept");
-                assert_eq!(calls[0].id, "c2");
-            }
-            ToolCallParse::None => panic!("valid call should survive"),
-        }
+        assert_eq!(
+            parse_tool_calls(&msg),
+            ToolCallParse::Invalid("tool arguments must be a JSON object")
+        );
+    }
+
+    #[test]
+    fn duplicate_ids_are_rejected() {
+        let call = json!({"id": "same", "function": {"name": "file_read", "arguments": {}}});
+        assert_eq!(
+            parse_tool_calls(&json!({"tool_calls": [call.clone(), call]})),
+            ToolCallParse::Invalid("duplicate tool call ID")
+        );
     }
 
     #[test]
@@ -224,7 +228,7 @@ mod tests {
         });
         match parse_tool_calls(&msg) {
             ToolCallParse::Calls(calls) => assert_eq!(calls[0].arguments["path"], "x"),
-            ToolCallParse::None => panic!("should parse"),
+            other => panic!("expected calls, got {other:?}"),
         }
     }
 

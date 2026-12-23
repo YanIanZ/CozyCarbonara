@@ -9,7 +9,13 @@ fn main() -> std::io::Result<()> {
     assert!(env::args().any(|a| a == "--offline"));
     assert_eq!(option("--host"), "127.0.0.1");
     assert!(env::var_os("LLAMA_TEST_POISON").is_none());
+    assert!(env::var_os("COZY_AGENT_TOKEN").is_none());
     let key = option("--api-key");
+    fs::OpenOptions::new()
+        .append(true)
+        .create(true)
+        .open("starts.log")?
+        .write_all(b"start\n")?;
     if fs::File::create_new("first-start").is_ok() {
         std::process::exit(9);
     }
@@ -40,10 +46,33 @@ fn main() -> std::io::Result<()> {
             .unwrap()
             .parse::<usize>()
             .unwrap();
-        assert!(len < 4096);
+        assert!(len < 16_384);
         let mut body = vec![0; len];
         conn.read_exact(&mut body)?;
-        if String::from_utf8(body).unwrap().contains("\"stream\":true") {
+        let body = String::from_utf8(body).unwrap();
+        if body.contains("\"tools\":") {
+            assert!(body.contains("\"stream\":true"));
+            let frames = if body.contains("\"role\":\"tool\"") {
+                let evidence = fs::read_to_string("fixture.txt")?;
+                assert!(body.contains(&evidence));
+                [
+                    r#"{"choices":[{"delta":{"content":"verified"},"finish_reason":null}]}"#,
+                    r#"{"choices":[{"delta":{},"finish_reason":"stop"}]}"#,
+                ]
+            } else {
+                [
+                    r#"{"choices":[{"delta":{"tool_calls":[{"index":0,"id":"c1","type":"function","function":{"name":"file_read","arguments":"{\"path\":\"fixture.txt\"}"}}]},"finish_reason":null}]}"#,
+                    r#"{"choices":[{"delta":{},"finish_reason":"tool_calls"}]}"#,
+                ]
+            };
+            conn.write_all(
+                b"HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nConnection: close\r\n\r\n",
+            )?;
+            for frame in frames {
+                write!(conn, "data: {frame}\n\n")?;
+            }
+            conn.write_all(b"data: [DONE]\n\n")?;
+        } else if body.contains("\"stream\":true") {
             conn.write_all(b"HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nConnection: close\r\n\r\ndata: {\"id\":\"one\"}\n\n")?;
             match conn.read(&mut [0]) {
                 Ok(0) => {}
@@ -87,21 +116,27 @@ mod tests {
         let data = b"test-only";
         let alias = format!("{}.gguf", hex::encode(Sha256::digest(data)));
         fs::write(cache.join(&alias), data)?;
+        fs::write(home.join("fixture.txt"), uuid::Uuid::new_v4().to_string())?;
         fs::write(
             home.join("cozy.toml"),
-            format!("[local]\nmodel='{alias}'\n"),
+            format!("[local]\nmodel='{alias}'\nagent_workspace='.'\n"),
         )?;
         let port = std::net::TcpListener::bind(("127.0.0.1", 0))?
             .local_addr()?
             .port();
         let base = format!("http://127.0.0.1:{port}");
+        let agent_token = uuid::Uuid::new_v4().simple().to_string();
         let mut gateway = tokio::process::Command::new(env!("CARGO_BIN_EXE_cozy"))
             .args(["serve", "--port", &port.to_string()])
             .current_dir(home)
             .env("HOME", home)
             .env("LOCALAPPDATA", home)
             .env("XDG_CACHE_HOME", home)
+            .env("TMPDIR", home)
+            .env("TMP", home)
+            .env("TEMP", home)
             .env("COZY_LLAMA_SERVER", mock)
+            .env("COZY_AGENT_TOKEN", &agent_token)
             .env("LLAMA_TEST_POISON", "unused")
             .env("HTTP_PROXY", "http://127.0.0.1:1")
             .env("NO_PROXY", "")
@@ -151,6 +186,30 @@ mod tests {
             }
         })
         .await?;
+        let agent_request = || {
+            client
+                .post(format!("{base}/v1/harness/run"))
+                .json(&json!({"prompt":"read fixture.txt"}))
+        };
+        assert_eq!(agent_request().send().await?.status(), 401);
+        assert_eq!(
+            agent_request().bearer_auth("wrong").send().await?.status(),
+            401
+        );
+        let agent = agent_request()
+            .bearer_auth(agent_token)
+            .send()
+            .await?
+            .error_for_status()?
+            .json::<serde_json::Value>()
+            .await?;
+        assert_eq!(agent["status"], "completed");
+        assert_eq!(agent["answer"], "verified");
+        assert_eq!(agent["tool_calls"], 1);
+        assert_eq!(
+            fs::read_to_string(home.join("starts.log"))?,
+            "start\nstart\n"
+        );
         let result = chat(false)
             .await?
             .error_for_status()?

@@ -12,7 +12,8 @@ use super::permissions::PermissionManager;
 use super::registry::ToolRegistry;
 use super::session::SessionManager;
 use serde_json::{Value, json};
-use std::time::{Duration, Instant};
+use std::time::Instant;
+use tokio::sync::watch;
 
 /// Result of one agent run.
 #[derive(Debug, Clone, PartialEq)]
@@ -21,6 +22,26 @@ pub enum RunOutcome {
     Cancelled { reason: String },
     Failed { error: String },
     BudgetExhausted { answer: String, tool_calls: u32 },
+}
+
+/// Operation owners can cancel inference while the agent awaits the server.
+#[derive(Clone)]
+pub struct RunCancellation(watch::Sender<Option<String>>);
+
+impl RunCancellation {
+    pub fn cancel(&self, reason: &str) {
+        self.0.send_if_modified(|state| {
+            if state.is_some() {
+                return false;
+            }
+            *state = Some(reason.to_owned());
+            true
+        });
+    }
+
+    fn reason(&self) -> Option<String> {
+        self.0.borrow().clone()
+    }
 }
 
 pub struct AgentRun<'a> {
@@ -35,8 +56,7 @@ pub struct AgentRun<'a> {
     history: Vec<Value>,
     tool_calls: u32,
     call_log: Vec<(String, String)>,
-    cancelled: bool,
-    cancel_reason: Option<String>,
+    cancellation: RunCancellation,
     _marker: std::marker::PhantomData<&'a ()>,
 }
 
@@ -59,23 +79,19 @@ impl<'a> AgentRun<'a> {
             history: vec![json!({"role": "user", "content": objective})],
             tool_calls: 0,
             call_log: Vec::new(),
-            cancelled: false,
-            cancel_reason: None,
+            cancellation: RunCancellation(watch::channel(None).0),
             _marker: std::marker::PhantomData,
         })
     }
 
-    /// Request cancellation; the loop honors it at the next step boundary.
-    pub fn cancel(&mut self, reason: &str) {
-        self.cancelled = true;
-        self.cancel_reason = Some(reason.to_string());
+    pub fn cancellation(&self) -> RunCancellation {
+        self.cancellation.clone()
     }
 
     /// Emit an event and journal it durably in the same order.
     fn emit(&mut self, kind: EventKind) -> anyhow::Result<()> {
         let event = self.bus.publish(kind);
-        let payload = serde_json::to_value(&event.kind)?;
-        self.session.append(event.seq, "event", &payload)?;
+        self.session.append_event(&event)?;
         Ok(())
     }
 
@@ -92,33 +108,20 @@ impl<'a> AgentRun<'a> {
 
         match result {
             Ok(outcome) => {
-                let (kind, summary) = match &outcome {
-                    RunOutcome::Completed { answer, tool_calls } => (
-                        EventKind::AgentCompleted {
-                            summary: format!("{tool_calls} tool calls"),
-                        },
-                        answer.clone(),
-                    ),
-                    RunOutcome::Cancelled { reason } => (
-                        EventKind::AgentCancelled {
-                            reason: reason.clone(),
-                        },
-                        reason.clone(),
-                    ),
-                    RunOutcome::Failed { error } => (
-                        EventKind::AgentFailed {
-                            error: error.clone(),
-                        },
-                        error.clone(),
-                    ),
-                    RunOutcome::BudgetExhausted { answer, tool_calls } => (
-                        EventKind::AgentCompleted {
-                            summary: format!("budget habis setelah {tool_calls} tool calls"),
-                        },
-                        answer.clone(),
-                    ),
+                let kind = match &outcome {
+                    RunOutcome::Completed { tool_calls, .. } => EventKind::AgentCompleted {
+                        summary: format!("{tool_calls} tool calls"),
+                    },
+                    RunOutcome::Cancelled { reason } => EventKind::AgentCancelled {
+                        reason: reason.clone(),
+                    },
+                    RunOutcome::Failed { error } => EventKind::AgentFailed {
+                        error: error.clone(),
+                    },
+                    RunOutcome::BudgetExhausted { answer, .. } => EventKind::AgentBudgetExhausted {
+                        summary: answer.clone(),
+                    },
                 };
-                let _ = summary;
                 self.emit(kind)?;
                 let _ = self.session.emit_checkpoint();
                 Ok(outcome)
@@ -140,34 +143,53 @@ impl<'a> AgentRun<'a> {
         model: &mut M,
         started: Instant,
     ) -> anyhow::Result<RunOutcome> {
-        let loop_timeout = Duration::from_secs(self.budget.max_duration.as_secs().max(1));
+        let mut retries = 0;
+        let mut cancel_signal = self.cancellation.0.subscribe();
         let tools = self.registry.declarations(&self.registry.names());
         let max_iter = self.budget.max_iterations.max(1);
         for iteration in 0..max_iter {
             // --- step boundary: cancellation, budget, time ---
-            if self.cancelled {
-                let reason = self.cancel_reason.clone().unwrap_or_default();
-                self.emit(EventKind::TaskUpdated {
-                    state: "cancelled".into(),
-                })?;
+            if let Some(reason) = self.cancellation.reason() {
                 return Ok(RunOutcome::Cancelled { reason });
             }
-            if started.elapsed() > self.budget.max_duration {
+            let remaining = self.budget.max_duration.saturating_sub(started.elapsed());
+            if remaining.is_zero() {
                 return Ok(self.finish_partial("batas waktu"));
             }
-            if self.tool_calls >= self.budget.max_tool_calls {
-                return Ok(self.finish_partial("batas tool calls"));
-            }
-
+            // A final model turn may summarize the results after the final
+            // permitted tool call. Dispatch still checks the tool budget.
             // --- one model step ---
             let completion = tokio::select! {
-                _ = tokio::time::sleep(loop_timeout) => {
+                biased;
+                _ = cancel_signal.changed() => {
+                    let reason = self.cancellation.reason().unwrap_or_default();
+                    return Ok(RunOutcome::Cancelled { reason });
+                }
+                _ = tokio::time::sleep(remaining) => {
                     return Ok(self.finish_partial("batas waktu"))
                 }
-                c = model.complete(&self.history, &tools, loop_timeout) => c?,
+                c = model.complete(&self.history, &tools, remaining) => c?,
             };
 
+            if matches!(
+                completion.finish_reason.as_str(),
+                "length" | "content_filter"
+            ) {
+                return Ok(self.finish_partial("respons model terpotong"));
+            }
             match &completion.tool_calls {
+                ToolCallParse::Invalid(reason) => {
+                    if retries >= self.budget.max_retries || iteration + 1 == max_iter {
+                        return Ok(RunOutcome::Failed {
+                            error: format!("tool call tidak valid: {reason}"),
+                        });
+                    }
+                    retries += 1;
+                    self.history.push(json!({
+                        "role": "user",
+                        "content": format!("Tool call tidak valid: {reason}. Ulangi dengan ID unik dan argumen objek JSON yang valid."),
+                    }));
+                }
                 ToolCallParse::None => {
                     // Plain answer: verify then finish.
                     self.history
@@ -203,6 +225,9 @@ impl<'a> AgentRun<'a> {
                     }));
                     let mut drift_note: Option<String> = None;
                     for call in calls {
+                        if let Some(reason) = self.cancellation.reason() {
+                            return Ok(RunOutcome::Cancelled { reason });
+                        }
                         if self.tool_calls >= self.budget.max_tool_calls {
                             // Every assistant tool_calls entry needs a
                             // role:"tool" reply or the next request is
@@ -228,6 +253,14 @@ impl<'a> AgentRun<'a> {
                             ));
                             continue;
                         }
+                        let remaining = self.budget.max_duration.saturating_sub(started.elapsed());
+                        if remaining.is_zero() {
+                            return Ok(self.finish_partial("batas waktu"));
+                        }
+                        let step_budget = Budget {
+                            max_duration: remaining,
+                            ..self.budget
+                        };
                         self.emit(EventKind::ToolRequested {
                             call_id: call.id.clone(),
                             tool: call.name.clone(),
@@ -241,7 +274,7 @@ impl<'a> AgentRun<'a> {
                         let step_started = Instant::now();
                         let outcome: ToolOutcome = self
                             .registry
-                            .execute(&call.name, &call.arguments, &self.perms, &self.budget)
+                            .execute(&call.name, &call.arguments, &self.perms, &step_budget)
                             .await;
                         let duration_ms =
                             u64::try_from(step_started.elapsed().as_millis()).unwrap_or(u64::MAX);
@@ -280,6 +313,12 @@ impl<'a> AgentRun<'a> {
                             )
                         };
                         self.emit(kind)?;
+                        if let Some(reason) = self.cancellation.reason() {
+                            return Ok(RunOutcome::Cancelled { reason });
+                        }
+                        if started.elapsed() >= self.budget.max_duration {
+                            return Ok(self.finish_partial("batas waktu"));
+                        }
                         self.history.push(json!({
                             "role": "tool",
                             "tool_call_id": call.id,
@@ -330,10 +369,9 @@ mod tests {
     #[test]
     fn cancel_is_observed_before_first_step() {
         let dir = tempfile::tempdir().unwrap();
-        let mut run = AgentRun::new("obj", dir.path(), dir.path()).unwrap();
-        run.cancel("user");
-        assert!(run.cancelled);
-        assert_eq!(run.cancel_reason.as_deref(), Some("user"));
+        let run = AgentRun::new("obj", dir.path(), dir.path()).unwrap();
+        run.cancellation().cancel("user");
+        assert_eq!(run.cancellation.reason().as_deref(), Some("user"));
     }
 
     #[test]

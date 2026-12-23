@@ -6,6 +6,8 @@ model = "CozyQwen-Qwen4-35B-A3B UD-IQ2_XXS"
 context = 2048
 parallel_sequences = 1
 backend = "auto"
+# Agent API only: also set COZY_AGENT_TOKEN in the serve process environment.
+# agent_workspace = "/absolute/path/to/workspace"
 
 [cloud.staging]
 base_url = "https://staging.example.invalid/v1"
