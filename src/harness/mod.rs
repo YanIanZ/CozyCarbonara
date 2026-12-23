@@ -10,7 +10,8 @@
 //! - Goal Integrity        -> [goal]    deterministic drift checks (the
 //!   CozyMind fallback, NOT CozyMind itself)
 //! - CozyQwen adapter      -> [model]   llama-server protocol + tool-call parse
-//! - Built-in tools        -> [tools_fs] filesystem toolset (H4 first slice)
+//! - Built-in tools        -> [tools_fs] filesystem toolset (H4)
+//! - Shell tools           -> [tools_shell] bounded command execution (H4, escalated)
 
 pub mod agent;
 pub mod bus;
@@ -22,6 +23,7 @@ pub mod permissions;
 pub mod registry;
 pub mod session;
 pub mod tools_fs;
+pub mod tools_shell;
 
 #[cfg(test)]
 mod e2e_tests;
@@ -30,6 +32,7 @@ mod e2e_tests;
 pub fn default_registry(root: &std::path::Path) -> registry::ToolRegistry {
     let mut reg = registry::ToolRegistry::new(root);
     tools_fs::register_filesystem_tools(&mut reg);
+    tools_shell::register_shell_tools(&mut reg);
     reg
 }
 
@@ -46,6 +49,7 @@ mod tests {
         assert!(names.contains(&"file_write"));
         assert!(names.contains(&"directory_list"));
         assert!(names.contains(&"file_search"));
+        assert!(names.contains(&"shell_run"));
     }
 
     #[test]
@@ -53,7 +57,7 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let reg = default_registry(dir.path());
         let decls = reg.declarations(&reg.names());
-        assert_eq!(decls.as_array().unwrap().len(), 4);
+        assert_eq!(decls.as_array().unwrap().len(), 5);
         assert_eq!(decls[0]["type"], "function");
     }
 }
