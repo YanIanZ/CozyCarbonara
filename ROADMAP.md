@@ -10,7 +10,7 @@ M2-T02 A menangani gateway, Q1-T02 B menangani pembanding native, agen utama men
 | M1-T02 Chat lokal | M0 | Utama + C | VERIFIED | CozyQwen, SHA-256 dan SSE lulus. v0.2.2 nama lengkap cocok di API dan 2 jawaban identitas, 40 tes Rust lulus | cozy/m2-gateway | LOCAL | Pertahankan kompatibilitas alias |
 | M2-T02 Gateway | M1 | A + utama + C | ACTIVE | Compose CPU/GPU config, Go test/vet, Docker TLS listing, 401/403/429 dan restart lulus | cozy/m2-gateway | LOCAL | Staging HTTPS dari host kedua dan isolasi KV |
 | M3-T01 Privasi hybrid | M1 M2 | Utama | TODO | — | — | — | Tunggu M1 M2 |
-| H0-H4 CozyHarness | M1 | Utama | ACTIVE | 49 tes harness + e2e model tiruan lulus; 95 tes workspace; clippy 0; fmt bersih. v0.2.4. KozyQwen tool-calling BELUM terverifikasi pada bobot asli | cozy/cozyharness | LOCAL | H4 sisa tools, H5 keamanan, lalu H6-H10 |
+| H0-H4 CozyHarness | M1 | Utama | ACTIVE | 101 tes workspace (109 harness) lulus; clippy 0; fmt bersih. v0.2.4. Tools: fs + shell_run + git read-only. Tinjauan adversarial 8 temuan diperbaiki. KozyQwen tool-calling BELUM terverifikasi pada bobot asli | cozy/cozyharness | LOCAL | H5 keamanan, lalu H6-H10 |
 | M4-T01 Tools | M1 M3 | Utama | TODO | — | — | — | Tunggu M1 M3 |
 | M5-T01 Reasoning | M4 | Utama | TODO | — | — | — | Tunggu M4 |
 | M6-T01 Memori | M4 | Utama | TODO | — | — | — | Tunggu M4 |

@@ -12,6 +12,7 @@
 //! - CozyQwen adapter      -> [model]   llama-server protocol + tool-call parse
 //! - Built-in tools        -> [tools_fs] filesystem toolset (H4)
 //! - Shell tools           -> [tools_shell] bounded command execution (H4, escalated)
+//! - Git tools             -> [tools_git] read-only repo inspection (H4, escalated)
 
 pub mod agent;
 pub mod bus;
@@ -23,6 +24,7 @@ pub mod permissions;
 pub mod registry;
 pub mod session;
 pub mod tools_fs;
+pub mod tools_git;
 pub mod tools_shell;
 
 #[cfg(test)]
@@ -33,6 +35,7 @@ pub fn default_registry(root: &std::path::Path) -> registry::ToolRegistry {
     let mut reg = registry::ToolRegistry::new(root);
     tools_fs::register_filesystem_tools(&mut reg);
     tools_shell::register_shell_tools(&mut reg);
+    tools_git::register_git_tools(&mut reg);
     reg
 }
 
@@ -50,6 +53,9 @@ mod tests {
         assert!(names.contains(&"directory_list"));
         assert!(names.contains(&"file_search"));
         assert!(names.contains(&"shell_run"));
+        assert!(names.contains(&"git_status"));
+        assert!(names.contains(&"git_diff"));
+        assert!(names.contains(&"git_log"));
     }
 
     #[test]
@@ -57,7 +63,7 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let reg = default_registry(dir.path());
         let decls = reg.declarations(&reg.names());
-        assert_eq!(decls.as_array().unwrap().len(), 5);
+        assert_eq!(decls.as_array().unwrap().len(), 8);
         assert_eq!(decls[0]["type"], "function");
     }
 }

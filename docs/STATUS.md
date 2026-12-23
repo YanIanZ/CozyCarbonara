@@ -5,7 +5,7 @@
 | M0 Fondasi | VERIFIED | 44a3613 • CI 51078737647 lulus | MAIN | Pertahankan baseline |
 | M1 Chat lokal | VERIFIED | CozyQwen, kedua SHA-256 cocok, alias lama dan SSE menjawab 2+2 dengan 4 | LOCAL | Pertahankan kompatibilitas alias |
 | M2 Gateway | ACTIVE | Compose CPU/GPU config, Go test/vet, Docker TLS listing, 401/403/429 dan restart lulus | LOCAL | Staging HTTPS dari host kedua dan isolasi KV |
-| H0-H4 CozyHarness | ACTIVE | `cozy harness` loop terbatas: bus, sesi JSONL, izin deny-by-default, 4 tools filesystem, e2e model tiruan. 49 tes harness + 95 workspace lulus, clippy 0 | LOCAL | H4 sisa tools, H5 keamanan, CozyQwen tool-calling belum diverifikasi bobot asli | cozy/cozyharness |
+| H0-H4 CozyHarness | ACTIVE | `cozy harness` loop terbatas: bus, sesi JSONL, izin deny-by-default, 4 tools filesystem + shell_run + git_status/diff/log (read-only), e2e model tiruan. 101 tes workspace lulus (109 harness), clippy 0, fmt bersih. Tinjauan adversarial: 8 temuan diperbaiki + uji regresi TOCTOU/symlink/timeout | LOCAL | H5 keamanan, CozyQwen tool-calling belum diverifikasi bobot asli | cozy/cozyharness |
 | M3 Privasi hybrid | TODO | — | — | Tunggu M1 M2 |
 | M4 Tools | TODO | — | — | Tunggu M1 M3 |
 | M5 Reasoning | TODO | — | — | Tunggu M4 |

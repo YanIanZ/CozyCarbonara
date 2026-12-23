@@ -19,7 +19,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/); versioning uses 
 - H2 model layer: `ModelAdapter` speaking the existing llama-server OpenAI protocol, `ModelClient` trait so the loop is backend-agnostic; OpenAI-style `tool_calls` are parsed structurally (malformed entries dropped, never regex-scraped from text). CozyQwen native tool-calling capability is NOT yet verified against real weights (honesty rule, brief §5): the loop correctly treats plain-text responses as chat-only.
 - H3 agent loop: bounded iterations/tool-calls/duration/retries, cancel support, drift checks (repeated-call, unplanned-tool, budget-exhausted), partial-finish never claims success.
 - H4 tools: `file_read`, `file_write`, `directory_list`, `file_search` — schema-validated, permission-gated (ReadOnly / WorkspaceWrite), executed with timeouts on a blocking thread pool.
-- Tests: 49 harness unit + integration tests including a scripted-model e2e (tool call → permission → tool → answer). 95 workspace tests pass; clippy 0 warnings; rustfmt clean.
+- H4 shell: `shell_run` — bounded `sh -c` inside the workspace (Escalated), dsh contract semantics: independent `exit_code`/`signal`/`timed_out` fields, 64 KiB per-stream cap with UTF-8-safe truncation, pipes drained on threads while the process runs (prevents the 64 KiB pipe-buffer deadlock), kill on expiry, minimal environment (PATH/HOME), workspace-relative workdir only.
+- H4 git: `git_status`, `git_diff`, `git_log` — read-only repository inspection (Escalated), fixed subcommand allowlist (no commit/push/destructive operations), no user git identity inherited.
+- Hardening from an adversarial review pass: tool timeouts now actually bound execution (timeout races the blocking task), tool calls skipped by drift/budget checks still receive `role:"tool"` protocol replies, file tools re-validate the sandbox at open time (TOCTOU defense), `file_search` no longer follows symlinked directories, harness workspace canonicalization fails loudly instead of falling back silently, `goal.completion_is_legitimate` no longer lets blockers excuse open plan steps.
+- Tests: 101 workspace tests pass (109 harness incl. shell/git/symlink/timeout regression tests, scripted-model e2e); clippy 0 warnings; rustfmt clean.
 
 ## [0.2.3] — 2026-12-23
 
