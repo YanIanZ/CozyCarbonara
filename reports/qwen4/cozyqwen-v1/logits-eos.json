@@ -1,0 +1,245 @@
+{
+  "tokens": [
+    248045,
+    872,
+    198,
+    248044,
+    9707,
+    9707,
+    9707
+  ],
+  "threads": 4,
+  "batch": 16,
+  "context": 2048,
+  "backend_base": "7b923e60af99239b876f33c192b736623ab573cf",
+  "package_manifest": {
+    "architecture": "cozyqwen",
+    "schema_version": 1,
+    "base_architecture": "qwen4exp",
+    "backend_base": "7b923e60af99239b876f33c192b736623ab573cf",
+    "engram_incremental": false,
+    "attention_budget": 0,
+    "shards": [
+      {
+        "source": "Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf",
+        "source_sha256": "a3279790ac5ed52479275f9d7877f473f98261620541184d51a46d4414e2cc3b",
+        "file": "CozyQwen-Arch1-UD-IQ2_XXS-00001-of-00002.gguf",
+        "payload_sha256": "89449e429670def3db7aae680ff0da2bbce42fa0ccf7289793619151e22362b8",
+        "bytes": 11876524320
+      },
+      {
+        "source": "Qwen4-35B-A3B-UD-IQ2_XXS-00002-of-00002.gguf",
+        "source_sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4",
+        "file": "CozyQwen-Arch1-UD-IQ2_XXS-00002-of-00002.gguf",
+        "payload_sha256": "cd720cc0146767267d846b745fe9f2b70387e768f77801dea57b92cdcf4c53da",
+        "bytes": 11520258464
+      }
+    ]
+  },
+  "metadata_only": false,
+  "reserve_graphs": false,
+  "runs": {
+    "qwen4-control": {
+      "load_s": 16.5092,
+      "vocab": 248320,
+      "architecture": "qwen4exp",
+      "schema": "",
+      "runs": [
+        {
+          "context_s": 0.0351098,
+          "step_s": [
+            2.12718,
+            0.476652,
+            0.345591,
+            0.418783,
+            0.335674,
+            0.268355
+          ]
+        }
+      ],
+      "logits_sha256": "19be225533dcb9a7acc6a7743a0a34c138a4fe2c049934b391423766b2c40f7f"
+    },
+    "cozyqwen-control": {
+      "load_s": 16.1274,
+      "vocab": 248320,
+      "architecture": "cozyqwen",
+      "schema": "1",
+      "runs": [
+        {
+          "context_s": 0.0303168,
+          "step_s": [
+            1.84247,
+            0.393428,
+            0.280742,
+            0.386527,
+            0.278853,
+            0.223464
+          ]
+        }
+      ],
+      "logits_sha256": "19be225533dcb9a7acc6a7743a0a34c138a4fe2c049934b391423766b2c40f7f",
+      "comparison": {
+        "max_abs": 0.0,
+        "top1_agreement": 1.0
+      }
+    },
+    "invalid-schema": {
+      "rejected": true
+    },
+    "engram": {
+      "load_s": 14.3969,
+      "vocab": 248320,
+      "architecture": "cozyqwen",
+      "schema": "1",
+      "runs": [
+        {
+          "context_s": 0.0375747,
+          "step_s": [
+            2.44255,
+            0.394004,
+            0.288038,
+            0.342453,
+            0.279259,
+            0.225901
+          ]
+        }
+      ],
+      "logits_sha256": "19be225533dcb9a7acc6a7743a0a34c138a4fe2c049934b391423766b2c40f7f",
+      "comparison": {
+        "max_abs": 0.0,
+        "top1_agreement": 1.0
+      },
+      "bit_exact": true
+    },
+    "delta": {
+      "load_s": 14.5083,
+      "vocab": 248320,
+      "architecture": "cozyqwen",
+      "schema": "1",
+      "runs": [
+        {
+          "context_s": 0.0293171,
+          "step_s": [
+            2.56366,
+            0.552074,
+            0.286221,
+            0.410877,
+            0.323363,
+            0.234254
+          ]
+        }
+      ],
+      "logits_sha256": "19be225533dcb9a7acc6a7743a0a34c138a4fe2c049934b391423766b2c40f7f",
+      "comparison": {
+        "max_abs": 0.0,
+        "top1_agreement": 1.0
+      },
+      "bit_exact": true
+    },
+    "attention": {
+      "load_s": 14.7195,
+      "vocab": 248320,
+      "architecture": "cozyqwen",
+      "schema": "1",
+      "runs": [
+        {
+          "context_s": 0.032844,
+          "step_s": [
+            2.04026,
+            0.402189,
+            0.295024,
+            0.355189,
+            0.27953,
+            0.226621
+          ]
+        }
+      ],
+      "logits_sha256": "19be225533dcb9a7acc6a7743a0a34c138a4fe2c049934b391423766b2c40f7f",
+      "comparison": {
+        "max_abs": 0.0,
+        "top1_agreement": 1.0
+      },
+      "bit_exact": true
+    },
+    "moe": {
+      "load_s": 15.1408,
+      "vocab": 248320,
+      "architecture": "cozyqwen",
+      "schema": "1",
+      "runs": [
+        {
+          "context_s": 0.0303259,
+          "step_s": [
+            1.83948,
+            0.250751,
+            0.209232,
+            0.232284,
+            0.20797,
+            0.158719
+          ]
+        }
+      ],
+      "logits_sha256": "92a7ce6e38f7a0fbdd7b4a045eb9b91c12a4036501ede60625e4fbbffed371b8",
+      "comparison": {
+        "max_abs": 7.545315265655518,
+        "top1_agreement": 0.16666666666666666
+      },
+      "bit_exact": false
+    },
+    "latent": {
+      "load_s": 15.1851,
+      "vocab": 248320,
+      "architecture": "cozyqwen",
+      "schema": "1",
+      "runs": [
+        {
+          "context_s": 0.0306555,
+          "step_s": [
+            1.95593,
+            0.500865,
+            0.394002,
+            0.458854,
+            0.404491,
+            0.290245
+          ]
+        }
+      ],
+      "logits_sha256": "0629d19735fa687fdb75c5b2d69eb20c476c13e3b73d0f0a8a9d6c405d7fb71c",
+      "comparison": {
+        "max_abs": 0.9604586362838745,
+        "top1_agreement": 0.8333333333333334
+      },
+      "bit_exact": false
+    },
+    "residual": {
+      "load_s": 15.7874,
+      "vocab": 248320,
+      "architecture": "cozyqwen",
+      "schema": "1",
+      "runs": [
+        {
+          "context_s": 0.0312063,
+          "step_s": [
+            3.82294,
+            0.876672,
+            0.822376,
+            1.08574,
+            0.925694,
+            0.592171
+          ]
+        }
+      ],
+      "logits_sha256": "455c4a88f8b541b3e5d598d04aec62c66f37038a62c85b691b671eed0b07a952",
+      "comparison": {
+        "max_abs": 0.5733819007873535,
+        "top1_agreement": 0.8333333333333334
+      },
+      "bit_exact": false
+    }
+  },
+  "fixture": "eos",
+  "prefill_tokens": 2,
+  "architecture_patch_sha256": "58bef102fb70b22a43246ae772caf56e31df03004e200366be315ca0afd2b490",
+  "libllama_sha256": "7b77a68bb6e395d7b63274786501a6c783bb19b6713d48acfd6c5957cf40839c",
+  "platform": "Darwin arm64"
+}

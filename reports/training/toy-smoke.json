@@ -1,0 +1,1389 @@
+{
+  "dataset": {
+    "dataset_id": "cozytrain-mod17",
+    "dataset_version": "1.0.0",
+    "dataset_sha256": "ec5ad2a23d9cb0a7613034ad29a7e2beec622fc65e6f33a9cb0b1a28958e013a"
+  },
+  "seed": 217,
+  "steps": 24,
+  "scope": "synthetic mod17 CPU, research only",
+  "runs": {
+    "post_ffn-1-random": {
+      "parameters": 2369,
+      "parameters_with_nonzero_gradient": 2369,
+      "training_log": [
+        {
+          "step": 1,
+          "task_loss": 73.74996185302734,
+          "grad_norm_before_clipping": 12.367657661437988
+        },
+        {
+          "step": 24,
+          "task_loss": 18.04128074645996,
+          "grad_norm_before_clipping": 13.411188125610352
+        }
+      ],
+      "selected_expert_counts": [
+        659,
+        975,
+        1437,
+        769
+      ],
+      "max_abs_weight_delta": {
+        "residual_logit": 0.011124610900878906,
+        "bank.gate": 0.4204416871070862,
+        "bank.up": 0.44124794006347656,
+        "bank.down": 0.46952033042907715,
+        "bank.router.weight": 0.2811442017555237
+      },
+      "trainable_tensors": {
+        "residual_logit": {
+          "shape": [],
+          "nonzero_grad": 1,
+          "changed": 1
+        },
+        "bank.gate": {
+          "shape": [
+            4,
+            12,
+            16
+          ],
+          "nonzero_grad": 768,
+          "changed": 768
+        },
+        "bank.up": {
+          "shape": [
+            4,
+            12,
+            16
+          ],
+          "nonzero_grad": 768,
+          "changed": 768
+        },
+        "bank.down": {
+          "shape": [
+            4,
+            16,
+            12
+          ],
+          "nonzero_grad": 768,
+          "changed": 768
+        },
+        "bank.router.weight": {
+          "shape": [
+            4,
+            16
+          ],
+          "nonzero_grad": 64,
+          "changed": 64
+        }
+      },
+      "disabled_bit_exact": true,
+      "reload_bit_exact": true,
+      "checkpoint_bytes": {
+        "optimizer.pt": 39701,
+        "adapter.safetensors": 9852,
+        "base.safetensors": 16520
+      },
+      "merged_logits_max_abs": null,
+      "merged_reload_bit_exact": null,
+      "baseline": {
+        "train": {
+          "loss": 71.44707489013672,
+          "accuracy": 0.0,
+          "examples": 80
+        },
+        "validation": {
+          "loss": 73.0241928100586,
+          "accuracy": 0.0,
+          "examples": 12
+        },
+        "test": {
+          "loss": 65.63285064697266,
+          "accuracy": 0.0,
+          "examples": 12
+        }
+      },
+      "starting_enabled": {
+        "train": {
+          "loss": 73.74996185302734,
+          "accuracy": 0.0,
+          "examples": 80
+        },
+        "validation": {
+          "loss": 72.76146697998047,
+          "accuracy": 0.0,
+          "examples": 12
+        },
+        "test": {
+          "loss": 67.5973892211914,
+          "accuracy": 0.0,
+          "examples": 12
+        }
+      },
+      "trained": {
+        "train": {
+          "loss": 17.42911148071289,
+          "accuracy": 0.125,
+          "examples": 80
+        },
+        "validation": {
+          "loss": 30.54599952697754,
+          "accuracy": 0.0,
+          "examples": 12
+        },
+        "test": {
+          "loss": 25.464820861816406,
+          "accuracy": 0.0,
+          "examples": 12
+        }
+      },
+      "weights_sha256": "6332006b10b9a1f23e4f290aaddbfc876543bc3be7c9be6409fdd234d91dc84c",
+      "tensor_index_sha256": "b3f4ab9dd64622b9e0b3551035810faf80943960ebcb0fcac8a3ae4d4e7f97f0",
+      "native": {
+        "backend": "cozymind_toy.cpp",
+        "residual_max_abs": 3.0517578125e-05,
+        "examples": 12,
+        "token_rows": 24,
+        "expert_ids_equal": true,
+        "atol": 2e-05,
+        "rtol": 2e-05,
+        "logits_max_abs": 1.239776611328125e-05,
+        "top_k": 1,
+        "insertion": "post_ffn"
+      },
+      "ggml": {
+        "backend": "cozymind_ggml.cpp",
+        "residual_max_abs": 3.0517578125e-05,
+        "examples": 12,
+        "token_rows": 24,
+        "expert_ids_equal": true,
+        "atol": 2e-05,
+        "rtol": 2e-05,
+        "logits_max_abs": 1.049041748046875e-05,
+        "top_k": 1,
+        "insertion": "post_ffn"
+      }
+    },
+    "post_ffn-1-copy": {
+      "parameters": 2369,
+      "parameters_with_nonzero_gradient": 2369,
+      "training_log": [
+        {
+          "step": 1,
+          "task_loss": 129.14566040039062,
+          "grad_norm_before_clipping": 322.6008605957031
+        },
+        {
+          "step": 24,
+          "task_loss": 15.457852363586426,
+          "grad_norm_before_clipping": 15.189621925354004
+        }
+      ],
+      "selected_expert_counts": [
+        456,
+        1256,
+        976,
+        1152
+      ],
+      "max_abs_weight_delta": {
+        "residual_logit": 0.24927854537963867,
+        "bank.gate": 0.47911718487739563,
+        "bank.up": 0.4930574595928192,
+        "bank.down": 0.5016913414001465,
+        "bank.router.weight": 0.23998087644577026
+      },
+      "trainable_tensors": {
+        "residual_logit": {
+          "shape": [],
+          "nonzero_grad": 1,
+          "changed": 1
+        },
+        "bank.gate": {
+          "shape": [
+            4,
+            12,
+            16
+          ],
+          "nonzero_grad": 768,
+          "changed": 768
+        },
+        "bank.up": {
+          "shape": [
+            4,
+            12,
+            16
+          ],
+          "nonzero_grad": 768,
+          "changed": 768
+        },
+        "bank.down": {
+          "shape": [
+            4,
+            16,
+            12
+          ],
+          "nonzero_grad": 768,
+          "changed": 768
+        },
+        "bank.router.weight": {
+          "shape": [
+            4,
+            16
+          ],
+          "nonzero_grad": 64,
+          "changed": 64
+        }
+      },
+      "disabled_bit_exact": true,
+      "reload_bit_exact": true,
+      "checkpoint_bytes": {
+        "optimizer.pt": 39701,
+        "adapter.safetensors": 9852,
+        "base.safetensors": 16520
+      },
+      "merged_logits_max_abs": null,
+      "merged_reload_bit_exact": null,
+      "baseline": {
+        "train": {
+          "loss": 71.44707489013672,
+          "accuracy": 0.0,
+          "examples": 80
+        },
+        "validation": {
+          "loss": 73.0241928100586,
+          "accuracy": 0.0,
+          "examples": 12
+        },
+        "test": {
+          "loss": 65.63285064697266,
+          "accuracy": 0.0,
+          "examples": 12
+        }
+      },
+      "starting_enabled": {
+        "train": {
+          "loss": 129.14566040039062,
+          "accuracy": 0.0,
+          "examples": 80
+        },
+        "validation": {
+          "loss": 123.9325180053711,
+          "accuracy": 0.0,
+          "examples": 12
+        },
+        "test": {
+          "loss": 104.67261505126953,
+          "accuracy": 0.0,
+          "examples": 12
+        }
+      },
+      "trained": {
+        "train": {
+          "loss": 14.6551513671875,
+          "accuracy": 0.11249999701976776,
+          "examples": 80
+        },
+        "validation": {
+          "loss": 29.681596755981445,
+          "accuracy": 0.0,
+          "examples": 12
+        },
+        "test": {
+          "loss": 26.225934982299805,
+          "accuracy": 0.0,
+          "examples": 12
+        }
+      },
+      "weights_sha256": "59e94b17f43a83b4be90c04dc79f15a37c25f457357a8937c35b1ae57c59d627",
+      "tensor_index_sha256": "37a367d4b58d6e2e59d6a2bbc7b4bf15d0ff718f8ecccbfe45c0657915ef860a",
+      "native": {
+        "backend": "cozymind_toy.cpp",
+        "residual_max_abs": 6.103515625e-05,
+        "examples": 12,
+        "token_rows": 24,
+        "expert_ids_equal": true,
+        "atol": 2e-05,
+        "rtol": 2e-05,
+        "logits_max_abs": 1.7642974853515625e-05,
+        "top_k": 1,
+        "insertion": "post_ffn"
+      },
+      "ggml": {
+        "backend": "cozymind_ggml.cpp",
+        "residual_max_abs": 3.0517578125e-05,
+        "examples": 12,
+        "token_rows": 24,
+        "expert_ids_equal": true,
+        "atol": 2e-05,
+        "rtol": 2e-05,
+        "logits_max_abs": 9.000301361083984e-06,
+        "top_k": 1,
+        "insertion": "post_ffn"
+      }
+    },
+    "post_ffn-2-random": {
+      "parameters": 2369,
+      "parameters_with_nonzero_gradient": 2369,
+      "training_log": [
+        {
+          "step": 1,
+          "task_loss": 74.03390502929688,
+          "grad_norm_before_clipping": 41.30970001220703
+        },
+        {
+          "step": 24,
+          "task_loss": 10.8057279586792,
+          "grad_norm_before_clipping": 18.94424057006836
+        }
+      ],
+      "selected_expert_counts": [
+        1638,
+        2171,
+        2143,
+        1728
+      ],
+      "max_abs_weight_delta": {
+        "residual_logit": 0.005858421325683594,
+        "bank.gate": 0.366700142621994,
+        "bank.up": 0.4439961612224579,
+        "bank.down": 0.47192952036857605,
+        "bank.router.weight": 0.23470959067344666
+      },
+      "trainable_tensors": {
+        "residual_logit": {
+          "shape": [],
+          "nonzero_grad": 1,
+          "changed": 1
+        },
+        "bank.gate": {
+          "shape": [
+            4,
+            12,
+            16
+          ],
+          "nonzero_grad": 768,
+          "changed": 768
+        },
+        "bank.up": {
+          "shape": [
+            4,
+            12,
+            16
+          ],
+          "nonzero_grad": 768,
+          "changed": 768
+        },
+        "bank.down": {
+          "shape": [
+            4,
+            16,
+            12
+          ],
+          "nonzero_grad": 768,
+          "changed": 768
+        },
+        "bank.router.weight": {
+          "shape": [
+            4,
+            16
+          ],
+          "nonzero_grad": 64,
+          "changed": 64
+        }
+      },
+      "disabled_bit_exact": true,
+      "reload_bit_exact": true,
+      "checkpoint_bytes": {
+        "optimizer.pt": 39701,
+        "adapter.safetensors": 9852,
+        "base.safetensors": 16520
+      },
+      "merged_logits_max_abs": null,
+      "merged_reload_bit_exact": null,
+      "baseline": {
+        "train": {
+          "loss": 71.44707489013672,
+          "accuracy": 0.0,
+          "examples": 80
+        },
+        "validation": {
+          "loss": 73.0241928100586,
+          "accuracy": 0.0,
+          "examples": 12
+        },
+        "test": {
+          "loss": 65.63285064697266,
+          "accuracy": 0.0,
+          "examples": 12
+        }
+      },
+      "starting_enabled": {
+        "train": {
+          "loss": 74.03390502929688,
+          "accuracy": 0.0,
+          "examples": 80
+        },
+        "validation": {
+          "loss": 72.53902435302734,
+          "accuracy": 0.0,
+          "examples": 12
+        },
+        "test": {
+          "loss": 67.58434295654297,
+          "accuracy": 0.0,
+          "examples": 12
+        }
+      },
+      "trained": {
+        "train": {
+          "loss": 10.332352638244629,
+          "accuracy": 0.13750000298023224,
+          "examples": 80
+        },
+        "validation": {
+          "loss": 34.094844818115234,
+          "accuracy": 0.0,
+          "examples": 12
+        },
+        "test": {
+          "loss": 28.425058364868164,
+          "accuracy": 0.0,
+          "examples": 12
+        }
+      },
+      "weights_sha256": "bff75e807ef900a5b7f3f94507a3018c76287a3ba6cb21c4710097fbfded781c",
+      "tensor_index_sha256": "b9f074556c602945b26bd3eb9a978f348a618c9917e7ba14e86c0bb02c6937b1",
+      "native": {
+        "backend": "cozymind_toy.cpp",
+        "residual_max_abs": 3.0517578125e-05,
+        "examples": 12,
+        "token_rows": 24,
+        "expert_ids_equal": true,
+        "atol": 2e-05,
+        "rtol": 2e-05,
+        "logits_max_abs": 1.52587890625e-05,
+        "top_k": 2,
+        "insertion": "post_ffn"
+      },
+      "ggml": {
+        "backend": "cozymind_ggml.cpp",
+        "residual_max_abs": 3.0517578125e-05,
+        "examples": 12,
+        "token_rows": 24,
+        "expert_ids_equal": true,
+        "atol": 2e-05,
+        "rtol": 2e-05,
+        "logits_max_abs": 1.1444091796875e-05,
+        "top_k": 2,
+        "insertion": "post_ffn"
+      }
+    },
+    "post_ffn-2-copy": {
+      "parameters": 2369,
+      "parameters_with_nonzero_gradient": 2369,
+      "training_log": [
+        {
+          "step": 1,
+          "task_loss": 138.5179443359375,
+          "grad_norm_before_clipping": 81.84814453125
+        },
+        {
+          "step": 24,
+          "task_loss": 15.906515121459961,
+          "grad_norm_before_clipping": 19.043968200683594
+        }
+      ],
+      "selected_expert_counts": [
+        2218,
+        1552,
+        2046,
+        1864
+      ],
+      "max_abs_weight_delta": {
+        "residual_logit": 0.21917724609375,
+        "bank.gate": 0.48704439401626587,
+        "bank.up": 0.48919758200645447,
+        "bank.down": 0.5037766098976135,
+        "bank.router.weight": 0.2503501772880554
+      },
+      "trainable_tensors": {
+        "residual_logit": {
+          "shape": [],
+          "nonzero_grad": 1,
+          "changed": 1
+        },
+        "bank.gate": {
+          "shape": [
+            4,
+            12,
+            16
+          ],
+          "nonzero_grad": 768,
+          "changed": 768
+        },
+        "bank.up": {
+          "shape": [
+            4,
+            12,
+            16
+          ],
+          "nonzero_grad": 768,
+          "changed": 768
+        },
+        "bank.down": {
+          "shape": [
+            4,
+            16,
+            12
+          ],
+          "nonzero_grad": 768,
+          "changed": 768
+        },
+        "bank.router.weight": {
+          "shape": [
+            4,
+            16
+          ],
+          "nonzero_grad": 64,
+          "changed": 64
+        }
+      },
+      "disabled_bit_exact": true,
+      "reload_bit_exact": true,
+      "checkpoint_bytes": {
+        "optimizer.pt": 39701,
+        "adapter.safetensors": 9852,
+        "base.safetensors": 16520
+      },
+      "merged_logits_max_abs": null,
+      "merged_reload_bit_exact": null,
+      "baseline": {
+        "train": {
+          "loss": 71.44707489013672,
+          "accuracy": 0.0,
+          "examples": 80
+        },
+        "validation": {
+          "loss": 73.0241928100586,
+          "accuracy": 0.0,
+          "examples": 12
+        },
+        "test": {
+          "loss": 65.63285064697266,
+          "accuracy": 0.0,
+          "examples": 12
+        }
+      },
+      "starting_enabled": {
+        "train": {
+          "loss": 138.5179443359375,
+          "accuracy": 0.0,
+          "examples": 80
+        },
+        "validation": {
+          "loss": 127.0278091430664,
+          "accuracy": 0.0,
+          "examples": 12
+        },
+        "test": {
+          "loss": 114.08052825927734,
+          "accuracy": 0.0,
+          "examples": 12
+        }
+      },
+      "trained": {
+        "train": {
+          "loss": 14.91296672821045,
+          "accuracy": 0.15000000596046448,
+          "examples": 80
+        },
+        "validation": {
+          "loss": 31.061141967773438,
+          "accuracy": 0.0,
+          "examples": 12
+        },
+        "test": {
+          "loss": 24.403627395629883,
+          "accuracy": 0.0,
+          "examples": 12
+        }
+      },
+      "weights_sha256": "c7c530f3d82c719e5f16d4f4d469fbec32fb5f7b33810946fa0eb32717d07293",
+      "tensor_index_sha256": "39b272bb3b19774a5c745501ed0c3663fba44071658b961b5da8cc709cf1ae89",
+      "native": {
+        "backend": "cozymind_toy.cpp",
+        "residual_max_abs": 4.57763671875e-05,
+        "examples": 12,
+        "token_rows": 24,
+        "expert_ids_equal": true,
+        "atol": 2e-05,
+        "rtol": 2e-05,
+        "logits_max_abs": 1.239776611328125e-05,
+        "top_k": 2,
+        "insertion": "post_ffn"
+      },
+      "ggml": {
+        "backend": "cozymind_ggml.cpp",
+        "residual_max_abs": 3.0517578125e-05,
+        "examples": 12,
+        "token_rows": 24,
+        "expert_ids_equal": true,
+        "atol": 2e-05,
+        "rtol": 2e-05,
+        "logits_max_abs": 1.6689300537109375e-05,
+        "top_k": 2,
+        "insertion": "post_ffn"
+      }
+    },
+    "parallel_ffn-1-random": {
+      "parameters": 2369,
+      "parameters_with_nonzero_gradient": 2369,
+      "training_log": [
+        {
+          "step": 1,
+          "task_loss": 71.4593505859375,
+          "grad_norm_before_clipping": 0.14743894338607788
+        },
+        {
+          "step": 24,
+          "task_loss": 40.332969665527344,
+          "grad_norm_before_clipping": 17.772382736206055
+        }
+      ],
+      "selected_expert_counts": [
+        272,
+        1123,
+        1564,
+        881
+      ],
+      "max_abs_weight_delta": {
+        "residual_logit": 0.4396693706512451,
+        "bank.gate": 0.49847620725631714,
+        "bank.up": 0.510654866695404,
+        "bank.down": 0.5084421038627625,
+        "bank.router.weight": 0.4270966351032257
+      },
+      "trainable_tensors": {
+        "residual_logit": {
+          "shape": [],
+          "nonzero_grad": 1,
+          "changed": 1
+        },
+        "bank.gate": {
+          "shape": [
+            4,
+            12,
+            16
+          ],
+          "nonzero_grad": 768,
+          "changed": 768
+        },
+        "bank.up": {
+          "shape": [
+            4,
+            12,
+            16
+          ],
+          "nonzero_grad": 768,
+          "changed": 768
+        },
+        "bank.down": {
+          "shape": [
+            4,
+            16,
+            12
+          ],
+          "nonzero_grad": 768,
+          "changed": 768
+        },
+        "bank.router.weight": {
+          "shape": [
+            4,
+            16
+          ],
+          "nonzero_grad": 64,
+          "changed": 64
+        }
+      },
+      "disabled_bit_exact": true,
+      "reload_bit_exact": true,
+      "checkpoint_bytes": {
+        "optimizer.pt": 39701,
+        "adapter.safetensors": 9852,
+        "base.safetensors": 16520
+      },
+      "merged_logits_max_abs": null,
+      "merged_reload_bit_exact": null,
+      "baseline": {
+        "train": {
+          "loss": 71.44707489013672,
+          "accuracy": 0.0,
+          "examples": 80
+        },
+        "validation": {
+          "loss": 73.0241928100586,
+          "accuracy": 0.0,
+          "examples": 12
+        },
+        "test": {
+          "loss": 65.63285064697266,
+          "accuracy": 0.0,
+          "examples": 12
+        }
+      },
+      "starting_enabled": {
+        "train": {
+          "loss": 71.4593505859375,
+          "accuracy": 0.0,
+          "examples": 80
+        },
+        "validation": {
+          "loss": 73.00458526611328,
+          "accuracy": 0.0,
+          "examples": 12
+        },
+        "test": {
+          "loss": 65.65216827392578,
+          "accuracy": 0.0,
+          "examples": 12
+        }
+      },
+      "trained": {
+        "train": {
+          "loss": 37.722434997558594,
+          "accuracy": 0.05000000074505806,
+          "examples": 80
+        },
+        "validation": {
+          "loss": 48.063228607177734,
+          "accuracy": 0.0,
+          "examples": 12
+        },
+        "test": {
+          "loss": 49.513980865478516,
+          "accuracy": 0.0,
+          "examples": 12
+        }
+      },
+      "weights_sha256": "844bff0cf36c3a9ffec76149e6fc235799ea79c49148427bc455dcde7aa5789e",
+      "tensor_index_sha256": "b8a9015756b04221058e9d5efb18b8e62a7d219fecc99b36f628ffefcc6dd487",
+      "native": {
+        "backend": "cozymind_toy.cpp",
+        "residual_max_abs": 1.1444091796875e-05,
+        "examples": 12,
+        "token_rows": 24,
+        "expert_ids_equal": true,
+        "atol": 2e-05,
+        "rtol": 2e-05,
+        "logits_max_abs": 1.52587890625e-05,
+        "top_k": 1,
+        "insertion": "parallel_ffn"
+      },
+      "ggml": {
+        "backend": "cozymind_ggml.cpp",
+        "residual_max_abs": 1.1444091796875e-05,
+        "examples": 12,
+        "token_rows": 24,
+        "expert_ids_equal": true,
+        "atol": 2e-05,
+        "rtol": 2e-05,
+        "logits_max_abs": 1.52587890625e-05,
+        "top_k": 1,
+        "insertion": "parallel_ffn"
+      }
+    },
+    "parallel_ffn-1-copy": {
+      "parameters": 2369,
+      "parameters_with_nonzero_gradient": 2369,
+      "training_log": [
+        {
+          "step": 1,
+          "task_loss": 73.46266174316406,
+          "grad_norm_before_clipping": 3.419187068939209
+        },
+        {
+          "step": 24,
+          "task_loss": 61.37025833129883,
+          "grad_norm_before_clipping": 8.543832778930664
+        }
+      ],
+      "selected_expert_counts": [
+        320,
+        1135,
+        986,
+        1399
+      ],
+      "max_abs_weight_delta": {
+        "residual_logit": 0.005553007125854492,
+        "bank.gate": 0.4992830157279968,
+        "bank.up": 0.5047667622566223,
+        "bank.down": 0.5010987520217896,
+        "bank.router.weight": 0.18214575946331024
+      },
+      "trainable_tensors": {
+        "residual_logit": {
+          "shape": [],
+          "nonzero_grad": 1,
+          "changed": 1
+        },
+        "bank.gate": {
+          "shape": [
+            4,
+            12,
+            16
+          ],
+          "nonzero_grad": 768,
+          "changed": 768
+        },
+        "bank.up": {
+          "shape": [
+            4,
+            12,
+            16
+          ],
+          "nonzero_grad": 768,
+          "changed": 768
+        },
+        "bank.down": {
+          "shape": [
+            4,
+            16,
+            12
+          ],
+          "nonzero_grad": 768,
+          "changed": 768
+        },
+        "bank.router.weight": {
+          "shape": [
+            4,
+            16
+          ],
+          "nonzero_grad": 64,
+          "changed": 64
+        }
+      },
+      "disabled_bit_exact": true,
+      "reload_bit_exact": true,
+      "checkpoint_bytes": {
+        "optimizer.pt": 39701,
+        "adapter.safetensors": 9852,
+        "base.safetensors": 16520
+      },
+      "merged_logits_max_abs": null,
+      "merged_reload_bit_exact": null,
+      "baseline": {
+        "train": {
+          "loss": 71.44707489013672,
+          "accuracy": 0.0,
+          "examples": 80
+        },
+        "validation": {
+          "loss": 73.0241928100586,
+          "accuracy": 0.0,
+          "examples": 12
+        },
+        "test": {
+          "loss": 65.63285064697266,
+          "accuracy": 0.0,
+          "examples": 12
+        }
+      },
+      "starting_enabled": {
+        "train": {
+          "loss": 73.46266174316406,
+          "accuracy": 0.0,
+          "examples": 80
+        },
+        "validation": {
+          "loss": 75.10034942626953,
+          "accuracy": 0.0,
+          "examples": 12
+        },
+        "test": {
+          "loss": 67.42618560791016,
+          "accuracy": 0.0,
+          "examples": 12
+        }
+      },
+      "trained": {
+        "train": {
+          "loss": 60.074424743652344,
+          "accuracy": 0.012500000186264515,
+          "examples": 80
+        },
+        "validation": {
+          "loss": 70.3254623413086,
+          "accuracy": 0.0,
+          "examples": 12
+        },
+        "test": {
+          "loss": 56.3629150390625,
+          "accuracy": 0.0,
+          "examples": 12
+        }
+      },
+      "weights_sha256": "10335117f797b2d81dfe526563c3dfbc13306ce7fd3487577c10e7e5139e3d83",
+      "tensor_index_sha256": "184732061fcf4308c3e29de7bba7ed8bc111e79b5f7fe3a6e1a658e5a5ff916c",
+      "native": {
+        "backend": "cozymind_toy.cpp",
+        "residual_max_abs": 7.62939453125e-06,
+        "examples": 12,
+        "token_rows": 24,
+        "expert_ids_equal": true,
+        "atol": 2e-05,
+        "rtol": 2e-05,
+        "logits_max_abs": 7.62939453125e-06,
+        "top_k": 1,
+        "insertion": "parallel_ffn"
+      },
+      "ggml": {
+        "backend": "cozymind_ggml.cpp",
+        "residual_max_abs": 1.1444091796875e-05,
+        "examples": 12,
+        "token_rows": 24,
+        "expert_ids_equal": true,
+        "atol": 2e-05,
+        "rtol": 2e-05,
+        "logits_max_abs": 7.62939453125e-06,
+        "top_k": 1,
+        "insertion": "parallel_ffn"
+      }
+    },
+    "parallel_ffn-2-random": {
+      "parameters": 2369,
+      "parameters_with_nonzero_gradient": 2369,
+      "training_log": [
+        {
+          "step": 1,
+          "task_loss": 71.4596176147461,
+          "grad_norm_before_clipping": 0.15418624877929688
+        },
+        {
+          "step": 24,
+          "task_loss": 40.79503631591797,
+          "grad_norm_before_clipping": 18.14504051208496
+        }
+      ],
+      "selected_expert_counts": [
+        1303,
+        2002,
+        2170,
+        2205
+      ],
+      "max_abs_weight_delta": {
+        "residual_logit": 0.4419238567352295,
+        "bank.gate": 0.5171071887016296,
+        "bank.up": 0.5152533054351807,
+        "bank.down": 0.5167659521102905,
+        "bank.router.weight": 0.46508854627609253
+      },
+      "trainable_tensors": {
+        "residual_logit": {
+          "shape": [],
+          "nonzero_grad": 1,
+          "changed": 1
+        },
+        "bank.gate": {
+          "shape": [
+            4,
+            12,
+            16
+          ],
+          "nonzero_grad": 768,
+          "changed": 768
+        },
+        "bank.up": {
+          "shape": [
+            4,
+            12,
+            16
+          ],
+          "nonzero_grad": 768,
+          "changed": 768
+        },
+        "bank.down": {
+          "shape": [
+            4,
+            16,
+            12
+          ],
+          "nonzero_grad": 768,
+          "changed": 768
+        },
+        "bank.router.weight": {
+          "shape": [
+            4,
+            16
+          ],
+          "nonzero_grad": 64,
+          "changed": 64
+        }
+      },
+      "disabled_bit_exact": true,
+      "reload_bit_exact": true,
+      "checkpoint_bytes": {
+        "optimizer.pt": 39701,
+        "adapter.safetensors": 9852,
+        "base.safetensors": 16520
+      },
+      "merged_logits_max_abs": null,
+      "merged_reload_bit_exact": null,
+      "baseline": {
+        "train": {
+          "loss": 71.44707489013672,
+          "accuracy": 0.0,
+          "examples": 80
+        },
+        "validation": {
+          "loss": 73.0241928100586,
+          "accuracy": 0.0,
+          "examples": 12
+        },
+        "test": {
+          "loss": 65.63285064697266,
+          "accuracy": 0.0,
+          "examples": 12
+        }
+      },
+      "starting_enabled": {
+        "train": {
+          "loss": 71.4596176147461,
+          "accuracy": 0.0,
+          "examples": 80
+        },
+        "validation": {
+          "loss": 73.00918579101562,
+          "accuracy": 0.0,
+          "examples": 12
+        },
+        "test": {
+          "loss": 65.6489028930664,
+          "accuracy": 0.0,
+          "examples": 12
+        }
+      },
+      "trained": {
+        "train": {
+          "loss": 37.59964370727539,
+          "accuracy": 0.0625,
+          "examples": 80
+        },
+        "validation": {
+          "loss": 44.7852783203125,
+          "accuracy": 0.0,
+          "examples": 12
+        },
+        "test": {
+          "loss": 46.76573181152344,
+          "accuracy": 0.0,
+          "examples": 12
+        }
+      },
+      "weights_sha256": "0261fb125e79bbe71724fb6f10986affdb4e3a9e13e12745bf5f43602b954993",
+      "tensor_index_sha256": "74659428069f78514dac854fff985fba4aa525235a3bfd78eae24e6c9d964620",
+      "native": {
+        "backend": "cozymind_toy.cpp",
+        "residual_max_abs": 1.52587890625e-05,
+        "examples": 12,
+        "token_rows": 24,
+        "expert_ids_equal": true,
+        "atol": 2e-05,
+        "rtol": 2e-05,
+        "logits_max_abs": 7.62939453125e-06,
+        "top_k": 2,
+        "insertion": "parallel_ffn"
+      },
+      "ggml": {
+        "backend": "cozymind_ggml.cpp",
+        "residual_max_abs": 1.1444091796875e-05,
+        "examples": 12,
+        "token_rows": 24,
+        "expert_ids_equal": true,
+        "atol": 2e-05,
+        "rtol": 2e-05,
+        "logits_max_abs": 7.62939453125e-06,
+        "top_k": 2,
+        "insertion": "parallel_ffn"
+      }
+    },
+    "parallel_ffn-2-copy": {
+      "parameters": 2369,
+      "parameters_with_nonzero_gradient": 2369,
+      "training_log": [
+        {
+          "step": 1,
+          "task_loss": 74.09370422363281,
+          "grad_norm_before_clipping": 2.730543375015259
+        },
+        {
+          "step": 24,
+          "task_loss": 58.48514938354492,
+          "grad_norm_before_clipping": 11.005459785461426
+        }
+      ],
+      "selected_expert_counts": [
+        2239,
+        1583,
+        1495,
+        2363
+      ],
+      "max_abs_weight_delta": {
+        "residual_logit": 0.04575181007385254,
+        "bank.gate": 0.5065851807594299,
+        "bank.up": 0.5116650462150574,
+        "bank.down": 0.5087929368019104,
+        "bank.router.weight": 0.4497230648994446
+      },
+      "trainable_tensors": {
+        "residual_logit": {
+          "shape": [],
+          "nonzero_grad": 1,
+          "changed": 1
+        },
+        "bank.gate": {
+          "shape": [
+            4,
+            12,
+            16
+          ],
+          "nonzero_grad": 768,
+          "changed": 768
+        },
+        "bank.up": {
+          "shape": [
+            4,
+            12,
+            16
+          ],
+          "nonzero_grad": 768,
+          "changed": 768
+        },
+        "bank.down": {
+          "shape": [
+            4,
+            16,
+            12
+          ],
+          "nonzero_grad": 768,
+          "changed": 768
+        },
+        "bank.router.weight": {
+          "shape": [
+            4,
+            16
+          ],
+          "nonzero_grad": 64,
+          "changed": 64
+        }
+      },
+      "disabled_bit_exact": true,
+      "reload_bit_exact": true,
+      "checkpoint_bytes": {
+        "optimizer.pt": 39701,
+        "adapter.safetensors": 9852,
+        "base.safetensors": 16520
+      },
+      "merged_logits_max_abs": null,
+      "merged_reload_bit_exact": null,
+      "baseline": {
+        "train": {
+          "loss": 71.44707489013672,
+          "accuracy": 0.0,
+          "examples": 80
+        },
+        "validation": {
+          "loss": 73.0241928100586,
+          "accuracy": 0.0,
+          "examples": 12
+        },
+        "test": {
+          "loss": 65.63285064697266,
+          "accuracy": 0.0,
+          "examples": 12
+        }
+      },
+      "starting_enabled": {
+        "train": {
+          "loss": 74.09370422363281,
+          "accuracy": 0.0,
+          "examples": 80
+        },
+        "validation": {
+          "loss": 75.5517349243164,
+          "accuracy": 0.0,
+          "examples": 12
+        },
+        "test": {
+          "loss": 67.91345977783203,
+          "accuracy": 0.0,
+          "examples": 12
+        }
+      },
+      "trained": {
+        "train": {
+          "loss": 56.88471221923828,
+          "accuracy": 0.012500000186264515,
+          "examples": 80
+        },
+        "validation": {
+          "loss": 68.74414825439453,
+          "accuracy": 0.0,
+          "examples": 12
+        },
+        "test": {
+          "loss": 54.15373229980469,
+          "accuracy": 0.0,
+          "examples": 12
+        }
+      },
+      "weights_sha256": "af5ddcb71e97edbd82530a9331917f0a6df9ffc3b6890cca96adf72b9c067c83",
+      "tensor_index_sha256": "09824a820272618b50c658d798c1b9f06c1f77f8c0aada9aa993f042019f0c78",
+      "native": {
+        "backend": "cozymind_toy.cpp",
+        "residual_max_abs": 7.62939453125e-06,
+        "examples": 12,
+        "token_rows": 24,
+        "expert_ids_equal": true,
+        "atol": 2e-05,
+        "rtol": 2e-05,
+        "logits_max_abs": 7.62939453125e-06,
+        "top_k": 2,
+        "insertion": "parallel_ffn"
+      },
+      "ggml": {
+        "backend": "cozymind_ggml.cpp",
+        "residual_max_abs": 1.52587890625e-05,
+        "examples": 12,
+        "token_rows": 24,
+        "expert_ids_equal": true,
+        "atol": 2e-05,
+        "rtol": 2e-05,
+        "logits_max_abs": 7.62939453125e-06,
+        "top_k": 2,
+        "insertion": "parallel_ffn"
+      }
+    },
+    "lora": {
+      "parameters": 64,
+      "parameters_with_nonzero_gradient": 64,
+      "training_log": [
+        {
+          "step": 1,
+          "task_loss": 71.44707489013672,
+          "grad_norm_before_clipping": 0.22760452330112457
+        },
+        {
+          "step": 24,
+          "task_loss": 65.45768737792969,
+          "grad_norm_before_clipping": 5.147649765014648
+        }
+      ],
+      "selected_expert_counts": null,
+      "max_abs_weight_delta": {
+        "a": 0.45715129375457764,
+        "b": 0.5055050253868103
+      },
+      "trainable_tensors": {
+        "a": {
+          "shape": [
+            2,
+            16
+          ],
+          "nonzero_grad": 32,
+          "changed": 32
+        },
+        "b": {
+          "shape": [
+            16,
+            2
+          ],
+          "nonzero_grad": 32,
+          "changed": 32
+        }
+      },
+      "disabled_bit_exact": true,
+      "reload_bit_exact": true,
+      "checkpoint_bytes": {
+        "merged.safetensors": 16520,
+        "optimizer.pt": 5605,
+        "adapter.safetensors": 384,
+        "base.safetensors": 16520
+      },
+      "merged_logits_max_abs": 2.09808349609375e-05,
+      "merged_reload_bit_exact": true,
+      "baseline": {
+        "train": {
+          "loss": 71.44707489013672,
+          "accuracy": 0.0,
+          "examples": 80
+        },
+        "validation": {
+          "loss": 73.0241928100586,
+          "accuracy": 0.0,
+          "examples": 12
+        },
+        "test": {
+          "loss": 65.63285064697266,
+          "accuracy": 0.0,
+          "examples": 12
+        }
+      },
+      "starting_enabled": {
+        "train": {
+          "loss": 71.44707489013672,
+          "accuracy": 0.0,
+          "examples": 80
+        },
+        "validation": {
+          "loss": 73.0241928100586,
+          "accuracy": 0.0,
+          "examples": 12
+        },
+        "test": {
+          "loss": 65.63285064697266,
+          "accuracy": 0.0,
+          "examples": 12
+        }
+      },
+      "trained": {
+        "train": {
+          "loss": 64.90538024902344,
+          "accuracy": 0.0,
+          "examples": 80
+        },
+        "validation": {
+          "loss": 70.14205169677734,
+          "accuracy": 0.0,
+          "examples": 12
+        },
+        "test": {
+          "loss": 51.41261672973633,
+          "accuracy": 0.0,
+          "examples": 12
+        }
+      },
+      "merged": {
+        "train": {
+          "loss": 64.90538024902344,
+          "accuracy": 0.0,
+          "examples": 80
+        },
+        "validation": {
+          "loss": 70.14205169677734,
+          "accuracy": 0.0,
+          "examples": 12
+        },
+        "test": {
+          "loss": 51.41261672973633,
+          "accuracy": 0.0,
+          "examples": 12
+        }
+      },
+      "weights_sha256": "a89748b44b5ae5e6410d7c7a1bb05d85b67d81b5add279f7a49916969c1b8e2a",
+      "tensor_index_sha256": "3fac073729cae86e645c92d10cd63ab2141e8f5ff52e66bd0234aebc77e637a0"
+    }
+  },
+  "base": "a9811200193d486d9f4dffaa519ffd0ae9aa8f7cdbc6ebe3207e9c81820eb53f",
+  "resume_12_plus_12_exact": true
+}

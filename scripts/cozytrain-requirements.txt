@@ -1,0 +1,6 @@
+torch==2.7.1
+safetensors==0.5.3
+jsonschema==4.23.0
+
+numpy==2.2.6
+rfc3339-validator==0.1.4

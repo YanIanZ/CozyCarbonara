@@ -34,10 +34,11 @@ def verify(models):
             raise ValueError(f"SHA-256 mismatch for {name}")
 
 
-def read_rows(path, vocab, repeats):
+def read_rows(path, vocab, repeats, steps=None):
     values = array.array("f")
     values.frombytes(path.read_bytes())
-    steps = len(TOKENS) - 1
+    if steps is None:
+        steps = len(TOKENS) - 1
     if vocab <= max(TOKENS) or len(values) != repeats * steps * vocab:
         raise ValueError("invalid logits shape")
     if not all(map(math.isfinite, values)):
@@ -91,10 +92,14 @@ def probe(label, inc, ggml, lib, server, models, out, tmp, repeats):
                     "-o", exe], check=True)
     print(f"Evaluating {label} x{repeats}", flush=True)
     log = out / (label + ".log")
+    env = {**os.environ, "COZY_TRACE_ON": str(int(label == "trace"))}
+    for key in ("COZY_Q1_VARIANT", "COZY_Q1_METADATA_ONLY", "COZY_Q1_RESERVE_GRAPHS",
+                "COZY_Q1_PREFILL", "COZY_Q1_ACTIVATIONS", "COZY_Q2_ORDER"):
+        env.pop(key, None)
     with log.open("w") as err:
         data = json.loads(subprocess.check_output(
             [exe, models / next(iter(SHARDS)), raw, str(repeats), *map(str, TOKENS)],
-            stderr=err, env={**os.environ, "COZY_TRACE_ON": str(int(label == "trace"))}))
+            stderr=err, env=env))
     rows = read_rows(raw, data["vocab"], repeats)
     if len(data["runs"]) != repeats:
         raise ValueError("incomplete runs")

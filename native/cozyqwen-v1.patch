@@ -1,0 +1,447 @@
+diff --git a/src/llama-arch.cpp b/src/llama-arch.cpp
+index 50b2262..ef82072 100644
+--- a/src/llama-arch.cpp
++++ b/src/llama-arch.cpp
+@@ -49,6 +49,7 @@ static const std::map<llm_arch, const char *> LLM_ARCH_NAMES = {
+     { LLM_ARCH_CLEF2,            "clef2"            },
+     { LLM_ARCH_VLLM_DECISION2,   "vllm-decision2"   },
+     { LLM_ARCH_QWEN4EXP,         "qwen4exp"         },
++    { LLM_ARCH_COZYQWEN,         "cozyqwen"         },
+     { LLM_ARCH_PHI2,             "phi2"             },
+     { LLM_ARCH_PHI3,             "phi3"             },
+     { LLM_ARCH_PHIMOE,           "phimoe"           },
+@@ -1525,6 +1526,7 @@ bool llm_arch_is_hybrid(const llm_arch & arch) {
+         case LLM_ARCH_QWEN35MOE:
+         case LLM_ARCH_CLOVER_MOE:
+         case LLM_ARCH_QWEN4EXP:
++        case LLM_ARCH_COZYQWEN:
+         case LLM_ARCH_DEEPSEEK4:
+         case LLM_ARCH_DEEPSEEK41:
+         case LLM_ARCH_MINIMAX_01:
+@@ -1558,6 +1560,7 @@ bool llm_arch_supports_rs_rollback(const llm_arch & arch) {
+         case LLM_ARCH_QWEN35MOE:
+         case LLM_ARCH_CLOVER_MOE:
+         case LLM_ARCH_QWEN4EXP:
++        case LLM_ARCH_COZYQWEN:
+         case LLM_ARCH_DEEPSEEK4:
+         case LLM_ARCH_DEEPSEEK41:
+         case LLM_ARCH_GLM5_NEXT:
+diff --git a/src/llama-arch.h b/src/llama-arch.h
+index 0769457..114b618 100644
+--- a/src/llama-arch.h
++++ b/src/llama-arch.h
+@@ -53,6 +53,7 @@ enum llm_arch {
+     LLM_ARCH_VLLM_DECISION2,
+     LLM_ARCH_CLOVER_MOE,
+     LLM_ARCH_QWEN4EXP,
++    LLM_ARCH_COZYQWEN,
+     LLM_ARCH_PHI2,
+     LLM_ARCH_PHI3,
+     LLM_ARCH_PHIMOE,
+diff --git a/src/llama-context.cpp b/src/llama-context.cpp
+index c556c7f..79b7409 100644
+--- a/src/llama-context.cpp
++++ b/src/llama-context.cpp
+@@ -198,7 +198,7 @@ llama_context::llama_context(
+ 
+     // delta-net rollback keeps one state and the inputs of the last ubatch; the gdn op replays the kept tokens before the new ones
+     cparams.rs_replay = cparams.n_rs_seq > 0 && (
+-            model.arch == LLM_ARCH_QWEN35 || model.arch == LLM_ARCH_QWEN35MOE || model.arch == LLM_ARCH_QWEN4EXP ||
++            model.arch == LLM_ARCH_QWEN35 || model.arch == LLM_ARCH_QWEN35MOE || model.arch == LLM_ARCH_QWEN4EXP || model.arch == LLM_ARCH_COZYQWEN ||
+             model.arch == LLM_ARCH_CLOVER_MOE ||
+             // KDA
+             model.arch == LLM_ARCH_KIMI_K3 || model.arch == LLM_ARCH_KIMI_K31 || model.arch == LLM_ARCH_GLM5_NEXT ||
+@@ -4780,7 +4780,7 @@ llama_context * llama_init_from_model(
+             model->arch == LLM_ARCH_MISTRAL_LARGE4 ||
+             model->arch == LLM_ARCH_HY_V4 ||
+             model->arch == LLM_ARCH_MINIMAX_M3 ||
+-            model->arch == LLM_ARCH_QWEN4EXP ||
++            model->arch == LLM_ARCH_QWEN4EXP || model->arch == LLM_ARCH_COZYQWEN ||
+             model->arch == LLM_ARCH_DFLASH)) {
+         LLAMA_LOG_ERROR("%s: FP8 cache is not supported for architecture '%s'\n", __func__, llm_arch_name(model->arch));
+         return nullptr;
+diff --git a/src/llama-model.cpp b/src/llama-model.cpp
+index 0cc4421..1a29587 100644
+--- a/src/llama-model.cpp
++++ b/src/llama-model.cpp
+@@ -387,6 +387,8 @@ static llama_model * llama_model_mapping(llm_arch arch, const llama_model_params
+             return new llama_model_clover_moe(params);
+         case LLM_ARCH_QWEN4EXP:
+             return new llama_model_qwen4exp(params);
++        case LLM_ARCH_COZYQWEN:
++            return new llama_model_cozyqwen(params);
+         case LLM_ARCH_MISTRAL3:
+             return new llama_model_mistral3(params);
+         case LLM_ARCH_EAGLE3:
+@@ -772,7 +774,7 @@ struct ggml_backend_meta_split_state llama_meta_device_get_split_state(const str
+         // TODO: deduplicate condition [TAG_SPLIT_QGATE_QWEN]
+         // zonos3 has the qwen35 GDN layout, its attention layers have no fused qkv
+         if (ud->model->arch == LLM_ARCH_QWEN3NEXT || ud->model->arch == LLM_ARCH_QWEN35 || ud->model->arch == LLM_ARCH_QWEN35MOE || ud->model->arch == LLM_ARCH_CLEF || ud->model->arch == LLM_ARCH_CLOVER_MOE ||
+-                ud->model->arch == LLM_ARCH_QWEN4EXP || ud->model->arch == LLM_ARCH_CLEF2 || ud->model->arch == LLM_ARCH_ZONOS3) {
++                ud->model->arch == LLM_ARCH_QWEN4EXP || ud->model->arch == LLM_ARCH_COZYQWEN || ud->model->arch == LLM_ARCH_CLEF2 || ud->model->arch == LLM_ARCH_ZONOS3) {
+ 
+             // fused full attention layers with Q gate tensors that need n_embd doubled:
+             if (!hparams.is_recr(il) && (std::regex_match(tensor_name, pattern_qkv_weight) || std::regex_match(tensor_name, pattern_qkv_bias))) {
+@@ -1006,7 +1008,7 @@ struct ggml_backend_meta_split_state llama_meta_device_get_split_state(const str
+                 // some models have Q gate tensors, for those cases the granularity needs to be doubled:
+                 // TODO: deduplicate condition [TAG_SPLIT_QGATE_QWEN]
+                 if (ud->model->arch == LLM_ARCH_QWEN3NEXT || ud->model->arch == LLM_ARCH_QWEN35 || ud->model->arch == LLM_ARCH_QWEN35MOE || ud->model->arch == LLM_ARCH_CLEF || ud->model->arch == LLM_ARCH_CLOVER_MOE ||
+-                        ud->model->arch == LLM_ARCH_QWEN4EXP || ud->model->arch == LLM_ARCH_CLEF2) {
++                        ud->model->arch == LLM_ARCH_QWEN4EXP || ud->model->arch == LLM_ARCH_COZYQWEN || ud->model->arch == LLM_ARCH_CLEF2) {
+                     return {std::lcm(2*n_embd_q, blck_size_perf)};
+                 }
+                 return {granularity_q};
+@@ -1040,7 +1042,7 @@ struct ggml_backend_meta_split_state llama_meta_device_get_split_state(const str
+                 // fused full attention layers need Q gate tensors handled like above:
+                 // TODO: deduplicate condition [TAG_SPLIT_QGATE_QWEN]
+                 if (ud->model->arch == LLM_ARCH_QWEN3NEXT || ud->model->arch == LLM_ARCH_QWEN35 || ud->model->arch == LLM_ARCH_QWEN35MOE || ud->model->arch == LLM_ARCH_CLEF || ud->model->arch == LLM_ARCH_CLOVER_MOE ||
+-                        ud->model->arch == LLM_ARCH_QWEN4EXP || ud->model->arch == LLM_ARCH_CLEF2) {
++                        ud->model->arch == LLM_ARCH_QWEN4EXP || ud->model->arch == LLM_ARCH_COZYQWEN || ud->model->arch == LLM_ARCH_CLEF2) {
+                     return {std::lcm(2*n_embd_q, blck_size_perf), granularity_kv};
+                 }
+                 if (segments.size() == 3) {
+@@ -2289,6 +2291,7 @@ void llama_model_base::load_hparams_hadamard(llama_model_loader & ml) {
+             case LLM_ARCH_QWEN35MOE:
+             case LLM_ARCH_QWEN3NEXT:
+             case LLM_ARCH_QWEN4EXP:
++            case LLM_ARCH_COZYQWEN:
+                 break;
+             default:
+                 throw std::runtime_error(format(
+@@ -3463,7 +3466,8 @@ llama_memory_i * llama_model::create_memory(const llama_memory_params & params,
+                     // only the sparse-attention architectures use llama_memory_hybrid_idx
+                     // a null filter_idx means the GGUF has no indexer tensors
+                     llama_memory_hybrid::layer_filter_cb filter_idx  = nullptr;
+-                    const bool needs_mem_idx = (arch == LLM_ARCH_QWEN4EXP || arch == LLM_ARCH_KIMI_K31);
++                    const bool qwen4_attention = arch == LLM_ARCH_QWEN4EXP || arch == LLM_ARCH_COZYQWEN;
++                    const bool needs_mem_idx = qwen4_attention || arch == LLM_ARCH_KIMI_K31;
+                     if (arch == LLM_ARCH_KIMI_K31) {
+                         // DSA layers keep a K-only MLA cache plus a per-token indexer key cache,
+                         // the KDA layers stay recurrent
+@@ -3486,7 +3490,7 @@ llama_memory_i * llama_model::create_memory(const llama_memory_params & params,
+                         filter_recr = [&](uint32_t il) {
+                             return hparams.is_recr(il) && hparams.n_ff(il) == 0;
+                         };
+-                    } else if (arch == LLM_ARCH_QWEN3NEXT || arch == LLM_ARCH_QWEN35 || arch == LLM_ARCH_QWEN35MOE || arch == LLM_ARCH_CLOVER_MOE || arch == LLM_ARCH_QWEN4EXP || arch == LLM_ARCH_MINIMAX_01 ||
++                    } else if (arch == LLM_ARCH_QWEN3NEXT || arch == LLM_ARCH_QWEN35 || arch == LLM_ARCH_QWEN35MOE || arch == LLM_ARCH_CLOVER_MOE || qwen4_attention || arch == LLM_ARCH_MINIMAX_01 ||
+                                arch == LLM_ARCH_ZONOS3) {
+                         filter_attn = [&](uint32_t il) {
+                             return il < hparams.n_layer() && !hparams.is_recr(il);
+@@ -3495,7 +3499,7 @@ llama_memory_i * llama_model::create_memory(const llama_memory_params & params,
+                             return il < hparams.n_layer() && hparams.is_recr(il);
+                         };
+ 
+-                        if (arch == LLM_ARCH_QWEN4EXP && hparams.indexer_head_size > 0) {
++                        if (qwen4_attention && hparams.indexer_head_size > 0) {
+                             // QSA runs on the dense-attention layers only
+                             filter_idx = [&](uint32_t il) {
+                                 return il < hparams.n_layer() && !hparams.is_recr(il);
+@@ -3503,7 +3507,7 @@ llama_memory_i * llama_model::create_memory(const llama_memory_params & params,
+                         }
+ 
+                         // the MTP draft context holds the MTP block alone: its attention and indexer, no recurrent layer
+-                        if (arch == LLM_ARCH_QWEN4EXP && params.ctx_type == LLAMA_CONTEXT_TYPE_MTP) {
++                        if (qwen4_attention && params.ctx_type == LLAMA_CONTEXT_TYPE_MTP) {
+                             filter_attn = [&](uint32_t il) { return il >= hparams.n_layer(); };
+                             filter_recr = [&](uint32_t)    { return false; };
+                             if (filter_idx) {
+@@ -4040,6 +4044,7 @@ llama_rope_type llama_model_rope_type(const llama_model * model) {
+         case LLM_ARCH_CLEF_OMNI:
+         case LLM_ARCH_CLEF2:
+         case LLM_ARCH_QWEN4EXP:
++        case LLM_ARCH_COZYQWEN:
+         case LLM_ARCH_QWEN3TTS:
+             return LLAMA_ROPE_TYPE_IMROPE;
+ 
+diff --git a/src/models/models.h b/src/models/models.h
+index 4c05b7d..9a0a23f 100644
+--- a/src/models/models.h
++++ b/src/models/models.h
+@@ -3165,8 +3165,11 @@ struct llama_model_qwen4exp : public llama_model_base {
+     virtual bool has_lm_head() const { return true; }
+ 
+     struct graph : public llm_build_delta_net_base {
+-        graph(const llm_graph_params & params);
++        graph(const llm_graph_params & params, bool incremental_ple = false, bool joint_delta_norm = false,
++              uint32_t latent_blend = 0, uint32_t residual_ffn_percent = 100);
+     protected:
++        const bool joint_delta_norm = false;
++
+         // the helpers alone, graph_mtp builds its own body
+         struct no_build {};
+         graph(const llm_graph_params & params, no_build) :
+@@ -3272,7 +3275,7 @@ struct llama_model_qwen4exp : public llama_model_base {
+                             int   il);
+ 
+         ggml_tensor * build_inp_ple(
+-  const llama_memory_hybrid_idx_context * mctx_hyb);
++  const llama_memory_hybrid_idx_context * mctx_hyb, bool incremental = false);
+ 
+         ggml_tensor * build_ple(
+              llm_graph_input_rs * inp,
+@@ -3297,6 +3300,19 @@ struct llama_model_qwen4exp : public llama_model_base {
+ };
+ 
+ // Qwen4 MoE backbone evaluated without memory, with the clef decision head
++struct llama_model_cozyqwen final : public llama_model_qwen4exp {
++    using llama_model_qwen4exp::llama_model_qwen4exp;
++
++    void load_arch_hparams(llama_model_loader & ml) override;
++    std::unique_ptr<llm_graph_context> build_arch_graph(const llm_graph_params & params) const override;
++
++private:
++    bool incremental_ple = false;
++    bool joint_delta_norm = false;
++    uint32_t latent_blend = 0;
++    uint32_t residual_ffn_percent = 100;
++};
++
+ struct llama_model_clef2 : public llama_model_qwen4exp {
+     llama_model_clef2(const struct llama_model_params & params) : llama_model_qwen4exp(params) {}
+     void load_arch_hparams(llama_model_loader & ml) override;
+diff --git a/src/models/qwen4exp.cpp b/src/models/qwen4exp.cpp
+index f8b5b05..9dc2be5 100644
+--- a/src/models/qwen4exp.cpp
++++ b/src/models/qwen4exp.cpp
+@@ -345,6 +345,60 @@ std::unique_ptr<llm_graph_context> llama_model_qwen4exp::build_arch_graph(const
+     return std::make_unique<graph>(params);
+ }
+ 
++void llama_model_cozyqwen::load_arch_hparams(llama_model_loader & ml) {
++    uint32_t version = 0;
++    std::string base_arch;
++    ml.get_key("cozyqwen.schema_version", version);
++    ml.get_key("cozyqwen.base_architecture", base_arch);
++    if (version != 1 || base_arch != "qwen4exp") {
++        throw std::runtime_error("unsupported CozyQwen schema version or base architecture");
++    }
++
++    ml.get_key("cozyqwen.engram_incremental", incremental_ple);
++    uint32_t attention_budget = 0;
++    ml.get_key("cozyqwen.attention_budget", attention_budget);
++    ml.get_key("cozyqwen.delta_joint_norm", joint_delta_norm, false);
++    ml.get_key("cozyqwen.latent_blend_percent", latent_blend, false);
++    ml.get_key("cozyqwen.residual_ffn_percent", residual_ffn_percent, false);
++    if (latent_blend > 25 || residual_ffn_percent < 75 || residual_ffn_percent > 125) {
++        throw std::runtime_error("CozyQwen latent/residual intervention exceeds the schema bounds");
++    }
++    uint32_t moe_budget = 0;
++    ml.get_key("cozyqwen.moe_budget", moe_budget, false);
++    llama_model_qwen4exp::load_arch_hparams(ml);
++    if (incremental_ple && hparams.ple_n_heads == 0) {
++        throw std::runtime_error("CozyEngram requires PLE weights");
++    }
++    if (moe_budget != 0) {
++        if (hparams.n_expert_groups > 1 || hparams.n_expert_used_max() == 0) {
++            throw std::runtime_error("CozyMoE budget requires ungrouped routed experts");
++        }
++        for (uint32_t il = 0; il < hparams.n_layer_all; ++il) {
++            auto & count = hparams.n_expert_used_arr[il];
++            if (count != 0) {
++                if (moe_budget > count) {
++                    throw std::runtime_error("CozyMoE budget exceeds the original expert count");
++                }
++                count = moe_budget;
++            }
++        }
++    }
++    if (attention_budget != 0) {
++        const uint32_t pool = hparams.indexer_kpool;
++        if (pool == 0 || attention_budget > hparams.indexer_top_k || attention_budget % pool != 0) {
++            throw std::runtime_error("CozyAttention budget must be a multiple of the QSA pool size within the original budget");
++        }
++        hparams.indexer_top_k = attention_budget;
++    }
++}
++
++std::unique_ptr<llm_graph_context> llama_model_cozyqwen::build_arch_graph(const llm_graph_params & params) const {
++    if (params.gtype == LLM_GRAPH_TYPE_DECODER_MTP) {
++        return llama_model_qwen4exp::build_arch_graph(params);
++    }
++    return std::make_unique<graph>(params, incremental_ple, joint_delta_norm, latent_blend, residual_ffn_percent);
++}
++
+ // DFlash drafters read the layer inputs as [n_embd, T] rows, so collapse the streams
+ static ggml_tensor * hc_stream_mean(ggml_context * ctx, ggml_tensor * x) {
+     const int64_t n_embd = x->ne[0];
+@@ -464,9 +518,16 @@ ggml_tensor * llama_model_qwen4exp::graph::build_hc_combine(
+     return cur;
+ }
+ 
+-llama_model_qwen4exp::graph::graph(const llm_graph_params & params) :
+-    llm_build_delta_net_base(params) {
++llama_model_qwen4exp::graph::graph(const llm_graph_params & params, bool incremental_ple, bool joint_delta_norm,
++        uint32_t latent_blend, uint32_t residual_ffn_percent) :
++    llm_build_delta_net_base(params), joint_delta_norm(joint_delta_norm) {
+     const int64_t hc = hparams.dsv4_hc_mult;
++    ggml_tensor * latent_anchor = nullptr;
++    auto crop_residual = [&](ggml_tensor * value, ggml_tensor * ids) {
++        value = ggml_reshape_2d(ctx0, value, n_embd*hc, value->ne[2]);
++        value = ggml_get_rows(ctx0, value, ids);
++        return ggml_reshape_3d(ctx0, value, n_embd, hc, value->ne[1]);
++    };
+ 
+     GGML_ASSERT(hparams.n_embd_head_v() == hparams.n_embd_head_k());
+ 
+@@ -484,7 +545,7 @@ llama_model_qwen4exp::graph::graph(const llm_graph_params & params) :
+ 
+     ggml_tensor * ple_emb = nullptr;
+     if (hparams.ple_n_heads > 0) {
+-        ple_emb = build_inp_ple(mctx_hyb);
++        ple_emb = build_inp_ple(mctx_hyb, incremental_ple);
+         // make sure ple_emb and build_inp_embd are in the same graph split
+         ggml_build_forward_expand(gf, ple_emb);
+     }
+@@ -512,6 +573,9 @@ llama_model_qwen4exp::graph::graph(const llm_graph_params & params) :
+     ggml_build_forward_expand(gf, res_hc);
+ 
+     for (int il = 0; il < n_layer; ++il) {
++        if (latent_blend != 0 && il == n_layer - 1) {
++            latent_anchor = res_hc;
++        }
+         if ((size_t) il < cparams.embeddings_layer_inp.size() && cparams.embeddings_layer_inp[il]) {
+             res->t_layer_inp[il] = hc_stream_mean(ctx0, res_hc);
+             cb(res->t_layer_inp[il], "layer_inp", il);
+@@ -544,9 +608,10 @@ llama_model_qwen4exp::graph::graph(const llm_graph_params & params) :
+             cur = ggml_get_rows(ctx0, cur, inp_out_ids);
+             attn_mix.inject = ggml_get_rows(ctx0, attn_mix.inject, inp_out_ids);
+ 
+-            res_hc = ggml_reshape_2d(ctx0, res_hc, n_embd*hc, res_hc->ne[2]);
+-            res_hc = ggml_get_rows(ctx0, res_hc, inp_out_ids);
+-            res_hc = ggml_reshape_3d(ctx0, res_hc, n_embd, hc, res_hc->ne[1]);
++            res_hc = crop_residual(res_hc, inp_out_ids);
++            if (latent_anchor != nullptr) {
++                latent_anchor = crop_residual(latent_anchor, inp_out_ids);
++            }
+         }
+ 
+         res_hc = build_hc_combine(res_hc, cur, attn_mix.inject, il);
+@@ -563,6 +628,9 @@ llama_model_qwen4exp::graph::graph(const llm_graph_params & params) :
+         cur = build_layer_ffn(cur, il);
+         cb(cur, "ffn_out", il);
+ 
++        if (il == n_layer - 1 && residual_ffn_percent != 100) {
++            cur = ggml_scale(ctx0, cur, residual_ffn_percent / 100.0f);
++        }
+         res_hc = build_hc_combine(res_hc, cur, ffn_mix.inject, il);
+ 
+         res_hc = build_cvec(res_hc, il);
+@@ -575,9 +643,10 @@ llama_model_qwen4exp::graph::graph(const llm_graph_params & params) :
+     ggml_build_forward_expand(gf, res->t_h_nextn);
+ 
+     if (crop_after_nextn(inp_out_ids)) {
+-        res_hc = ggml_reshape_2d(ctx0, res_hc, n_embd*hc, res_hc->ne[2]);
+-        res_hc = ggml_get_rows(ctx0, res_hc, inp_out_ids);
+-        res_hc = ggml_reshape_3d(ctx0, res_hc, n_embd, hc, res_hc->ne[1]);
++        res_hc = crop_residual(res_hc, inp_out_ids);
++        if (latent_anchor != nullptr) {
++            latent_anchor = crop_residual(latent_anchor, inp_out_ids);
++        }
+     }
+ 
+     // the final mixer is the output norm: there is no separate one
+@@ -585,6 +654,15 @@ llama_model_qwen4exp::graph::graph(const llm_graph_params & params) :
+             model.hc_head_norm, model.hc_head_down, model.hc_head_up,
+             nullptr, nullptr, -1);
+     ggml_tensor * cur = head_mix.cur;
++    if (latent_anchor != nullptr) {
++        // Blend only the readout; attention, recurrent state and the MTP trunk stay untouched.
++        hc_mix anchor_mix = build_hc_mix(latent_anchor,
++                model.hc_head_norm, model.hc_head_down, model.hc_head_up,
++                nullptr, nullptr, -1);
++        const float weight = latent_blend / 100.0f;
++        cur = ggml_add(ctx0, ggml_scale(ctx0, cur, 1.0f - weight),
++                ggml_scale(ctx0, anchor_mix.cur, weight));
++    }
+ 
+     cb(cur, "result_norm", -1);
+     res->t_embd = cur;
+@@ -1473,8 +1551,19 @@ ggml_tensor * llama_model_qwen4exp::graph::build_layer_attn_linear(
+ 
+     const float eps_norm = hparams.f_norm_rms_eps;
+ 
+-    q_conv = build_gdn_l2_norm(ctx0, q_conv, eps_norm);
+-    k_conv = build_gdn_l2_norm(ctx0, k_conv, eps_norm);
++    if (joint_delta_norm) {
++        // Both views are adjacent, with the same head size and row stride.
++        ggml_tensor * qk = ggml_view_4d(ctx0, conv_qkv_mix, head_k_dim, 2*num_k_heads, n_seq_tokens, n_seqs,
++                q_conv->nb[1], q_conv->nb[2], q_conv->nb[3], 0);
++        qk = build_gdn_l2_norm(ctx0, qk, eps_norm);
++        q_conv = ggml_view_4d(ctx0, qk, head_k_dim, num_k_heads, n_seq_tokens, n_seqs,
++                qk->nb[1], qk->nb[2], qk->nb[3], 0);
++        k_conv = ggml_view_4d(ctx0, qk, head_k_dim, num_k_heads, n_seq_tokens, n_seqs,
++                qk->nb[1], qk->nb[2], qk->nb[3], num_k_heads*qk->nb[1]);
++    } else {
++        q_conv = build_gdn_l2_norm(ctx0, q_conv, eps_norm);
++        k_conv = build_gdn_l2_norm(ctx0, k_conv, eps_norm);
++    }
+ 
+     cb(q_conv, "q_conv_predelta", il);
+     cb(k_conv, "k_conv_predelta", il);
+@@ -1565,7 +1654,7 @@ ggml_tensor * llama_model_qwen4exp::graph::build_layer_ffn(ggml_tensor * cur, co
+ class llm_graph_input_qwen4exp_ple : public llm_graph_input_i {
+ public:
+     llm_graph_input_qwen4exp_ple(const llama_model & model,
+-                        const llama_kv_cache_context * mctx) : model(model), mctx(mctx) {}
++                        const llama_kv_cache_context * mctx, bool incremental) : model(model), mctx(mctx), incremental(incremental) {}
+     virtual ~llm_graph_input_qwen4exp_ple() = default;
+ 
+     void set_input(const llama_ubatch * ubatch) override;
+@@ -1584,6 +1673,8 @@ public:
+ 
+     // scratch, reused across set_input() calls
+     std::vector<llama_token> prev;
++    const bool incremental;
++    std::vector<int32_t> reusable_rows;
+ };
+ 
+ void llm_graph_input_qwen4exp_ple::set_input(const llama_ubatch * ubatch) {
+@@ -1607,7 +1698,9 @@ void llm_graph_input_qwen4exp_ple::set_input(const llama_ubatch * ubatch) {
+     const int64_t eos      = hparams.ple_eos_token_id;
+     const int64_t n_prev   = n_gram - 1;
+ 
+-    std::vector<int32_t> idx(n_heads * n_tokens);
++    std::vector<int32_t> reference_rows;
++    auto & idx = incremental ? reusable_rows : reference_rows;
++    idx.resize(n_heads * n_tokens);
+ 
+     for (int64_t i = 0; i < n_tokens; ++i) {
+         // the preceding tokens would be ambiguous, see get_prev_tokens()
+@@ -1635,6 +1728,23 @@ void llm_graph_input_qwen4exp_ple::set_input(const llama_ubatch * ubatch) {
+         // an EOS in the window resets everything at or before it
+         // a missing predecessor (before the sequence start, or no cached cell) reads as EOS
+         // the EOS of the token itself does not cut its own context, as in the reference
++        if (incremental) {
++            const llama_token * history = prev.data() + i*n_prev;
++            int32_t * token_rows = idx.data() + i*n_heads;
++            uint64_t mixed = (uint64_t) tok_of(i) * hparams.ple_layer_multipliers[0];
++            bool cut = false;
++            for (int64_t s = 1; s < n_gram; ++s) {
++                const llama_token t = history[n_prev - s];
++                cut = cut || t < 0 || t == eos;
++                mixed ^= (uint64_t) (cut ? eos : t) * hparams.ple_layer_multipliers[s];
++                for (int64_t g = 0; g < per_gram; ++g) {
++                    const int64_t h = (s - 1)*per_gram + g;
++                    token_rows[h] =
++                        (int32_t) (mixed % hparams.ple_head_vocab_sizes[h] + hparams.ple_head_offsets[h]);
++                }
++            }
++            continue;
++        }
+         std::vector<int64_t> ctx(n_gram);
+         ctx[0] = tok_of(i);
+         bool cut = false;
+@@ -1713,11 +1823,11 @@ ggml_tensor * llama_model_qwen4exp::graph::build_conv_state_at(
+ }
+ 
+ ggml_tensor * llama_model_qwen4exp::graph::build_inp_ple(
+-        const llama_memory_hybrid_idx_context * mctx_hyb) {
++        const llama_memory_hybrid_idx_context * mctx_hyb, bool incremental) {
+     const int64_t n_heads = hparams.ple_n_heads;
+ 
+     // the attention cells see every ubatch regardless of the layer types
+-    auto ple_inp = std::make_unique<llm_graph_input_qwen4exp_ple>(model, mctx_hyb ? mctx_hyb->get_attn() : nullptr);
++    auto ple_inp = std::make_unique<llm_graph_input_qwen4exp_ple>(model, mctx_hyb ? mctx_hyb->get_attn() : nullptr, incremental);
+ 
+     ple_inp->rows = ggml_new_tensor_1d(ctx0, GGML_TYPE_I32, n_heads * n_tokens);
+     ggml_set_input(ple_inp->rows);

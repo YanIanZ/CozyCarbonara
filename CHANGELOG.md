@@ -3,6 +3,12 @@
 All notable changes to CozyCarbonara are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/); versioning uses SemVer.
 
+## [0.2.3] — 2026-12-23
+
+### Q1/Q2 and CozyMind research
+
+- Add pinned CPU parity and routing probes, a model manifest contract, tensor inventory, and reproducible toy CozyMind and LoRA training with native verification. Keep production activation disabled.
+
 ## [0.2.2] — 2026-12-23
 
 ### CozyQwen model identity and repository attribution

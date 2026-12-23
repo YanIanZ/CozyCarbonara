@@ -1,0 +1,99 @@
+{
+  "schema_version": 2,
+  "model_id": "CozyQwen/cozymind-toy",
+  "model_version": "0.1.0-smoke.1",
+  "upstream": {
+    "repo": "YanIanZ/CozyCarbonara",
+    "revision": "b7edc2551abf2c80d3c4188e7917915cce977e18",
+    "license": "MIT OR Apache-2.0"
+  },
+  "tokenizer_sha256": null,
+  "chat_template_sha256": null,
+  "architecture": {
+    "id": "cozymind-toy",
+    "version": 1,
+    "config_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "artifact_kind": "adapter",
+  "weights_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "tensor_index_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "dtype": "f32",
+  "quant": null,
+  "shards": [
+    {
+      "file": "../outside.safetensors",
+      "bytes": 4240,
+      "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    }
+  ],
+  "runtime": {
+    "backend": "torch-reference",
+    "abi": 1,
+    "requires": [
+      "cozymind",
+      "cozymind-bypass"
+    ]
+  },
+  "patch_ids": [],
+  "eval_reports": [
+    "reports/training/cozymind-toy.json"
+  ],
+  "training": {
+    "status": "smoke",
+    "method": "next-token-sft",
+    "dataset_id": "cozymind-synthetic",
+    "dataset_version": "0.1.0",
+    "dataset_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+    "seed": 47,
+    "steps": 16
+  },
+  "parent_artifact": {
+    "model_id": "CozyQwen/cozymind-toy-base",
+    "model_version": "0.1.0",
+    "manifest_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+  },
+  "created_at": "2026-12-23T00:00:00Z",
+  "rollback_ref": null,
+  "parameter_ledger": {
+    "base_primary": 512,
+    "base_auxiliary": 0,
+    "added_primary": 800,
+    "vision": 0,
+    "active_added_primary": 224
+  },
+  "cozymind": {
+    "layers": 1,
+    "expert_count": 4,
+    "hidden_size": 8,
+    "expert_width": 8,
+    "top_k": 1,
+    "insertion": "post_ffn",
+    "enabled": false,
+    "mtp_coverage": "not_applicable",
+    "vision_coverage": "not_applicable",
+    "activation_policy": "topk-full-softmax",
+    "bypass": "skip-bank",
+    "expert_shapes": {
+      "gate": [
+        4,
+        8,
+        8
+      ],
+      "up": [
+        4,
+        8,
+        8
+      ],
+      "down": [
+        4,
+        8,
+        8
+      ],
+      "router": [
+        4,
+        8
+      ]
+    }
+  },
+  "release_stage": "stable"
+}
