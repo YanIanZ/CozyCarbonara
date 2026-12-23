@@ -1,0 +1,424 @@
+{
+  "217": {
+    "scope": "toy BF16 rounding then F32 execution",
+    "baseline_ce": 0.00029172131326049566,
+    "examples": 20,
+    "routing_slots": {
+      "native": 800,
+      "mind": 400
+    },
+    "tensors": {
+      "mix_logits": {
+        "storage_saved_bytes": 8,
+        "ce_delta": -7.983180694282055e-07,
+        "logit_max_abs": 0.42034912109375,
+        "changed_answers": 0,
+        "changed_slots": {
+          "native": 0,
+          "mind": 0
+        }
+      },
+      "inject_logits": {
+        "storage_saved_bytes": 8,
+        "ce_delta": -2.44268449023366e-07,
+        "logit_max_abs": 0.1318359375,
+        "changed_answers": 0,
+        "changed_slots": {
+          "native": 0,
+          "mind": 0
+        }
+      },
+      "embed.weight": {
+        "storage_saved_bytes": 544,
+        "ce_delta": 2.779386704787612e-05,
+        "logit_max_abs": 0.8964996337890625,
+        "changed_answers": 0,
+        "changed_slots": {
+          "native": 0,
+          "mind": 0
+        }
+      },
+      "query.weight": {
+        "storage_saved_bytes": 512,
+        "ce_delta": -1.8443097360432148e-07,
+        "logit_max_abs": 0.1181793212890625,
+        "changed_answers": 0,
+        "changed_slots": {
+          "native": 0,
+          "mind": 0
+        }
+      },
+      "key.weight": {
+        "storage_saved_bytes": 512,
+        "ce_delta": 1.8087448552250862e-06,
+        "logit_max_abs": 0.3137359619140625,
+        "changed_answers": 0,
+        "changed_slots": {
+          "native": 0,
+          "mind": 0
+        }
+      },
+      "value.weight": {
+        "storage_saved_bytes": 512,
+        "ce_delta": -4.0591112338006496e-07,
+        "logit_max_abs": 0.3491668701171875,
+        "changed_answers": 0,
+        "changed_slots": {
+          "native": 0,
+          "mind": 0
+        }
+      },
+      "attn_out.weight": {
+        "storage_saved_bytes": 512,
+        "ce_delta": 1.6971316654235125e-06,
+        "logit_max_abs": 0.24542236328125,
+        "changed_answers": 0,
+        "changed_slots": {
+          "native": 0,
+          "mind": 0
+        }
+      },
+      "native.gate": {
+        "storage_saved_bytes": 1152,
+        "ce_delta": -1.976091880351305e-06,
+        "logit_max_abs": 0.197509765625,
+        "changed_answers": 0,
+        "changed_slots": {
+          "native": 0,
+          "mind": 0
+        }
+      },
+      "native.up": {
+        "storage_saved_bytes": 1152,
+        "ce_delta": 3.7474092096090317e-07,
+        "logit_max_abs": 0.651519775390625,
+        "changed_answers": 0,
+        "changed_slots": {
+          "native": 0,
+          "mind": 0
+        }
+      },
+      "native.down": {
+        "storage_saved_bytes": 1152,
+        "ce_delta": 4.2689498513936996e-07,
+        "logit_max_abs": 0.138519287109375,
+        "changed_answers": 0,
+        "changed_slots": {
+          "native": 0,
+          "mind": 0
+        }
+      },
+      "native.router.weight": {
+        "storage_saved_bytes": 96,
+        "ce_delta": -2.2553722374141216e-06,
+        "logit_max_abs": 0.5327911376953125,
+        "changed_answers": 0,
+        "changed_slots": {
+          "native": 0,
+          "mind": 0
+        }
+      },
+      "shared.0.weight": {
+        "storage_saved_bytes": 512,
+        "ce_delta": -2.986053004860878e-08,
+        "logit_max_abs": 0.040283203125,
+        "changed_answers": 0,
+        "changed_slots": {
+          "native": 0,
+          "mind": 0
+        }
+      },
+      "shared.2.weight": {
+        "storage_saved_bytes": 512,
+        "ce_delta": 1.72789441421628e-07,
+        "logit_max_abs": 0.02602386474609375,
+        "changed_answers": 0,
+        "changed_slots": {
+          "native": 0,
+          "mind": 0
+        }
+      },
+      "final.weight": {
+        "storage_saved_bytes": 544,
+        "ce_delta": 8.248985977843404e-06,
+        "logit_max_abs": 0.43900299072265625,
+        "changed_answers": 0,
+        "changed_slots": {
+          "native": 0,
+          "mind": 0
+        }
+      },
+      "cozymind.residual_logit": {
+        "storage_saved_bytes": 2,
+        "ce_delta": -4.73210820928216e-06,
+        "logit_max_abs": 0.778411865234375,
+        "changed_answers": 0,
+        "changed_slots": {
+          "native": 0,
+          "mind": 0
+        }
+      },
+      "cozymind.bank.gate": {
+        "storage_saved_bytes": 1536,
+        "ce_delta": 2.8784852474927902e-06,
+        "logit_max_abs": 0.11151123046875,
+        "changed_answers": 0,
+        "changed_slots": {
+          "native": 0,
+          "mind": 0
+        }
+      },
+      "cozymind.bank.up": {
+        "storage_saved_bytes": 1536,
+        "ce_delta": -1.2666569091379642e-06,
+        "logit_max_abs": 0.097137451171875,
+        "changed_answers": 0,
+        "changed_slots": {
+          "native": 0,
+          "mind": 0
+        }
+      },
+      "cozymind.bank.down": {
+        "storage_saved_bytes": 1536,
+        "ce_delta": -1.209409674629569e-06,
+        "logit_max_abs": 0.23079681396484375,
+        "changed_answers": 0,
+        "changed_slots": {
+          "native": 0,
+          "mind": 0
+        }
+      },
+      "cozymind.bank.router.weight": {
+        "storage_saved_bytes": 128,
+        "ce_delta": 0.0,
+        "logit_max_abs": 0.15520477294921875,
+        "changed_answers": 0,
+        "changed_slots": {
+          "native": 0,
+          "mind": 0
+        }
+      },
+      "anchor.weight": {
+        "storage_saved_bytes": 512,
+        "ce_delta": 1.4892430044710636e-07,
+        "logit_max_abs": 0.0342254638671875,
+        "changed_answers": 0,
+        "changed_slots": {
+          "native": 0,
+          "mind": 0
+        }
+      }
+    }
+  },
+  "218": {
+    "scope": "toy BF16 rounding then F32 execution",
+    "baseline_ce": 0.0013911111745983362,
+    "examples": 20,
+    "routing_slots": {
+      "native": 800,
+      "mind": 400
+    },
+    "tensors": {
+      "mix_logits": {
+        "storage_saved_bytes": 8,
+        "ce_delta": -8.95909033715725e-06,
+        "logit_max_abs": 0.1534881591796875,
+        "changed_answers": 0,
+        "changed_slots": {
+          "native": 0,
+          "mind": 0
+        }
+      },
+      "inject_logits": {
+        "storage_saved_bytes": 8,
+        "ce_delta": -2.7957139536738396e-06,
+        "logit_max_abs": 0.04815673828125,
+        "changed_answers": 0,
+        "changed_slots": {
+          "native": 0,
+          "mind": 0
+        }
+      },
+      "embed.weight": {
+        "storage_saved_bytes": 544,
+        "ce_delta": -0.00011381786316633224,
+        "logit_max_abs": 0.559539794921875,
+        "changed_answers": 0,
+        "changed_slots": {
+          "native": 0,
+          "mind": 1
+        }
+      },
+      "query.weight": {
+        "storage_saved_bytes": 512,
+        "ce_delta": 1.0186340659856796e-06,
+        "logit_max_abs": 0.04164886474609375,
+        "changed_answers": 0,
+        "changed_slots": {
+          "native": 0,
+          "mind": 0
+        }
+      },
+      "key.weight": {
+        "storage_saved_bytes": 512,
+        "ce_delta": -9.086797945201397e-06,
+        "logit_max_abs": 0.1102752685546875,
+        "changed_answers": 0,
+        "changed_slots": {
+          "native": 0,
+          "mind": 0
+        }
+      },
+      "value.weight": {
+        "storage_saved_bytes": 512,
+        "ce_delta": -1.2721400707960129e-05,
+        "logit_max_abs": 0.10726165771484375,
+        "changed_answers": 0,
+        "changed_slots": {
+          "native": 0,
+          "mind": 0
+        }
+      },
+      "attn_out.weight": {
+        "storage_saved_bytes": 512,
+        "ce_delta": 5.0388043746352196e-06,
+        "logit_max_abs": 0.09197235107421875,
+        "changed_answers": 0,
+        "changed_slots": {
+          "native": 0,
+          "mind": 0
+        }
+      },
+      "native.gate": {
+        "storage_saved_bytes": 1152,
+        "ce_delta": -1.2917444109916687e-06,
+        "logit_max_abs": 0.053466796875,
+        "changed_answers": 0,
+        "changed_slots": {
+          "native": 0,
+          "mind": 0
+        }
+      },
+      "native.up": {
+        "storage_saved_bytes": 1152,
+        "ce_delta": 2.7567148208618164e-07,
+        "logit_max_abs": 0.25591278076171875,
+        "changed_answers": 0,
+        "changed_slots": {
+          "native": 0,
+          "mind": 0
+        }
+      },
+      "native.down": {
+        "storage_saved_bytes": 1152,
+        "ce_delta": -5.330657586455345e-06,
+        "logit_max_abs": 0.08452606201171875,
+        "changed_answers": 0,
+        "changed_slots": {
+          "native": 0,
+          "mind": 1
+        }
+      },
+      "native.router.weight": {
+        "storage_saved_bytes": 96,
+        "ce_delta": 6.9604720920324326e-06,
+        "logit_max_abs": 0.19837188720703125,
+        "changed_answers": 0,
+        "changed_slots": {
+          "native": 0,
+          "mind": 0
+        }
+      },
+      "shared.0.weight": {
+        "storage_saved_bytes": 512,
+        "ce_delta": 1.219683326780796e-06,
+        "logit_max_abs": 0.01068878173828125,
+        "changed_answers": 0,
+        "changed_slots": {
+          "native": 0,
+          "mind": 0
+        }
+      },
+      "shared.2.weight": {
+        "storage_saved_bytes": 512,
+        "ce_delta": -2.132728695869446e-06,
+        "logit_max_abs": 0.01239776611328125,
+        "changed_answers": 0,
+        "changed_slots": {
+          "native": 0,
+          "mind": 0
+        }
+      },
+      "final.weight": {
+        "storage_saved_bytes": 544,
+        "ce_delta": -7.000635378062725e-06,
+        "logit_max_abs": 0.2252349853515625,
+        "changed_answers": 0,
+        "changed_slots": {
+          "native": 0,
+          "mind": 0
+        }
+      },
+      "cozymind.residual_logit": {
+        "storage_saved_bytes": 2,
+        "ce_delta": -1.6948790289461613e-05,
+        "logit_max_abs": 0.3819427490234375,
+        "changed_answers": 0,
+        "changed_slots": {
+          "native": 0,
+          "mind": 0
+        }
+      },
+      "cozymind.bank.gate": {
+        "storage_saved_bytes": 1536,
+        "ce_delta": -4.663597792387009e-06,
+        "logit_max_abs": 0.05671882629394531,
+        "changed_answers": 0,
+        "changed_slots": {
+          "native": 0,
+          "mind": 0
+        }
+      },
+      "cozymind.bank.up": {
+        "storage_saved_bytes": 1536,
+        "ce_delta": 6.118323653936386e-06,
+        "logit_max_abs": 0.11707305908203125,
+        "changed_answers": 0,
+        "changed_slots": {
+          "native": 0,
+          "mind": 0
+        }
+      },
+      "cozymind.bank.down": {
+        "storage_saved_bytes": 1536,
+        "ce_delta": 1.1910218745470047e-05,
+        "logit_max_abs": 0.2769203186035156,
+        "changed_answers": 0,
+        "changed_slots": {
+          "native": 0,
+          "mind": 0
+        }
+      },
+      "cozymind.bank.router.weight": {
+        "storage_saved_bytes": 128,
+        "ce_delta": -6.05359673500061e-09,
+        "logit_max_abs": 0.00019073486328125,
+        "changed_answers": 0,
+        "changed_slots": {
+          "native": 0,
+          "mind": 0
+        }
+      },
+      "anchor.weight": {
+        "storage_saved_bytes": 512,
+        "ce_delta": 1.6515841707587242e-06,
+        "logit_max_abs": 0.02729034423828125,
+        "changed_answers": 0,
+        "changed_slots": {
+          "native": 0,
+          "mind": 0
+        }
+      }
+    }
+  }
+}

@@ -48,3 +48,18 @@ Next task G1 is to address sparse task gradients using train and
 validation only, with new held-out data before any quality decision.
 G3 long and runtime arms, G4 production, Q3 full precision and Q4
 device I/O remain pending. No operational rollout.
+
+G1-T02 VERIFIED (toy) · 0.2.5 · Router collapse on seed-218 fixed with a
+quadratic load-balance loss (frequency^2 x mean probability, still 1.0 at
+uniform, router-differentiable). Phase-1 share of expert-0 drops from
+19102/22656 (84.3%) to 19124/22656 with the dominant expert unchanged but
+seed-218 anchor test rises 37/40 -> 40/40; seed-217 stays 40/40. Migration,
+reload, native parity (max_abs <= 1.8e-4, atol 2e-4), BF16 per-tensor sweep
+(no argmax change) and zero-gradient coverage all re-verified on the new
+run in [reports/training/unified-v3-balance](reports/training/unified-v3-balance/summary.json).
+Fixed a stale-environment failure: model-manifest schema tests need
+rfc3339-validator for the date-time format checker (already in
+cozytrain-requirements.txt); the venv was out of date, not the schema.
+Dominant-expert imbalance across seeds persists as a separate issue; the
+quadratic term alone does not re-balance expert identity, only magnitude.
+Toy only, no quality claim beyond the fixture.

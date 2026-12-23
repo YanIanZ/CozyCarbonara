@@ -49,7 +49,11 @@ class ExpertBank(nn.Module):
             result = result.index_add(0, row, output)
         counts = torch.bincount(ids.flatten(), minlength=self.router.out_features)
         frequency = counts.detach() / ids.numel()
-        balance = self.router.out_features * (frequency * probs.mean(0)).sum()
+        # Quadratic load-balance loss: punishes dominance more strongly than
+        # the linear Switch form while keeping loss == 1.0 when routing is
+        # uniform. frequency is detached, probs.mean(0) stays differentiable
+        # toward the router weights.
+        balance = self.router.out_features * (frequency ** 2 * probs.mean(0)).sum()
         return result.reshape_as(hidden), balance, counts
 
 
