@@ -41,6 +41,7 @@ pub fn cmd_serve(host: &str, port: u16) -> anyhow::Result<()> {
             .route("/readyz", get(ready))
             .route("/v1/models", get(models))
             .route("/v1/chat/completions", post(chat))
+            .route("/v1/harness/run", post(harness_run))
             .layer(DefaultBodyLimit::max(1024 * 1024))
             .with_state(state.clone());
         tracing::info!("listening {}", listener.local_addr()?);
@@ -88,6 +89,49 @@ async fn models(State(app): State<Arc<App>>) -> Json<Value> {
     Json(
         json!({"object":"list","data":[{"id":app.cfg.local.model,"object":"model","owned_by":"local"}]}),
     )
+}
+
+/// H6: run one bounded agent turn. Loopback-only by the server's bind rule;
+/// the workspace comes from config (never the request); the shell tool is
+/// not registered for web runs. Single-flight is enforced by the same slot
+/// the chat endpoint uses, so agent runs cannot pile up behind each other.
+async fn harness_run(
+    State(app): State<Arc<App>>,
+    payload: Result<Json<Value>, axum::extract::rejection::JsonRejection>,
+) -> Response {
+    let Ok(Json(body)) = payload else {
+        return (
+            StatusCode::BAD_REQUEST,
+            Json(json!({"error": "body JSON tidak valid"})),
+        )
+            .into_response();
+    };
+    let prompt = body["prompt"].as_str().unwrap_or_default().to_string();
+    // Serialize with the chat slot: one inference at a time on this host.
+    let _permit = match app.slot.try_acquire() {
+        Ok(p) => p,
+        Err(_) => {
+            return (
+                StatusCode::TOO_MANY_REQUESTS,
+                Json(json!({"error": "sedang menjalankan tugas lain"})),
+            )
+                .into_response();
+        }
+    };
+    let cfg = app.cfg.clone();
+    match crate::harness::web::run_agent(cfg, &prompt).await {
+        Ok(reply) => (StatusCode::OK, Json(reply)).into_response(),
+        Err(e) => {
+            let status = if e.contains("agent mode tidak aktif")
+                || e.contains("agent_workspace tidak valid")
+            {
+                StatusCode::FORBIDDEN
+            } else {
+                StatusCode::INTERNAL_SERVER_ERROR
+            };
+            (status, Json(json!({"error": e}))).into_response()
+        }
+    }
 }
 
 fn valid(body: &Value, alias: &str) -> bool {
