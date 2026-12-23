@@ -3,6 +3,12 @@
 All notable changes to CozyCarbonara are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/); versioning uses SemVer.
 
+## [0.2.6] — 2026-12-23
+
+### Fixed
+
+- CI version-guard failure: push of 06d70df landed while PREVIOUS (9f63523) already carried version 0.2.5, so `xtask check` saw no strict bump and raised `version collision` (docs-only commits after a version bump need the next patch number).
+
 ## [0.2.5] — 2026-12-23
 
 ### CozyMind router balance research
