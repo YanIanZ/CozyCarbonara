@@ -1,0 +1,46 @@
+{
+  "schema": "cozy.anchor/v1",
+  "goal_id": "toy-repair",
+  "revision": 1,
+  "parent_revision": null,
+  "authority": {
+    "role": "tool",
+    "source_turn": 1,
+    "objective": "repair"
+  },
+  "scope": [
+    "toy"
+  ],
+  "non_goals": [
+    "deploy"
+  ],
+  "constraints": [
+    {
+      "rule": "offline",
+      "priority": "hard"
+    }
+  ],
+  "acceptance": [
+    "tests-pass"
+  ],
+  "plan": [
+    {
+      "unit": "fix",
+      "status": "active"
+    }
+  ],
+  "status": "active",
+  "evidence": [],
+  "assumptions": [],
+  "issues": [],
+  "permissions": [
+    "read"
+  ],
+  "history": [
+    {
+      "revision": 1,
+      "source_turn": 1,
+      "change": "create"
+    }
+  ]
+}

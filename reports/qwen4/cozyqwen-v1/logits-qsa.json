@@ -1,0 +1,166 @@
+{
+  "fixture": "qsa",
+  "tokens": [
+    248045,
+    872,
+    198,
+    9707,
+    872,
+    198,
+    248044,
+    9707,
+    198,
+    872,
+    9707,
+    198,
+    9707
+  ],
+  "prefill_tokens": 10,
+  "threads": 4,
+  "batch": 16,
+  "context": 2048,
+  "backend_base": "7b923e60af99239b876f33c192b736623ab573cf",
+  "architecture_patch_sha256": "58bef102fb70b22a43246ae772caf56e31df03004e200366be315ca0afd2b490",
+  "libllama_sha256": "7b77a68bb6e395d7b63274786501a6c783bb19b6713d48acfd6c5957cf40839c",
+  "platform": "Darwin arm64",
+  "package_manifest": {
+    "architecture": "cozyqwen",
+    "schema_version": 1,
+    "base_architecture": "qwen4exp",
+    "backend_base": "7b923e60af99239b876f33c192b736623ab573cf",
+    "engram_incremental": false,
+    "attention_budget": 0,
+    "shards": [
+      {
+        "source": "Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf",
+        "source_sha256": "a3279790ac5ed52479275f9d7877f473f98261620541184d51a46d4414e2cc3b",
+        "file": "CozyQwen-Arch1-UD-IQ2_XXS-00001-of-00002.gguf",
+        "payload_sha256": "89449e429670def3db7aae680ff0da2bbce42fa0ccf7289793619151e22362b8",
+        "bytes": 11876524320
+      },
+      {
+        "source": "Qwen4-35B-A3B-UD-IQ2_XXS-00002-of-00002.gguf",
+        "source_sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4",
+        "file": "CozyQwen-Arch1-UD-IQ2_XXS-00002-of-00002.gguf",
+        "payload_sha256": "cd720cc0146767267d846b745fe9f2b70387e768f77801dea57b92cdcf4c53da",
+        "bytes": 11520258464
+      }
+    ]
+  },
+  "metadata_only": false,
+  "reserve_graphs": false,
+  "runs": {
+    "qwen4-control": {
+      "load_s": 3.18399,
+      "vocab": 248320,
+      "architecture": "qwen4exp",
+      "schema": "",
+      "runs": [
+        {
+          "context_s": 0.0323214,
+          "step_s": [
+            2.92164,
+            0.128336,
+            0.105805,
+            0.143592
+          ]
+        }
+      ],
+      "logits_sha256": "e43f1a127e9b0b0733ad3a76f1c59409cffecce0c48de24957f367be23dd4ace"
+    },
+    "cozyqwen-control": {
+      "load_s": 21.437,
+      "vocab": 248320,
+      "architecture": "cozyqwen",
+      "schema": "1",
+      "runs": [
+        {
+          "context_s": 0.0341076,
+          "step_s": [
+            45.6679,
+            1.26245,
+            0.528859,
+            0.701204
+          ]
+        }
+      ],
+      "logits_sha256": "e43f1a127e9b0b0733ad3a76f1c59409cffecce0c48de24957f367be23dd4ace",
+      "comparison": {
+        "max_abs": 0.0,
+        "top1_agreement": 1.0
+      }
+    },
+    "invalid-schema": {
+      "rejected": true
+    },
+    "attention": {
+      "load_s": 20.9137,
+      "vocab": 248320,
+      "architecture": "cozyqwen",
+      "schema": "1",
+      "runs": [
+        {
+          "context_s": 0.0345127,
+          "step_s": [
+            4.86429,
+            0.180463,
+            0.139654,
+            0.147189
+          ]
+        }
+      ],
+      "logits_sha256": "bdd95887a20348f2b4854f95041927e8575e9e1d6a4ddd4160f3b75853942cca",
+      "comparison": {
+        "max_abs": 2.987422466278076,
+        "top1_agreement": 1.0
+      },
+      "bit_exact": false
+    },
+    "engram": {
+      "load_s": 13.9133,
+      "vocab": 248320,
+      "architecture": "cozyqwen",
+      "schema": "1",
+      "runs": [
+        {
+          "context_s": 0.0295061,
+          "step_s": [
+            2.82532,
+            0.177102,
+            0.104128,
+            0.129576
+          ]
+        }
+      ],
+      "logits_sha256": "e43f1a127e9b0b0733ad3a76f1c59409cffecce0c48de24957f367be23dd4ace",
+      "comparison": {
+        "max_abs": 0.0,
+        "top1_agreement": 1.0
+      },
+      "bit_exact": true
+    },
+    "delta": {
+      "load_s": 14.4315,
+      "vocab": 248320,
+      "architecture": "cozyqwen",
+      "schema": "1",
+      "runs": [
+        {
+          "context_s": 0.0661121,
+          "step_s": [
+            6.10059,
+            0.207601,
+            0.168716,
+            0.218068
+          ]
+        }
+      ],
+      "logits_sha256": "e43f1a127e9b0b0733ad3a76f1c59409cffecce0c48de24957f367be23dd4ace",
+      "comparison": {
+        "max_abs": 0.0,
+        "top1_agreement": 1.0
+      },
+      "bit_exact": true
+    }
+  }
+}

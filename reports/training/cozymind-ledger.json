@@ -1,0 +1,501 @@
+{
+  "audit": "safetensors header ranges only; no tensor payload downloaded",
+  "cozymind": {
+    "adamw_example_bf16_weights_and_grad_fp32_master_and_moments_bytes": 80583065600,
+    "added_bf16_weights_bytes": 10072883200,
+    "added_parameters": 5036441600,
+    "design": "one bias-free residual MoE bank per decoder layer; fixed residual scale",
+    "expert_parameters": 5033164800,
+    "expert_width": 512,
+    "experts_per_layer": 40,
+    "experts_total": 1600,
+    "hidden_width": 2048,
+    "language_parameters_including_ple_and_mtp": 61413132160,
+    "layers": 40,
+    "parameters_per_expert": 3145728,
+    "primary_parameters": 40074048640,
+    "router_parameters": 3276800,
+    "selected_added_parameters_per_token": {
+      "top_1": 129105920,
+      "top_2": 254935040
+    },
+    "selected_primary_estimate_per_token": {
+      "top_1": 3452533888,
+      "top_2": 3578363008
+    },
+    "target_deviation_percent": 0.728832
+  },
+  "gguf": {
+    "files": [
+      {
+        "bytes": 11876524128,
+        "name": "Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf",
+        "pinned_sha256": "a3279790ac5ed52479275f9d7877f473f98261620541184d51a46d4414e2cc3b",
+        "tensor_count": 911
+      },
+      {
+        "bytes": 11520258240,
+        "name": "Qwen4-35B-A3B-UD-IQ2_XXS-00002-of-00002.gguf",
+        "pinned_sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4",
+        "tensor_count": 1
+      }
+    ],
+    "logical_tensor_elements": 56376690560,
+    "mtp_block_tensor_count": 30,
+    "mtp_layers": 1,
+    "ple_table": {
+      "dtype": "IQ4_NL",
+      "shape_ggml": [
+        128,
+        160003584
+      ],
+      "shard": "Qwen4-35B-A3B-UD-IQ2_XXS-00002-of-00002.gguf"
+    },
+    "source": {
+      "repo": "unsloth/Qwen4-35B-A3B-GGUF",
+      "revision": "3260a77d6f04ad2a5b227b1915b6a1d148140fad"
+    },
+    "stored_file_bytes": 23396782368,
+    "tensor_count": 912,
+    "tensor_counts_by_dtype": {
+      "BF16": 24,
+      "F16": 1,
+      "F32": 335,
+      "IQ2_S": 24,
+      "IQ2_XS": 40,
+      "IQ2_XXS": 48,
+      "IQ3_XXS": 8,
+      "IQ4_NL": 2,
+      "Q4_K": 127,
+      "Q5_K": 1,
+      "Q6_K": 70,
+      "Q8_0": 232
+    },
+    "train_context": 1048576,
+    "verification": "local header inspection; SHA-256 values are pinned reference digests",
+    "vision": "vision projector is a separate artifact; this audit reads the two text shards"
+  },
+  "safetensors": {
+    "categories": {
+      "mtp": {
+        "elements": 858624768,
+        "payload_bytes": 1717249536,
+        "tensors": 31
+      },
+      "ple_buffers": {
+        "elements": 35,
+        "payload_bytes": 280,
+        "tensors": 3
+      },
+      "ple_compute": {
+        "elements": 21028864,
+        "payload_bytes": 42057728,
+        "tensors": 6
+      },
+      "ple_table": {
+        "elements": 20480458752,
+        "payload_bytes": 40960917504,
+        "tensors": 128
+      },
+      "primary": {
+        "elements": 35016578176,
+        "payload_bytes": 70033156352,
+        "tensors": 965
+      },
+      "vision": {
+        "elements": 446571248,
+        "payload_bytes": 893142496,
+        "tensors": 333
+      }
+    },
+    "example_tensors": {
+      "lm_head.weight": {
+        "dtype": "BF16",
+        "shape": [
+          248320,
+          2048
+        ]
+      },
+      "model.language_model.embed_tokens.weight": {
+        "dtype": "BF16",
+        "shape": [
+          248320,
+          2048
+        ]
+      },
+      "model.language_model.layers.0.linear_attn.in_proj_qkv.weight": {
+        "dtype": "BF16",
+        "shape": [
+          8192,
+          2048
+        ]
+      },
+      "model.language_model.layers.0.mlp.experts.down_proj": {
+        "dtype": "BF16",
+        "shape": [
+          256,
+          2048,
+          512
+        ]
+      },
+      "model.language_model.layers.0.mlp.experts.gate_up_proj": {
+        "dtype": "BF16",
+        "shape": [
+          256,
+          1024,
+          2048
+        ]
+      },
+      "model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_0.weight": {
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          128
+        ]
+      },
+      "model.language_model.layers.3.mlp.shared_expert.gate_proj.weight": {
+        "dtype": "BF16",
+        "shape": [
+          512,
+          2048
+        ]
+      },
+      "model.language_model.layers.3.self_attn.indexer.index_qk_proj.weight": {
+        "dtype": "BF16",
+        "shape": [
+          640,
+          2048
+        ]
+      },
+      "model.language_model.layers.3.self_attn.q_proj.weight": {
+        "dtype": "BF16",
+        "shape": [
+          8192,
+          2048
+        ]
+      },
+      "mtp.fc_hidden.weight": {
+        "dtype": "BF16",
+        "shape": [
+          2048,
+          2048
+        ]
+      }
+    },
+    "file_bytes": 113646722552,
+    "header_bytes_read": 198656,
+    "payload_bytes": 113646523896,
+    "shards": [
+      {
+        "file": "model-00001-of-00033.safetensors",
+        "file_bytes": 3840087952,
+        "header_bytes": 1936,
+        "header_sha256": "10b178542c7ee5bab658497e41075fe13aeb32faf60378b38aae591373b3099d",
+        "payload_bytes": 3840086016,
+        "tensor_count": 12
+      },
+      {
+        "file": "model-00002-of-00033.safetensors",
+        "file_bytes": 3840087968,
+        "header_bytes": 1952,
+        "header_sha256": "8f24425e6d78a7adf2ded59e33bb9701986c4058fa22d773ae104157f398a391",
+        "payload_bytes": 3840086016,
+        "tensor_count": 12
+      },
+      {
+        "file": "model-00003-of-00033.safetensors",
+        "file_bytes": 3840087968,
+        "header_bytes": 1952,
+        "header_sha256": "ff25b83d88f69bd67b9c02dde6f0f5e275f52f708b7565a24dce826dde84afad",
+        "payload_bytes": 3840086016,
+        "tensor_count": 12
+      },
+      {
+        "file": "model-00004-of-00033.safetensors",
+        "file_bytes": 3840087968,
+        "header_bytes": 1952,
+        "header_sha256": "b4e99a70727939fc6fe82d0839535db96289f8cd7a25bac50fac89c72558b309",
+        "payload_bytes": 3840086016,
+        "tensor_count": 12
+      },
+      {
+        "file": "model-00005-of-00033.safetensors",
+        "file_bytes": 3840087968,
+        "header_bytes": 1952,
+        "header_sha256": "b96da6aa231dd29a6779d2fb49f30b3eae1f87ecc031947862285ffadfa9acc7",
+        "payload_bytes": 3840086016,
+        "tensor_count": 12
+      },
+      {
+        "file": "model-00006-of-00033.safetensors",
+        "file_bytes": 3840087968,
+        "header_bytes": 1952,
+        "header_sha256": "b6387e407c7fec6787274aed5cb218e66128574222a4b64efdc7a320f645bc86",
+        "payload_bytes": 3840086016,
+        "tensor_count": 12
+      },
+      {
+        "file": "model-00007-of-00033.safetensors",
+        "file_bytes": 3840087968,
+        "header_bytes": 1952,
+        "header_sha256": "ca2f0e44f6d19440d03961cc4b0a4640f8aa7422574425e807ac321d5627b414",
+        "payload_bytes": 3840086016,
+        "tensor_count": 12
+      },
+      {
+        "file": "model-00008-of-00033.safetensors",
+        "file_bytes": 3840087968,
+        "header_bytes": 1952,
+        "header_sha256": "817f2c05f50b650d3a79d5fd532f02846f2d85b8d6bdb70417fb8e104300d281",
+        "payload_bytes": 3840086016,
+        "tensor_count": 12
+      },
+      {
+        "file": "model-00009-of-00033.safetensors",
+        "file_bytes": 3840087976,
+        "header_bytes": 1960,
+        "header_sha256": "bc0c17550f91a9160cd18f69c9323253d259e0d9b1df707c73f70134f8cdc393",
+        "payload_bytes": 3840086016,
+        "tensor_count": 12
+      },
+      {
+        "file": "model-00010-of-00033.safetensors",
+        "file_bytes": 3840087976,
+        "header_bytes": 1960,
+        "header_sha256": "0fe5bfda4ceb700215df3bfd3fdbccb66eeae2e6f58b1d8fd9d3139c3b6f4cb1",
+        "payload_bytes": 3840086016,
+        "tensor_count": 12
+      },
+      {
+        "file": "model-00011-of-00033.safetensors",
+        "file_bytes": 3657863056,
+        "header_bytes": 2544,
+        "header_sha256": "e693c9d83cae23481fbf893ee2c31aa57750b93b6d2ed36737dd36c643fb25ef",
+        "payload_bytes": 3657860512,
+        "tensor_count": 18
+      },
+      {
+        "file": "model-00012-of-00033.safetensors",
+        "file_bytes": 3758097088,
+        "header_bytes": 704,
+        "header_sha256": "3a01542faafdb018741c23004a5bef45d096337c8c3df2af14d754c693db96d8",
+        "payload_bytes": 3758096384,
+        "tensor_count": 5
+      },
+      {
+        "file": "model-00013-of-00033.safetensors",
+        "file_bytes": 3221226048,
+        "header_bytes": 576,
+        "header_sha256": "a712f3abdce3648e3313be2970b1a623dbc98a770a143c1622bacbf8326f9185",
+        "payload_bytes": 3221225472,
+        "tensor_count": 4
+      },
+      {
+        "file": "model-00014-of-00033.safetensors",
+        "file_bytes": 3221226048,
+        "header_bytes": 576,
+        "header_sha256": "a6e2d6a4ef327ea7f214903e1cceb2edb0508ad475b9b24f5e0e845ddf6ec24a",
+        "payload_bytes": 3221225472,
+        "tensor_count": 4
+      },
+      {
+        "file": "model-00015-of-00033.safetensors",
+        "file_bytes": 3221226048,
+        "header_bytes": 576,
+        "header_sha256": "1ab0f381a36ed3aeeb6b7b4801313e649708927bf9cdb49a099ff491ff13936a",
+        "payload_bytes": 3221225472,
+        "tensor_count": 4
+      },
+      {
+        "file": "model-00016-of-00033.safetensors",
+        "file_bytes": 3221226048,
+        "header_bytes": 576,
+        "header_sha256": "c39fce08fb06a65a937968cee989c6cac6ac6e2555c2e809906eeffb1b98147d",
+        "payload_bytes": 3221225472,
+        "tensor_count": 4
+      },
+      {
+        "file": "model-00017-of-00033.safetensors",
+        "file_bytes": 3221291720,
+        "header_bytes": 712,
+        "header_sha256": "2fbd2908032b1f8742f09681d55976d3f36c75f6371c1d7cf93809ece1bbce41",
+        "payload_bytes": 3221291008,
+        "tensor_count": 5
+      },
+      {
+        "file": "model-00018-of-00033.safetensors",
+        "file_bytes": 3221226048,
+        "header_bytes": 576,
+        "header_sha256": "0792258142fa5612c39c5bc84c00c8f481366586b45ce4c4a8800639b2d7165f",
+        "payload_bytes": 3221225472,
+        "tensor_count": 4
+      },
+      {
+        "file": "model-00019-of-00033.safetensors",
+        "file_bytes": 3238003400,
+        "header_bytes": 712,
+        "header_sha256": "c4ad851264d2bbf8f64fb876cf1db63819c86824ca2f6e75fa46b1750d3f1b40",
+        "payload_bytes": 3238002688,
+        "tensor_count": 5
+      },
+      {
+        "file": "model-00020-of-00033.safetensors",
+        "file_bytes": 3223389032,
+        "header_bytes": 872,
+        "header_sha256": "2b53adce85ef8c98a9e9d486084fbf4b25709a0d88c6d4486cce8255d9820399",
+        "payload_bytes": 3223388160,
+        "tensor_count": 6
+      },
+      {
+        "file": "model-00021-of-00033.safetensors",
+        "file_bytes": 3225420512,
+        "header_bytes": 736,
+        "header_sha256": "6d4d3098178d775f125c0343fbe3c61381541b51dc6a694bf27ea805489a9a17",
+        "payload_bytes": 3225419776,
+        "tensor_count": 5
+      },
+      {
+        "file": "model-00022-of-00033.safetensors",
+        "file_bytes": 3221226048,
+        "header_bytes": 576,
+        "header_sha256": "8d594356d0fe7db624437398ad8a9f0b76847f30fca8c9cbef50edf100b9796e",
+        "payload_bytes": 3221225472,
+        "tensor_count": 4
+      },
+      {
+        "file": "model-00023-of-00033.safetensors",
+        "file_bytes": 3221242576,
+        "header_bytes": 720,
+        "header_sha256": "44e1bf9bf14b9558882579bbd8ea2f8b1fed474dc2cd7e56e22daa13092d27b9",
+        "payload_bytes": 3221241856,
+        "tensor_count": 5
+      },
+      {
+        "file": "model-00024-of-00033.safetensors",
+        "file_bytes": 3221226048,
+        "header_bytes": 576,
+        "header_sha256": "ce695c78c4574284f38e0016fd237bcede3a2eac4db13bb170e50a58e2c78338",
+        "payload_bytes": 3221225472,
+        "tensor_count": 4
+      },
+      {
+        "file": "model-00025-of-00033.safetensors",
+        "file_bytes": 3222274752,
+        "header_bytes": 704,
+        "header_sha256": "73bc1e9b6dbd5e446e7bbe4fa87848ca14a8df560419d0e45a1e3f84ab081de2",
+        "payload_bytes": 3222274048,
+        "tensor_count": 5
+      },
+      {
+        "file": "model-00026-of-00033.safetensors",
+        "file_bytes": 3221226048,
+        "header_bytes": 576,
+        "header_sha256": "1fcf29f66cc3a71e802a487a0e9ae902b06c26a3480f7be1cf20d092f8f5d18f",
+        "payload_bytes": 3221225472,
+        "tensor_count": 4
+      },
+      {
+        "file": "model-00027-of-00033.safetensors",
+        "file_bytes": 3292529656,
+        "header_bytes": 1016,
+        "header_sha256": "dc99757e9e99dd38f5e49c9e28baa20d31e6b7b6eada687baaa4146618cbcae6",
+        "payload_bytes": 3292528640,
+        "tensor_count": 7
+      },
+      {
+        "file": "model-00028-of-00033.safetensors",
+        "file_bytes": 3223323344,
+        "header_bytes": 720,
+        "header_sha256": "05fe01f4804e52581cc7335259413310e445417a7290503769d11dd7fbd03cb2",
+        "payload_bytes": 3223322624,
+        "tensor_count": 5
+      },
+      {
+        "file": "model-00029-of-00033.safetensors",
+        "file_bytes": 3221291736,
+        "header_bytes": 728,
+        "header_sha256": "08e7bc004a0dbb58aef13f38c7ad1de904d8a50272616f65f9634e8053df7324",
+        "payload_bytes": 3221291008,
+        "tensor_count": 5
+      },
+      {
+        "file": "model-00030-of-00033.safetensors",
+        "file_bytes": 3221242576,
+        "header_bytes": 720,
+        "header_sha256": "d4816940478ffbd64f0d939be488cf783014a06c487a89bf244d95bf2d12cccc",
+        "payload_bytes": 3221241856,
+        "tensor_count": 5
+      },
+      {
+        "file": "model-00031-of-00033.safetensors",
+        "file_bytes": 3990681344,
+        "header_bytes": 22976,
+        "header_sha256": "b66cf1fc3522278c036abb0e7891ea521fb393e7220f489085c961722be990a6",
+        "payload_bytes": 3990658368,
+        "tensor_count": 174
+      },
+      {
+        "file": "model-00032-of-00033.safetensors",
+        "file_bytes": 3983571640,
+        "header_bytes": 59192,
+        "header_sha256": "aed5e95aca181e3d9b674c3b35e407802131a1d600b6c8053abf366434d77a68",
+        "payload_bytes": 3983512448,
+        "tensor_count": 447
+      },
+      {
+        "file": "model-00033-of-00033.safetensors",
+        "file_bytes": 1775812056,
+        "header_bytes": 81472,
+        "header_sha256": "721c835acbb994608958f9fef6ba853090d12232b6893021d867ab59c1b70f7c",
+        "payload_bytes": 1775730584,
+        "tensor_count": 617
+      }
+    ],
+    "tensor_count": 1466,
+    "tensor_counts_by_dtype": {
+      "BF16": 1463,
+      "I64": 3
+    },
+    "totals": {
+      "base_active_primary_estimate_per_token": 3323427968,
+      "including_vision_excluding_buffers": 56823261808,
+      "packed_routed_expert_elements": 32212254720,
+      "primary_including_ple_compute": 35037607040,
+      "stored_tensor_elements_including_buffers": 56823261843,
+      "text_including_mtp_and_ple": 56376690560
+    }
+  },
+  "source": {
+    "license": "Apache-2.0",
+    "license_sha256": "bbedc3fda3305820b977265f01b8619d87570a6739de3a5582c3464840f1e57a",
+    "metadata_sha256": {
+      "config.json": "14f1a7430d1af641c545ad54bff3c0541994dc5a8061cd58245ff6f484a0b1ba",
+      "model.safetensors.index.json": "0e83dee470bca51ebfd44394ac57cd7136e3ce497660af7c47c171348242e947",
+      "tokenizer_config.json": "905ca410d792e6ac350c8b3047f49ea51ab5e9a2e83f054226a68cf458112d15"
+    },
+    "repo": "Qwen/Qwen4-35B-A3B",
+    "revision": "c93e56b88723044caa5fb44d752795e41f7a0cc8"
+  },
+  "tokenizer_assets": {
+    "encoding_qwen4.py": {
+      "bytes": 32745,
+      "sha256": "65b904c1196040fce39387469b9c94a80d005a031eef441fdcdc282f2ee50ad7"
+    },
+    "tiktoken.model": {
+      "bytes": 4827458,
+      "sha256": "0962a705e31bbe4a227efd28017240ad97378a5aeb16ea0fa0b818048dda7315"
+    },
+    "tokenization_qwen4.py": {
+      "bytes": 14766,
+      "sha256": "ce4252e2cbc736892abbb28b20270c3aa72246c42699367d926de1128e6eaa18"
+    },
+    "tokenizer-compat/chat_template.jinja": {
+      "bytes": 11897,
+      "sha256": "33d8fe1cbc49b3320af4afe54b00b9cb14dbf26745e2284fa601bbf46eb958e0"
+    },
+    "tokenizer-compat/tokenizer.json": {
+      "bytes": 13305274,
+      "sha256": "acfb8b5f1aefe5b6705cb33f4bd82e0525efcd6c26658f26a15397696983262e"
+    }
+  }
+}

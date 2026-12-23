@@ -3,6 +3,31 @@
 All notable changes to CozyCarbonara are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/); versioning uses SemVer.
 
+## [0.2.6] — 2026-12-23
+
+### Fixed
+
+- CI version-guard failure: push of 06d70df landed while PREVIOUS (9f63523) already carried version 0.2.5, so `xtask check` saw no strict bump and raised `version collision` (docs-only commits after a version bump need the next patch number).
+
+## [0.2.5] — 2026-12-23
+
+### CozyMind router balance research
+
+- Replace the linear Switch load-balance auxiliary loss with a quadratic form (frequency squared times mean router probability) on the toy ExpertBank so dominance is penalized quadratically while a uniform router still yields loss 1.0.
+- Retrain both seeds: seed-218 anchor test success rises from 37/40 to 40/40 with identical parity, migration, reload and gradient-coverage checks; seed-217 unchanged at 40/40. All outputs remain research-only toy artifacts.
+
+## [0.2.4] — 2026-12-23
+
+### CozyAnchor and unified model research
+
+- Add a revision-aware goal contract, frozen retention benchmark, single-checkpoint toy migration, joint training, isolated native decoder, CPU parity and precision controls.
+
+## [0.2.3] — 2026-12-23
+
+### Q1/Q2 and CozyMind research
+
+- Add pinned CPU parity and routing probes, a model manifest contract, tensor inventory, and reproducible toy CozyMind and LoRA training with native verification. Keep production activation disabled.
+
 ## [0.2.2] — 2026-12-23
 
 ### CozyQwen model identity and repository attribution

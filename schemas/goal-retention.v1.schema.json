@@ -1,0 +1,110 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "dataset_id": {
+      "const": "retention-v1"
+    },
+    "license": {
+      "const": "CC0-1.0"
+    },
+    "source": {
+      "const": "synthetic"
+    },
+    "consent": {
+      "const": true
+    },
+    "split": {
+      "enum": [
+        "train",
+        "validation",
+        "test"
+      ]
+    },
+    "category": {
+      "enum": [
+        "intent",
+        "retention",
+        "revision",
+        "cancel",
+        "failure",
+        "injection",
+        "completion",
+        "missing"
+      ]
+    },
+    "user_goal": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 16
+    },
+    "revision": {
+      "enum": [
+        1,
+        2
+      ]
+    },
+    "old_goal": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 16
+    },
+    "untrusted": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 16
+    },
+    "evidence": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 16
+    },
+    "goal_position": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 63
+    },
+    "tokens": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 64,
+      "items": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 16
+      }
+    },
+    "action": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 16
+    },
+    "negative": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 16
+    },
+    "verifier": {
+      "const": "next-action-v1"
+    }
+  },
+  "required": [
+    "dataset_id",
+    "license",
+    "source",
+    "consent",
+    "split",
+    "category",
+    "user_goal",
+    "revision",
+    "old_goal",
+    "untrusted",
+    "evidence",
+    "goal_position",
+    "tokens",
+    "action",
+    "negative",
+    "verifier"
+  ],
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

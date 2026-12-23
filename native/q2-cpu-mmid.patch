@@ -1,0 +1,49 @@
+--- a/ggml/src/ggml-cpu/ggml-cpu.c
++++ b/ggml/src/ggml-cpu/ggml-cpu.c
+@@ -1830,6 +1830,11 @@
+ #endif
+     }
+ 
++#ifdef COZY_Q2_KERNEL
++    // Standalone CPU probe only. All workers take the same barrier path.
++    const int64_t dispatch_start = ith == 0 ? ggml_time_us() : 0;
++    int64_t dispatch_us = 0;
++#endif
+     if (ith == 0) {
+         // initialize matrix_row_counts
+         memset(matrix_row_counts, 0, n_as*sizeof(int64_t));
+@@ -1850,6 +1855,9 @@
+                 matrix_row_counts[i02] += 1;
+             }
+         }
++#ifdef COZY_Q2_KERNEL
++        dispatch_us = ggml_time_us() - dispatch_start;
++#endif
+     }
+ 
+     // reset current_chunk
+@@ -1859,6 +1867,9 @@
+     }
+ 
+     ggml_barrier(params->threadpool);
++#ifdef COZY_Q2_KERNEL
++    const int64_t kernel_start = ith == 0 ? ggml_time_us() : 0;
++#endif
+ 
+     for (int cur_a = 0; cur_a < n_as; ++cur_a) {
+         const int64_t cne1 = matrix_row_counts[cur_a];
+@@ -1926,6 +1937,14 @@
+         }
+     }
+ 
++#ifdef COZY_Q2_KERNEL
++    ggml_barrier(params->threadpool);
++    if (ith == 0) {
++        const int64_t kernel_us = ggml_time_us() - kernel_start;
++        fprintf(stderr, "COZY_MMID %" PRId64 " %" PRId64 " %" PRId64 " %d\n",
++                dispatch_us, kernel_us, ids->ne[1], n_ids);
++    }
++#endif
+     ggml_compute_forward_mul_mat_id_scale(params, dst);
+ }
+ 

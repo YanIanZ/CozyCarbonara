@@ -1,0 +1,233 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/YanIanZ/CozyCarbonara/schemas/model-manifest.v1.schema.json",
+  "title": "CozyQwen model artifact manifest v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "model_id", "model_version", "upstream", "tokenizer_sha256",
+    "chat_template_sha256", "architecture", "artifact_kind", "weights_sha256",
+    "tensor_index_sha256", "dtype", "quant", "shards", "runtime", "patch_ids",
+    "eval_reports", "training", "parent_artifact", "created_at", "rollback_ref",
+    "parameter_ledger", "cozymind"
+  ],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "model_id": { "$ref": "#/$defs/modelId" },
+    "model_version": { "$ref": "#/$defs/semver" },
+    "upstream": { "$ref": "#/$defs/upstream" },
+    "tokenizer_sha256": { "$ref": "#/$defs/nullableDigest" },
+    "chat_template_sha256": { "$ref": "#/$defs/nullableDigest" },
+    "architecture": { "$ref": "#/$defs/architecture" },
+    "artifact_kind": { "enum": ["base", "adapter", "merged", "quantized"] },
+    "weights_sha256": { "$ref": "#/$defs/digest" },
+    "tensor_index_sha256": { "$ref": "#/$defs/digest" },
+    "dtype": { "enum": ["f32", "f16", "bf16", "mixed"] },
+    "quant": { "oneOf": [{ "$ref": "#/$defs/identifier" }, { "type": "null" }] },
+    "shards": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/shard" }
+    },
+    "runtime": { "$ref": "#/$defs/runtime" },
+    "patch_ids": { "$ref": "#/$defs/identifiers" },
+    "eval_reports": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "maxLength": 256,
+        "pattern": "^reports/(?:[A-Za-z0-9][A-Za-z0-9._-]*/)*[A-Za-z0-9][A-Za-z0-9._-]*\\.json$", "not": { "pattern": "[\\r\\n\\u2028\\u2029]" }
+      }
+    },
+    "training": { "oneOf": [{ "$ref": "#/$defs/training" }, { "type": "null" }] },
+    "parent_artifact": { "$ref": "#/$defs/nullableArtifactRef" },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$", "not": { "pattern": "[\\r\\n\\u2028\\u2029]" }
+    },
+    "rollback_ref": { "$ref": "#/$defs/nullableArtifactRef" },
+    "parameter_ledger": { "$ref": "#/$defs/ledger" },
+    "cozymind": { "oneOf": [{ "$ref": "#/$defs/cozymind" }, { "type": "null" }] },
+    "release_stage": { "enum": ["research", "candidate", "stable"], "default": "research" }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "artifact_kind": { "const": "quantized" } } },
+      "then": { "properties": { "quant": { "$ref": "#/$defs/identifier" } } }
+    },
+    {
+      "if": { "properties": { "artifact_kind": { "enum": ["adapter", "merged"] } } },
+      "then": { "properties": { "parent_artifact": { "$ref": "#/$defs/artifactRef" } } }
+    },
+    {
+      "if": {
+        "required": ["release_stage"],
+        "properties": {
+          "release_stage": { "const": "stable" },
+          "cozymind": { "type": "object" }
+        }
+      },
+      "then": {
+        "properties": {
+          "training": { "$ref": "#/$defs/training", "properties": { "status": { "const": "trained" } } },
+          "rollback_ref": { "$ref": "#/$defs/artifactRef" },
+          "eval_reports": { "minItems": 1 },
+          "cozymind": { "required": ["expert_shapes", "activation_policy", "bypass"] }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "digest": { "type": "string", "minLength": 64, "maxLength": 64, "pattern": "^[0-9a-f]{64}$" },
+    "nullableDigest": { "oneOf": [{ "$ref": "#/$defs/digest" }, { "type": "null" }] },
+    "identifier": {
+      "type": "string",
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$", "not": { "pattern": "[\\r\\n\\u2028\\u2029]" }
+    },
+    "identifiers": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/identifier" }
+    },
+    "semver": {
+      "type": "string",
+      "maxLength": 128,
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-(?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*)(?:\\.(?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*))*)?(?:\\+[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*)?$", "not": { "pattern": "[\\r\\n\\u2028\\u2029]" }
+    },
+    "modelId": {
+      "type": "string",
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*(?:/[A-Za-z0-9][A-Za-z0-9._-]*)?$", "not": { "pattern": "[\\r\\n\\u2028\\u2029]" }
+    },
+    "upstream": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["repo", "revision", "license"],
+      "properties": {
+        "repo": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*/[A-Za-z0-9][A-Za-z0-9._-]*$", "not": { "pattern": "[\\r\\n\\u2028\\u2029]" }
+        },
+        "revision": { "type": "string", "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$", "not": { "pattern": "[\\r\\n\\u2028\\u2029]" } },
+        "license": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9(][A-Za-z0-9.+() -]*$", "not": { "pattern": "[\\r\\n\\u2028\\u2029]" }
+        }
+      }
+    },
+    "architecture": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "version", "config_sha256"],
+      "properties": {
+        "id": { "$ref": "#/$defs/identifier" },
+        "version": { "type": "integer", "minimum": 1 },
+        "config_sha256": { "$ref": "#/$defs/digest" },
+        "graph_sha256": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "shard": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["file", "bytes", "sha256"],
+      "properties": {
+        "file": { "$ref": "#/$defs/identifier" },
+        "bytes": { "type": "integer", "minimum": 1 },
+        "sha256": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "runtime": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["backend", "abi", "requires"],
+      "properties": {
+        "backend": { "$ref": "#/$defs/identifier" },
+        "abi": { "oneOf": [{ "type": "integer", "minimum": 1 }, { "$ref": "#/$defs/semver" }] },
+        "requires": { "$ref": "#/$defs/identifiers" }
+      }
+    },
+    "training": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "method", "dataset_id", "dataset_version", "dataset_sha256", "seed", "steps"],
+      "properties": {
+        "status": { "enum": ["smoke", "trained"] },
+        "method": { "$ref": "#/$defs/identifier" },
+        "dataset_id": { "$ref": "#/$defs/modelId" },
+        "dataset_version": { "$ref": "#/$defs/semver" },
+        "dataset_sha256": { "$ref": "#/$defs/digest" },
+        "seed": { "type": "integer", "minimum": 0 },
+        "steps": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "artifactRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["model_id", "model_version", "manifest_sha256"],
+      "properties": {
+        "model_id": { "$ref": "#/$defs/modelId" },
+        "model_version": { "$ref": "#/$defs/semver" },
+        "manifest_sha256": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "nullableArtifactRef": { "oneOf": [{ "$ref": "#/$defs/artifactRef" }, { "type": "null" }] },
+    "ledger": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["base_primary", "base_auxiliary", "added_primary", "vision"],
+      "properties": {
+        "base_primary": { "type": "integer", "minimum": 0 },
+        "base_auxiliary": { "type": "integer", "minimum": 0 },
+        "added_primary": { "type": "integer", "minimum": 0 },
+        "vision": { "type": "integer", "minimum": 0 },
+        "active_base_primary": { "type": ["integer", "null"], "minimum": 0 },
+        "active_added_primary": { "type": ["integer", "null"], "minimum": 0 }
+      }
+    },
+    "coverage": { "enum": ["untested", "blocked", "verified", "not_applicable"] },
+    "shape": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 5,
+      "items": { "type": "integer", "minimum": 1 }
+    },
+    "cozymind": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "layers", "expert_count", "hidden_size", "expert_width", "top_k",
+        "insertion", "enabled", "mtp_coverage", "vision_coverage"
+      ],
+      "properties": {
+        "layers": { "type": "integer", "minimum": 1 },
+        "expert_count": { "type": "integer", "minimum": 2 },
+        "hidden_size": { "type": "integer", "minimum": 1 },
+        "expert_width": { "type": "integer", "minimum": 1 },
+        "top_k": { "enum": [1, 2] },
+        "insertion": { "enum": ["post_ffn", "parallel_ffn"] },
+        "enabled": { "type": "boolean" },
+        "mtp_coverage": { "$ref": "#/$defs/coverage" },
+        "vision_coverage": { "$ref": "#/$defs/coverage" },
+        "activation_policy": { "$ref": "#/$defs/identifier" },
+        "bypass": { "const": "skip-bank" },
+        "expert_shapes": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["gate", "up", "down", "router"],
+          "properties": {
+            "gate": { "$ref": "#/$defs/shape" },
+            "up": { "$ref": "#/$defs/shape" },
+            "down": { "$ref": "#/$defs/shape" },
+            "router": { "$ref": "#/$defs/shape" }
+          }
+        }
+      }
+    }
+  }
+}

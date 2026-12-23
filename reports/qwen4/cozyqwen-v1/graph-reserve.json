@@ -1,0 +1,118 @@
+{
+  "tokens": [
+    248045,
+    872,
+    198,
+    248044,
+    9707,
+    9707,
+    9707
+  ],
+  "threads": 4,
+  "batch": 16,
+  "context": 2048,
+  "backend_base": "7b923e60af99239b876f33c192b736623ab573cf",
+  "package_manifest": {
+    "architecture": "cozyqwen",
+    "schema_version": 1,
+    "base_architecture": "qwen4exp",
+    "backend_base": "7b923e60af99239b876f33c192b736623ab573cf",
+    "engram_incremental": false,
+    "attention_budget": 0,
+    "shards": [
+      {
+        "source": "Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf",
+        "source_sha256": "a3279790ac5ed52479275f9d7877f473f98261620541184d51a46d4414e2cc3b",
+        "file": "CozyQwen-Arch1-UD-IQ2_XXS-00001-of-00002.gguf",
+        "payload_sha256": "89449e429670def3db7aae680ff0da2bbce42fa0ccf7289793619151e22362b8",
+        "bytes": 11876524320
+      },
+      {
+        "source": "Qwen4-35B-A3B-UD-IQ2_XXS-00002-of-00002.gguf",
+        "source_sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4",
+        "file": "CozyQwen-Arch1-UD-IQ2_XXS-00002-of-00002.gguf",
+        "payload_sha256": "cd720cc0146767267d846b745fe9f2b70387e768f77801dea57b92cdcf4c53da",
+        "bytes": 11520258464
+      }
+    ]
+  },
+  "metadata_only": true,
+  "reserve_graphs": true,
+  "runs": {
+    "qwen4-control": {
+      "architecture": "qwen4exp",
+      "schema": "",
+      "vocab": 248320,
+      "context": 1048576,
+      "trunk_layers": 40,
+      "mtp_layers": 1,
+      "graphs_reserved": true
+    },
+    "cozyqwen-control": {
+      "architecture": "cozyqwen",
+      "schema": "1",
+      "vocab": 248320,
+      "context": 1048576,
+      "trunk_layers": 40,
+      "mtp_layers": 1,
+      "graphs_reserved": true
+    },
+    "invalid-schema": {
+      "rejected": true
+    },
+    "engram": {
+      "architecture": "cozyqwen",
+      "schema": "1",
+      "vocab": 248320,
+      "context": 1048576,
+      "trunk_layers": 40,
+      "mtp_layers": 1,
+      "graphs_reserved": true
+    },
+    "delta": {
+      "architecture": "cozyqwen",
+      "schema": "1",
+      "vocab": 248320,
+      "context": 1048576,
+      "trunk_layers": 40,
+      "mtp_layers": 1,
+      "graphs_reserved": true
+    },
+    "attention": {
+      "architecture": "cozyqwen",
+      "schema": "1",
+      "vocab": 248320,
+      "context": 1048576,
+      "trunk_layers": 40,
+      "mtp_layers": 1,
+      "graphs_reserved": true
+    },
+    "moe": {
+      "architecture": "cozyqwen",
+      "schema": "1",
+      "vocab": 248320,
+      "context": 1048576,
+      "trunk_layers": 40,
+      "mtp_layers": 1,
+      "graphs_reserved": true
+    },
+    "latent": {
+      "architecture": "cozyqwen",
+      "schema": "1",
+      "vocab": 248320,
+      "context": 1048576,
+      "trunk_layers": 40,
+      "mtp_layers": 1,
+      "graphs_reserved": true
+    },
+    "residual": {
+      "architecture": "cozyqwen",
+      "schema": "1",
+      "vocab": 248320,
+      "context": 1048576,
+      "trunk_layers": 40,
+      "mtp_layers": 1,
+      "graphs_reserved": true
+    }
+  }
+}

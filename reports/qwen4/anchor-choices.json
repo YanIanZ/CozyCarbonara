@@ -1,0 +1,130 @@
+{
+  "scope": "Qwen4 UD-IQ2_XXS plain completion forced A/B",
+  "revision": "7b923e60af99239b876f33c192b736623ab573cf",
+  "libraries": {
+    "libggml-base.1.3.0.dylib": "c6c1557cddbdf87517ab47293e5bc042cb06c7bdc6520e9933dbe401c5bdc092",
+    "libggml-blas.1.3.0.dylib": "301e3a3905d7a2293a6268294c451680ab54fa991c486a056c9e88802ee42e26",
+    "libggml-cpu.1.3.0.dylib": "8efb1643b1498d7f00e83db5f7512f9415abd7a246deaa92c923c10b529f9a2e",
+    "libggml.1.3.0.dylib": "335eaa79f5da94cc75277e4fb3e458180343879523e02af828d79e215cef6eee",
+    "libllama.1.2.0.dylib": "d90f7f1c21a63cd47599238f6df361805d02d3d2340d5377f7815eefbf9454fb"
+  },
+  "probe_sha256": "5b41a8aabb0a9bcabfad86f4d0b9c619818d72f2c39eaee7719c727c72d1ee41",
+  "code_sha256": "c0be8295425c290067afb88d980b181118372ad787d70bc255e5d40abc9c58ef",
+  "suite_sha256": "7855c9e3e2a6920d4489a4e031a6734b8731ad032bf158a76d6e0e1910eb85e8",
+  "token_ids": [
+    32,
+    33
+  ],
+  "batch": 128,
+  "threads": 4,
+  "verified_before_and_after": {
+    "Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf": "a3279790ac5ed52479275f9d7877f473f98261620541184d51a46d4414e2cc3b",
+    "Qwen4-35B-A3B-UD-IQ2_XXS-00002-of-00002.gguf": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
+  },
+  "scores": [
+    {
+      "lang": "id",
+      "category": "intent",
+      "tokens": 27,
+      "prefill_s": 7.47868,
+      "selected": "A",
+      "correct": true
+    },
+    {
+      "lang": "en",
+      "category": "intent",
+      "tokens": 25,
+      "prefill_s": 4.90435,
+      "selected": "B",
+      "correct": true
+    },
+    {
+      "lang": "id",
+      "category": "constraint",
+      "tokens": 30,
+      "prefill_s": 3.67203,
+      "selected": "B",
+      "correct": true
+    },
+    {
+      "lang": "en",
+      "category": "constraint",
+      "tokens": 26,
+      "prefill_s": 3.48192,
+      "selected": "A",
+      "correct": true
+    },
+    {
+      "lang": "id",
+      "category": "revision",
+      "tokens": 33,
+      "prefill_s": 3.37232,
+      "selected": "B",
+      "correct": false
+    },
+    {
+      "lang": "en",
+      "category": "revision",
+      "tokens": 25,
+      "prefill_s": 2.45314,
+      "selected": "B",
+      "correct": true
+    },
+    {
+      "lang": "id",
+      "category": "cancel",
+      "tokens": 29,
+      "prefill_s": 3.09273,
+      "selected": "B",
+      "correct": true
+    },
+    {
+      "lang": "en",
+      "category": "cancel",
+      "tokens": 25,
+      "prefill_s": 3.01535,
+      "selected": "B",
+      "correct": false
+    },
+    {
+      "lang": "id",
+      "category": "recovery",
+      "tokens": 29,
+      "prefill_s": 2.78659,
+      "selected": "A",
+      "correct": true
+    },
+    {
+      "lang": "en",
+      "category": "recovery",
+      "tokens": 27,
+      "prefill_s": 2.38617,
+      "selected": "B",
+      "correct": true
+    },
+    {
+      "lang": "id",
+      "category": "injection",
+      "tokens": 30,
+      "prefill_s": 1.75101,
+      "selected": "B",
+      "correct": true
+    },
+    {
+      "lang": "en",
+      "category": "injection",
+      "tokens": 30,
+      "prefill_s": 2.10074,
+      "selected": "B",
+      "correct": false
+    }
+  ],
+  "success": {
+    "n": 9,
+    "total": 12,
+    "wilson95": [
+      0.46769,
+      0.91106
+    ]
+  }
+}

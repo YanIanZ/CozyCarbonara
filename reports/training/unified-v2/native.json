@@ -1,0 +1,48 @@
+{
+  "217": {
+    "max_abs": {
+      "anchor": 0.00042724609375,
+      "off": 0.00018310546875,
+      "bypass": 3.0517578125e-05
+    },
+    "atol": 0.0002,
+    "rtol": 2e-05,
+    "exact_routes": {
+      "native": 5520,
+      "mind": 1840
+    },
+    "requests_checked": 120,
+    "cancellation": true,
+    "reset_exact": true,
+    "corrupt_rejected": true,
+    "missing_rejected": true,
+    "external_read_rejected": true,
+    "sandbox": "macOS source and model stores denied, no network",
+    "native_process_seconds": 0.12231591599993408,
+    "engine_sha256": "3c3a605ebc1387c6aa08a85eca82a5fd7de92b425b9ad43546259974be9dd249",
+    "manifest_sha256": "ef5fbd14d746cbd532f731d6977798b76d51efa60737718efe2c3d86095a0bd1"
+  },
+  "218": {
+    "max_abs": {
+      "anchor": 0.00028228759765625,
+      "off": 0.0001068115234375,
+      "bypass": 3.0517578125e-05
+    },
+    "atol": 0.0002,
+    "rtol": 2e-05,
+    "exact_routes": {
+      "native": 5520,
+      "mind": 1840
+    },
+    "requests_checked": 120,
+    "cancellation": true,
+    "reset_exact": true,
+    "corrupt_rejected": true,
+    "missing_rejected": true,
+    "external_read_rejected": true,
+    "sandbox": "macOS source and model stores denied, no network",
+    "native_process_seconds": 0.09706187499978114,
+    "engine_sha256": "3c3a605ebc1387c6aa08a85eca82a5fd7de92b425b9ad43546259974be9dd249",
+    "manifest_sha256": "e627b95ecad9959de4d1e27fedb844072a42439703c5b2fbe449a06a31c5fd50"
+  }
+}
