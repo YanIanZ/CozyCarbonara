@@ -44,17 +44,21 @@ impl SessionManager {
     }
 
     /// Append one durable record. Flushes every write: a crash may lose the
-    /// in-flight event but never a prefix of the log.
+    /// in-flight event but never a prefix of the log. Payloads are redacted
+    /// before they touch disk (brief section 13): credentials that leaked
+    /// into tool output or model messages cannot survive in the transcript.
     pub fn append(
         &mut self,
         seq: u64,
         kind: &str,
         payload: &serde_json::Value,
     ) -> std::io::Result<()> {
+        let mut payload = payload.clone();
+        super::security::redact(&mut payload);
         let rec = SessionRecord {
             seq,
             kind: kind.to_string(),
-            payload: payload.clone(),
+            payload,
         };
         let mut line = serde_json::to_string(&rec)?;
         line.push('\n');
@@ -181,6 +185,23 @@ mod tests {
         assert_eq!(records.len(), 2);
         assert_eq!(records[0].seq, 1);
         assert_eq!(records[1].kind, "task_updated");
+    }
+
+    #[test]
+    fn appended_payloads_are_redacted_on_disk() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut sm = SessionManager::open(dir.path(), "sec1").unwrap();
+        sm.append(
+            1,
+            "tool_completed",
+            &serde_json::json!({"summary":"curl failed: Bearer eyJhbGciOiJIUzI1NiJ9.secretvalue"}),
+        )
+        .unwrap();
+        let raw = std::fs::read_to_string(dir.path().join("sec1.jsonl")).unwrap();
+        assert!(!raw.contains("secretvalue"), "raw secret on disk: {raw}");
+        assert!(raw.contains("***REDACTED***"), "marker present: {raw}");
+        let records = SessionManager::replay(dir.path(), "sec1").unwrap();
+        assert_eq!(records.len(), 1);
     }
 
     #[test]

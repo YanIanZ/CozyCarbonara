@@ -68,6 +68,15 @@ pub enum EventKind {
         call_id: String,
         error: String,
     },
+    /// H5 audit record: one per executed tool call. `args_digest` is a
+    /// non-reversible fingerprint for correlation, never the arguments
+    /// themselves (they may carry secrets even after redaction).
+    ToolAudited {
+        tool: String,
+        ok: bool,
+        duration_ms: u64,
+        args_digest: String,
+    },
     ArtifactCreated {
         path: String,
     },

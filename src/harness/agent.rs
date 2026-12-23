@@ -245,6 +245,22 @@ impl<'a> AgentRun<'a> {
                             .await;
                         let duration_ms =
                             u64::try_from(step_started.elapsed().as_millis()).unwrap_or(u64::MAX);
+                        // Audit trail (H5): one durable record per executed
+                        // call with the outcome class. Redaction happens in
+                        // SessionManager::append, so a secret surfaced by the
+                        // tool cannot survive in the audit log either. The
+                        // args fingerprint is a deterministic hash, not the
+                        // arguments themselves: correlation without logging
+                        // their content.
+                        use std::hash::{Hash, Hasher};
+                        let mut h = std::collections::hash_map::DefaultHasher::new();
+                        call.arguments.to_string().hash(&mut h);
+                        self.emit(EventKind::ToolAudited {
+                            tool: call.name.clone(),
+                            ok: outcome.ok,
+                            duration_ms,
+                            args_digest: format!("{:016x}", h.finish()),
+                        })?;
                         let (kind, result_msg) = if outcome.ok {
                             (
                                 EventKind::ToolCompleted {

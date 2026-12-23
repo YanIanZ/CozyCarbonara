@@ -94,4 +94,25 @@ async fn full_loop_tool_call_then_answer() {
         }
         other => panic!("expected Completed, got {other:?}"),
     }
+
+    // H5 audit trail: the executed call produced one durable ToolAudited
+    // record, and secrets injected into tool output would be redacted on
+    // disk by SessionManager::append (covered in session tests).
+    let session_id = run.session.session_id().to_string();
+    let records =
+        crate::harness::session::SessionManager::replay(session_dir.path(), &session_id).unwrap();
+    let audited: Vec<_> = records
+        .iter()
+        .filter(|r| r.payload.get("type").and_then(|t| t.as_str()) == Some("tool_audited"))
+        .collect();
+    assert_eq!(audited.len(), 1, "one audit record: {audited:?}");
+    assert_eq!(audited[0].payload["tool"], "file_read");
+    assert_eq!(audited[0].payload["ok"], true);
+    assert!(
+        audited[0].payload["args_digest"]
+            .as_str()
+            .map(|d| d.len() == 16)
+            .unwrap_or(false),
+        "16-hex args digest present"
+    );
 }
