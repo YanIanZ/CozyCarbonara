@@ -240,35 +240,44 @@ impl<'a> AgentRun<'a> {
                             }));
                             return Ok(self.finish_partial("batas tool calls"));
                         }
-                        let drift = self.goal.check_drift(&self.call_log);
-                        if let DriftSignal::RepeatedToolCall { tool, count } = drift {
-                            // Reply to the tool_call, then tell the model why
-                            // it was not executed.
-                            self.history.push(json!({
-                                "role": "tool",
-                                "tool_call_id": call.id,
-                                "content": format!("tidak dijalankan: '{tool}' sudah dipanggil {count} kali dengan argumen sama"),
-                            }));
-                            drift_note = Some(format!(
-                                "Tool '{tool}' dipanggil {count} kali dengan argumen sama. Hentikan pengulangan dan selesaikan tugas."
-                            ));
-                            continue;
-                        }
                         let remaining = self.budget.max_duration.saturating_sub(started.elapsed());
                         if remaining.is_zero() {
                             return Ok(self.finish_partial("batas waktu"));
+                        }
+                        self.emit(EventKind::ToolRequested {
+                            call_id: call.id.clone(),
+                            tool: call.name.clone(),
+                        })?;
+                        let arguments = call.arguments.to_string();
+                        let drift = self
+                            .goal
+                            .check_drift(&self.call_log, &call.name, &arguments);
+                        if let DriftSignal::RepeatedToolCall { tool, count } = drift {
+                            // Keep a protocol reply for the model and a
+                            // terminal event for the activity timeline.
+                            let error = format!(
+                                "tidak dijalankan: '{tool}' sudah dipanggil {count} kali dengan argumen sama"
+                            );
+                            self.emit(EventKind::ToolFailed {
+                                call_id: call.id.clone(),
+                                error: error.clone(),
+                            })?;
+                            self.history.push(json!({
+                                "role": "tool",
+                                "tool_call_id": call.id,
+                                "content": error,
+                            }));
+                            drift_note = Some(format!(
+                                "Tool '{tool}' dipanggil {count} kali dengan argumen sama. Pilih tindakan berbeda jika tugas belum selesai."
+                            ));
+                            continue;
                         }
                         let step_budget = Budget {
                             max_duration: remaining,
                             ..self.budget
                         };
-                        self.emit(EventKind::ToolRequested {
-                            call_id: call.id.clone(),
-                            tool: call.name.clone(),
-                        })?;
                         self.tool_calls += 1;
-                        self.call_log
-                            .push((call.name.clone(), call.arguments.to_string()));
+                        self.call_log.push((call.name.clone(), arguments));
                         self.emit(EventKind::ToolStarted {
                             call_id: call.id.clone(),
                         })?;

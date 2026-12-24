@@ -89,6 +89,56 @@ async fn recovers_invalid_batch_then_executes_one_tool_and_answers() {
 }
 
 #[tokio::test]
+async fn rejects_repetition_and_runs_distinct_action_in_same_batch() -> anyhow::Result<()> {
+    use crate::harness::{
+        agent::{AgentRun, RunOutcome},
+        session::SessionManager,
+    };
+    let root = tempfile::tempdir()?;
+    let sessions = tempfile::tempdir()?;
+    std::fs::write(root.path().join("a.txt"), "first")?;
+    std::fs::write(root.path().join("b.txt"), "second")?;
+    let calls: Vec<Value> = ["a.txt", "a.txt", "a.txt", "a.txt", "b.txt"]
+        .iter()
+        .enumerate()
+        .map(|(i, path)| {
+            json!({
+                "id":format!("call-{i}"),
+                "function":{"name":"file_read","arguments":{"path":path}},
+            })
+        })
+        .collect();
+    let mut model = ScriptedModel {
+        replies: [
+            json!({"tool_calls": calls}),
+            json!({"content": "Read a.txt and b.txt."}),
+        ]
+        .into(),
+    };
+    let mut run = AgentRun::new("Read a.txt and b.txt", root.path(), sessions.path())?;
+    run.registry = crate::harness::default_registry(root.path());
+    run.budget.max_tool_calls = 4;
+    assert!(matches!(
+        run.run(&mut model).await?,
+        RunOutcome::Completed { tool_calls: 4, .. }
+    ));
+    let records = SessionManager::replay(sessions.path(), run.session.session_id())?;
+    let states = |call_id| {
+        records
+            .iter()
+            .filter(move |record| record.payload["call_id"] == call_id)
+            .map(|record| record.payload["type"].as_str().unwrap())
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(states("call-3"), ["tool_requested", "tool_failed"]);
+    assert_eq!(
+        states("call-4"),
+        ["tool_requested", "tool_started", "tool_completed"]
+    );
+    Ok(())
+}
+
+#[tokio::test]
 async fn truncated_answer_emits_budget_exhaustion() -> anyhow::Result<()> {
     use crate::harness::{
         agent::{AgentRun, RunOutcome},

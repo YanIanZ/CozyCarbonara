@@ -3,8 +3,6 @@
 //! with pure checks, never an extra LLM invocation (brief section 7).
 //! This is the minimal deterministic fallback, clearly NOT CozyMind itself.
 
-use std::collections::HashMap;
-
 #[derive(Debug, Clone)]
 pub struct GoalState {
     pub objective: String,
@@ -19,7 +17,7 @@ pub struct GoalState {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum DriftSignal {
     None,
-    /// Same tool+args repeated more than `MAX_REPEATS` times.
+    /// The proposed tool call has already reached the repetition limit.
     RepeatedToolCall {
         tool: String,
         count: usize,
@@ -56,32 +54,22 @@ impl GoalState {
         }
     }
 
-    /// Pure drift check over the recent call history. `history` is the
-    /// sequence of (tool, args-json) pairs already executed this session.
-    pub fn check_drift(&self, history: &[(String, String)]) -> DriftSignal {
-        // Repetition: exact (tool, args) seen more than MAX_REPEATS times.
-        let mut counts: HashMap<(String, String), usize> = HashMap::new();
-        for (tool, args) in history {
-            let key = (tool.clone(), args.clone());
-            let c = counts.entry(key).or_insert(0);
-            *c += 1;
-            if *c > MAX_REPEATS {
-                return DriftSignal::RepeatedToolCall {
-                    tool: tool.clone(),
-                    count: *c,
-                };
-            }
+    /// Evaluate a proposed action against the calls dispatched so far.
+    pub fn check_drift(&self, history: &[(String, String)], tool: &str, args: &str) -> DriftSignal {
+        let count = history
+            .iter()
+            .filter(|(past_tool, past_args)| past_tool == tool && past_args == args)
+            .count();
+        if count >= MAX_REPEATS {
+            return DriftSignal::RepeatedToolCall {
+                tool: tool.to_owned(),
+                count,
+            };
         }
-        // Unplanned tool: only when a plan exists and the tool is not the
-        // terminal reporting step.
-        if !self.plan.is_empty() && !history.is_empty() {
-            let last = history.last().unwrap();
-            let known = self.plan.iter().any(|step| step.contains(&last.0));
-            if !known {
-                return DriftSignal::UnplannedTool {
-                    tool: last.0.clone(),
-                };
-            }
+        if !self.plan.is_empty() && !self.plan.iter().any(|step| step.contains(tool)) {
+            return DriftSignal::UnplannedTool {
+                tool: tool.to_owned(),
+            };
         }
         DriftSignal::None
     }
@@ -103,45 +91,44 @@ mod tests {
     use super::*;
 
     #[test]
-    fn repeats_beyond_threshold_flag_drift() {
+    fn fourth_identical_call_flags_drift() {
         let g = GoalState::new("fix the test");
-        let history = vec![
-            ("file_read".into(), "{\"path\":\"a.rs\"}".into()),
-            ("file_read".into(), "{\"path\":\"a.rs\"}".into()),
-            ("file_read".into(), "{\"path\":\"a.rs\"}".into()),
-            ("file_read".into(), "{\"path\":\"a.rs\"}".into()),
-        ];
-        assert!(matches!(
-            g.check_drift(&history),
-            DriftSignal::RepeatedToolCall { .. }
-        ));
+        let history = vec![("file_read".into(), "{\"path\":\"a.rs\"}".into()); 3];
+        assert_eq!(
+            g.check_drift(&history, "file_read", "{\"path\":\"a.rs\"}"),
+            DriftSignal::RepeatedToolCall {
+                tool: "file_read".into(),
+                count: 3,
+            }
+        );
     }
 
     #[test]
-    fn three_repeats_are_still_fine() {
+    fn first_three_identical_calls_are_allowed() {
         let g = GoalState::new("obj");
-        let history: Vec<(String, String)> = (0..3)
-            .map(|_| ("file_read".into(), "{\"path\":\"a.rs\"}".into()))
-            .collect();
-        assert_eq!(g.check_drift(&history), DriftSignal::None);
+        let history = vec![("file_read".into(), "{\"path\":\"a.rs\"}".into()); 2];
+        assert_eq!(
+            g.check_drift(&history, "file_read", "{\"path\":\"a.rs\"}"),
+            DriftSignal::None
+        );
     }
 
     #[test]
     fn different_args_do_not_count_as_repetition() {
         let g = GoalState::new("obj");
-        let history = (0..5)
-            .map(|i| ("file_read".into(), format!("{{\"path\":\"{i}.rs\"}}")))
-            .collect::<Vec<_>>();
-        assert_eq!(g.check_drift(&history), DriftSignal::None);
+        let history = vec![("file_read".into(), "{\"path\":\"a.rs\"}".into()); 3];
+        assert_eq!(
+            g.check_drift(&history, "file_read", "{\"path\":\"b.rs\"}"),
+            DriftSignal::None
+        );
     }
 
     #[test]
     fn unplanned_tool_flagged_when_plan_exists() {
         let mut g = GoalState::new("obj");
         g.plan = vec!["file_read the source".into(), "run_tests to verify".into()];
-        let history = vec![("web_search".into(), "{\"query\":\"x\"}".into())];
         assert!(matches!(
-            g.check_drift(&history),
+            g.check_drift(&[], "web_search", "{\"query\":\"x\"}"),
             DriftSignal::UnplannedTool { .. }
         ));
     }
@@ -149,8 +136,7 @@ mod tests {
     #[test]
     fn no_plan_means_no_unplanned_flag() {
         let g = GoalState::new("obj");
-        let history = vec![("web_search".into(), "{}".into())];
-        assert_eq!(g.check_drift(&history), DriftSignal::None);
+        assert_eq!(g.check_drift(&[], "web_search", "{}"), DriftSignal::None);
     }
 
     #[test]

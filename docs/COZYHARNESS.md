@@ -39,7 +39,10 @@ accepts object arguments in the history. llama-server renders the model
 prompt and exposes decoded tool calls through the structured API. The
 reference shard is the Qwen4-35B-A3B UD-IQ2_XXS split GGUF, registry revision
 `3260a77d`. Model engineering PR #4 concerns independent CozyQwen and
-CozyMind research. The present `GoalState` is a deterministic Rust fallback.
+CozyMind research. The present `GoalState` is a deterministic Rust fallback. Its repeat guard
+allows three dispatches of a tool with identical JSON arguments. It checks
+each subsequent proposed action and records rejected calls without dispatch.
+Distinct actions can still proceed in the same turn.
 RapidInfer research and the active llama-server backend are separate.
 
 ## Upstream compatibility matrix
@@ -80,8 +83,10 @@ before third-party registration can share this pipeline.
 
 Read-only filesystem operations are confined to the configured
 workspace. Package installation, credential access, writes, and network
-or terminal tools require a policy decision. The Web run has no
-execution grant for escalated tools and its registry excludes shell.
+or terminal tools require a policy decision. The CLI shell runner
+terminates its POSIX process group on timeout. Descendants that leave the
+group and processes that outlive a successful shell exit still require
+OS-level isolation. The Web run has no execution grant for escalated tools and its registry excludes shell.
 The bearer token protects access to the localhost run endpoint.
 Per-user session ownership, a secure approval channel and OS-level
 sandboxing remain prerequisites for wider exposure.

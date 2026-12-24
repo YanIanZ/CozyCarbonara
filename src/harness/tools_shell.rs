@@ -106,6 +106,11 @@ pub fn register_shell_tools(reg: &mut ToolRegistry) {
             cmd.env("PATH", "/usr/bin:/bin:/usr/local/bin:/opt/homebrew/bin");
             cmd.env("HOME", std::env::var("HOME").unwrap_or_else(|_| "/tmp".into()));
 
+            #[cfg(unix)]
+            {
+                use std::os::unix::process::CommandExt;
+                cmd.process_group(0);
+            }
             let started = std::time::Instant::now();
             let mut child = cmd.spawn().map_err(|e| format!("spawn gagal: {e}"))?;
             // Drain both pipes on threads WHILE the process runs: a pipe
@@ -165,6 +170,13 @@ pub fn register_shell_tools(reg: &mut ToolRegistry) {
                     Ok(Some(st)) => break Ok(st),
                     Ok(None) => {
                         if started.elapsed() > deadline {
+                            #[cfg(unix)]
+                            if let Ok(group) = libc::pid_t::try_from(child.id()) {
+                                // The child owns a new process group and has
+                                // not been reaped. Its children can hold the
+                                // output pipes open after the shell stops.
+                                unsafe { libc::killpg(group, libc::SIGKILL) };
+                            }
                             let _ = child.kill();
                             let _ = child.wait();
                             break Err(());
@@ -246,6 +258,7 @@ mod tests {
         assert_eq!(out.content["approval_required"], true);
     }
 
+    #[cfg(unix)]
     #[tokio::test]
     async fn shell_runs_after_grant_and_captures_output() {
         let (_d, reg, mut perms) = setup();
@@ -265,14 +278,16 @@ mod tests {
         assert_eq!(out.content["timed_out"], false);
     }
 
+    #[cfg(unix)]
     #[tokio::test]
     async fn shell_timeout_reports_independent_fields() {
         let (_d, reg, mut perms) = setup();
         perms.grant("shell_run", PermissionLevel::AllowThisSession);
+        let started = std::time::Instant::now();
         let out = reg
             .execute(
                 "shell_run",
-                &json!({"command":"sleep 300","timeout_secs":1}),
+                &json!({"command":"sleep 300 & wait","timeout_secs":1}),
                 &perms,
                 &Budget::default(),
             )
@@ -281,6 +296,7 @@ mod tests {
         assert_eq!(out.content["ok"], false);
         assert_eq!(out.content["timed_out"], true);
         assert!(out.content["exit_code"].is_null());
+        assert!(started.elapsed() < Duration::from_secs(5));
     }
 
     #[tokio::test]
@@ -307,6 +323,7 @@ mod tests {
         assert!(!out2.ok);
     }
 
+    #[cfg(unix)]
     #[tokio::test]
     async fn shell_cwd_is_workspace() {
         let (_d, reg, mut perms) = setup();
@@ -327,6 +344,7 @@ mod tests {
         );
     }
 
+    #[cfg(unix)]
     #[tokio::test]
     async fn shell_output_is_capped() {
         let (_d, reg, mut perms) = setup();

@@ -12,6 +12,7 @@ M2-T02 A menangani gateway, Q1-T02 B menangani pembanding native, agen utama men
 | M3-T01 Privasi hybrid | M1 M2 | Utama | TODO | — | — | — | Tunggu M1 M2 |
 | H0–H3 CozyHarness | M1 | Utama | ACTIVE | [Audit, baseline dan probe lokal](docs/COZYHARNESS.md). Tool-call JSON teramati dari CozyQwen1.2. Runtime menolak batch rusak sebelum dispatch. | cozy/cozyharness-live-validation | LOCAL | Konteks, pemilihan paralel, dan recovery |
 | H4–H10 CozyHarness | H1–H3 | Utama | ACTIVE | Tool registry, audit log, Axum loopback menyediakan SSE, replay per sesi dan pembatalan ketika koneksi ditutup. Klien MCP stdio tersedia sebagian. | cozy/cozyharness-web-events | LOCAL | Integrasi UI, isolasi, izin, artefak, MCP dan verifikasi produksi |
+| H9 Goal Integrity | H3 | Utama | ACTIVE | Guard deterministik memeriksa tindakan berikutnya dan mencatat aksi berulang yang ditolak. | cozy/cozyharness-web-events | LOCAL | Integrasi CozyMind dan uji retensi konteks panjang |
 | M4-T01 Tools | M1 M3 | Utama | TODO | — | — | — | Tunggu M1 M3 |
 | M5-T01 Reasoning | M4 | Utama | TODO | — | — | — | Tunggu M4 |
 | M6-T01 Memori | M4 | Utama | TODO | — | — | — | Tunggu M4 |

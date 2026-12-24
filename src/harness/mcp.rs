@@ -337,7 +337,7 @@ mod tests {
     fn echo_server_config(script: &str, name: &str) -> McpServerConfig {
         McpServerConfig {
             name: name.to_string(),
-            command: "python3".into(),
+            command: if cfg!(windows) { "python" } else { "python3" }.into(),
             args: vec!["-c".into(), script.into()],
             env: vec![],
         }

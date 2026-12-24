@@ -295,13 +295,15 @@ mod tests {
         assert_eq!(matches[0], "sub/b.rs");
     }
 
+    #[cfg(unix)]
     #[tokio::test]
     async fn symlink_swap_after_check_is_blocked_at_open_time() {
         // Simulates TOCTOU: the permission check ran on a normal path, then a
         // symlink to an outside file appears before the tool opens it.
         let dir = tempfile::tempdir().unwrap();
         let root = dir.path().to_path_buf();
-        let outside = std::env::temp_dir().join("cozy-toctou-target.txt");
+        let outside_dir = tempfile::tempdir().unwrap();
+        let outside = outside_dir.path().join("outside.txt");
         std::fs::write(&outside, "secret").unwrap();
         std::fs::write(root.join("a.rs"), "ok").unwrap();
 
@@ -311,7 +313,6 @@ mod tests {
 
         // Direct read of an absolute symlink outside root is denied.
         let link = root.join("evil.rs");
-        #[cfg(unix)]
         std::os::unix::fs::symlink(&outside, &link).unwrap();
         let out = reg
             .execute(
@@ -322,7 +323,6 @@ mod tests {
             )
             .await;
         assert!(!out.ok, "symlink escape must fail: {:?}", out.content);
-        let _ = std::fs::remove_file(&outside);
     }
 
     #[tokio::test]
