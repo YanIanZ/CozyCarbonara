@@ -21,6 +21,22 @@ pub struct SessionRecord {
     pub payload: serde_json::Value,
 }
 
+impl SessionRecord {
+    pub fn from_event(event: &HarnessEvent) -> serde_json::Result<Self> {
+        let mut payload = serde_json::to_value(&event.kind)?;
+        super::security::redact(&mut payload);
+        Ok(Self {
+            seq: event.seq,
+            kind: "event".into(),
+            timestamp_ms: event
+                .ts
+                .and_then(|time| time.duration_since(SystemTime::UNIX_EPOCH).ok())
+                .and_then(|elapsed| u64::try_from(elapsed.as_millis()).ok()),
+            payload,
+        })
+    }
+}
+
 pub struct SessionManager {
     dir: PathBuf,
     session_id: String,
@@ -56,16 +72,7 @@ impl SessionManager {
     /// Append one record with the original event time. Redact the payload
     /// before writing the journal.
     pub fn append_event(&mut self, event: &HarnessEvent) -> std::io::Result<()> {
-        let timestamp_ms = event
-            .ts
-            .and_then(|time| time.duration_since(SystemTime::UNIX_EPOCH).ok())
-            .and_then(|elapsed| u64::try_from(elapsed.as_millis()).ok());
-        self.append_record(
-            event.seq,
-            "event",
-            timestamp_ms,
-            &serde_json::to_value(&event.kind)?,
-        )
+        self.write_record(SessionRecord::from_event(event)?)
     }
 
     #[cfg(test)]
@@ -75,31 +82,24 @@ impl SessionManager {
         kind: &str,
         payload: &serde_json::Value,
     ) -> std::io::Result<()> {
-        self.append_record(seq, kind, None, payload)
-    }
-
-    fn append_record(
-        &mut self,
-        seq: u64,
-        kind: &str,
-        timestamp_ms: Option<u64>,
-        payload: &serde_json::Value,
-    ) -> std::io::Result<()> {
         let mut payload = payload.clone();
         super::security::redact(&mut payload);
-        let rec = SessionRecord {
+        self.write_record(SessionRecord {
             seq,
             kind: kind.to_string(),
-            timestamp_ms,
+            timestamp_ms: None,
             payload,
-        };
+        })
+    }
+
+    fn write_record(&mut self, rec: SessionRecord) -> std::io::Result<()> {
         let mut line = serde_json::to_string(&rec)?;
         line.push('\n');
         if let Some(f) = self.log.as_mut() {
             f.write_all(line.as_bytes())?;
             f.flush()?;
         }
-        self.last_seq = seq;
+        self.last_seq = rec.seq;
         Ok(())
     }
 

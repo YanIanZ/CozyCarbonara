@@ -6,7 +6,7 @@ The direct chat API retains its existing route and SSE stream.
 
 ## Workspace audit
 
-The implementation checkpoint is `b486abf` on `cozy/cozyharness`, forked
+The initial implementation checkpoint was `b486abf` on `cozy/cozyharness`, forked
 from the M2 gateway line at `b7edc25`. After fetching `origin`, both
 `origin/main` (`aa181bd`) and `origin/cozy/m2-gateway` (`b7edc25`) were
 ancestors of this checkpoint. GitHub showed open PRs #1 (Q0) and #3 (M2)
@@ -14,13 +14,17 @@ and draft PR #4 (model engineering). An MCP stdio commit landed in the
 shared checkout during the audit. The verification worktree branches
 from that commit. The Q0, Q1, model engineering, and RapidInfer worktrees
 continue independently. Model weights, template presets, and pending
-research files remain owned by those workstreams.
+research files remain owned by those workstreams. The live activity branch
+`cozy/cozyharness-web-events` starts from the clean live-validation tip
+`0f0eaac`. The shared harness checkout still contains untracked model and
+runtime work. The model adapter keeps the existing chat-completions request
+contract used by that inference workstream.
 
 The release path has two local entry points. `cozy web` launches the
 llama-server UI and its native /v1 chat API on loopback port 18100.
 `cozy serve` runs the Axum chat API and the opt-in
-`POST /v1/harness/run` endpoint. The endpoint returns a JSON transcript
-after execution. Its chat and agent routes share one supervised inference
+`POST /v1/harness/run` endpoint. The endpoint supports a JSON transcript or
+a live SSE response. Its chat and agent routes share one supervised inference
 process and one concurrency slot. The agent route requires
 `local.agent_workspace` in TOML and a dedicated `COZY_AGENT_TOKEN` in the
 `cozy serve` process environment. Supply it as an Authorization bearer
@@ -55,11 +59,11 @@ and [Cordis](licenses/cordis-MIT.txt) MIT notices identify the references.
 | Providers | DSH `packages/llm/llm/src/index.ts`, `packages/llm/llm-deepseek/src/adapter.ts` | Provider abstraction and hosted adapter | Adapt the interface in `harness/model.rs`, reject hosted adapter | Loopback client disables proxies and redirects. Reuse connection across model turns | Streams text and tool-call chunks from the model server and dispatches after the completion closes |
 | Session and recovery | DSH `packages/core/session/src/session.ts`, `packages/core/session/src/repair.ts` | Ordered session log, interruption repair and recovery | Adapt in `harness/session.rs` | Redact journal payloads. Restrict new Unix journals to their owner | Replay with stable event IDs and timestamps. Resumption pending |
 | Context and compaction | DSH `packages/core/system-prompt/src/index.ts`, `packages/compaction/compaction-basic/src/index.ts` | Assemble scoped context and compact prior history | Adapt with `GoalState` and bounded context, keeping the original objective | Preserve tool outputs as data. Compaction can cut prompt prefill and retained history | Deterministic goal state. Compaction pending |
-| Web and streaming | DSH `packages/host/webserver/src/index.ts`, `packages/core/agent-loop/src/assistant-stream.ts`, `apps/web/src/main.ts` | Web composition, transient assistant chunks and durable committed messages | Rewrite against existing Cozy Web with Axum and the harness event envelope | Keep private reasoning out of events. Render safe outputs and bound buffering | Direct chat SSE and separate harness JSON endpoint |
+| Web and streaming | DSH `packages/host/webserver/src/index.ts`, `packages/core/agent-loop/src/assistant-stream.ts`, `apps/web/src/main.ts` | Web composition, transient assistant chunks and durable committed messages | Rewrite against existing Cozy Web with Axum and the harness event envelope | Keep private reasoning out of events. Render safe outputs and bound buffering | Direct chat SSE, live harness activity and cursor replay |
 | Approval and sandbox | DSH `packages/interaction/user-approval/src/index.ts`, `packages/sandbox/sandbox-policy/src/index.ts`, `docs/subsystems/approval.md` | Approval service and policy-based sandbox selection | Adapt in `harness/permissions.rs` and `harness/security.rs` | Workspace checks and escalation gates exist. Process isolation, user-scoped approval and production hardening are open | Partial |
 | Built-in plugins | DSH `packages/fs/tool-fs/src/index.ts`, `packages/shell/tool-bash/src/index.ts`, `packages/web/tool-web/src/index.ts` | Execution contracts backed by filesystem, shell and web services | Adapt contracts in `harness/tools_*.rs`; keep local Rust implementations | Local reads have no network side effects. Shell and data egress require explicit grants | Partial tool catalog |
 | MCP and extensions | DSH `packages/mcp/mcp-client/src/transport.ts`, `packages/mcp/mcp-client/src/tool-loading.ts` | Transport dispatch, remote discovery and tool registration | Adapt under `harness/mcp.rs` | Treat configured executables as trusted code. Bound calls and discovery before enabling extensions in Web | Stdio client scaffold with tests. Product configuration and HTTP pending |
-| Safety and testing | DSH `docs/testing.md`, `packages/core/agent-loop/tests/tool-calls.spec.ts`, `apps/cli/tests/profiles/web-auth.e2e.ts` | Replay and live probes, tool contracts and auth tests | Adapt verification with scripted models, real tools and a local inference smoke | Keep live samples and CI fixtures separate. Verify the actual workspace result | Rust tests and opt-in local smoke. Production drills pending |
+| Safety and testing | DSH `SAFETY.md`, `docs/testing.md`, `packages/core/agent-loop/tests/tool-calls.spec.ts`, `apps/cli/tests/web-auth.e2e.ts` | Replay and live probes, tool contracts and auth tests | Adapt verification with scripted models, real tools and a local inference smoke | Keep live samples and CI fixtures separate. Verify the actual workspace result | Rust tests and opt-in local smoke. Production drills pending |
 
 ## Tool, plugin and session boundaries
 
@@ -88,15 +92,43 @@ The CLI and Web entry points currently have no MCP manifest loading or
 enable/disable surface. Streamable HTTP, resource and prompt discovery,
 authentication, and reconnection remain open.
 
-The local journal records ordered events, discards private model
-reasoning at the adapter, and redacts recognized secrets in event
-payloads before persistence. Stable event IDs use the session ID and
-sequence number. Historical records without a timestamp still replay
-with their sequence-based identity. The HTTP route returns the activity
-transcript after the run. It has no session resumption or event stream
-for the browser yet.
+## Live activity API
+
+Start `cozy serve` on loopback with a configured `local.agent_workspace`
+and `COZY_AGENT_TOKEN`. With the same bearer token, send
+`{"prompt":"Read fixture.txt","stream":true}` to `POST /v1/harness/run`.
+Omit `stream` or send `false` for the existing JSON response. Agents and
+ordinary chat share one inference slot. A competing request receives HTTP 429.
+
+Each SSE frame uses the event kind as its `event` field and contains a JSON
+envelope with `id`, `session_id`, `seq`, `timestamp_ms`, `kind`, and
+`payload`. A frame is published after its journal record is written.
+The adapter discards private reasoning and the live feed uses the same
+recognized-secret redaction as the journal. Final text arrives in
+`message_delta` after the agent accepts the answer. A client should require
+`agent_completed`, `agent_budget_exhausted`, `agent_failed`, or
+`agent_cancelled` before treating the stream as settled.
+
+Closing the stream cancels the active model request, and the worker retains
+the inference slot through cancellation. A pending synchronous tool may take
+until its bounded wait to reach the next cancellation checkpoint. Run
+`GET /v1/harness/sessions/{id}/events?after=<last-seq>` with the same
+bearer token to recover records after the last received sequence. The JSON
+array is named `events`. Deduplicate by `id`. Follow an interrupted stream
+with replay until a terminal event appears. Replay reads recorded events
+within the running server instance. Sessions use a temporary directory and
+are removed on orderly shutdown. Agent execution resumption and recovery
+across server restarts are still open.
 
 ## Local verification
+
+The H6 HTTP integration test runs the CLI and Axum over real loopback
+sockets against a deterministic llama-server stand-in. It verifies agent
+authorization, stable ordered SSE envelopes, cursor replay, cancellation of
+the upstream request, the recorded terminal state, and reuse of the shared
+slot by ordinary chat. The workspace suite passed with 138 tests. One
+parallel run hit the existing downloader lock test intermittently. That test
+passed in the serial workspace run.
 
 The live integration tests create isolated workspaces with random markers.
 One reads a known filename and the other must follow a random filename
@@ -120,6 +152,14 @@ The single-read task took **26.8 s**. The dependent task took **105.6 s**
 and executed exactly two successful reads. These two observed tasks
 are integration evidence. Concurrent build workload and the shared
 listener make the timings unsuitable for an isolated performance comparison.
+
+A second dependent-read run went through the authenticated `cozy serve`
+SSE route on the M2 using Homebrew llama-server build 13368 and a 4096-token
+context. It performed exactly two successful `file_read` calls, returned the
+random fixture marker, and emitted `agent_completed`. Replay after sequence 2
+matched the remaining streamed events exactly. The request took 71.64 s
+including verification of the model shards and inference startup. This is a
+functional smoke measurement under concurrent build activity.
 
 ### H0 direct-chat baseline
 
@@ -159,13 +199,35 @@ peak memory were outside this sample. A separate tool probe with the same
 settings, a single `file_read` schema and `tool_choice: "auto"` yielded a
 structured call for `fixture.txt` from the actual loaded weights.
 
+### Single-listener 4K control, 2026-12-24
+
+An additional run used the Apple M2 Mac14,2 with 16 GiB unified memory,
+Homebrew llama-server `1.2.0` build 13368 at `7b923e60a`, the cached
+UD-IQ2_XXS shards at registry revision `3260a77d`, and the installed
+CozyQwen1.2 Jinja template with SHA-256
+`5f09e7a96e943b87bf1eb6bbe41f3a517f393dc7c3fcfcc4d620227ba6ca0907`.
+A dedicated local listener used `--ctx-size 4096 --parallel 1
+--ubatch-size 64 -ngl 99 --metrics --offline`, with speculative decoding
+disabled. The same checked-in runner issued both controls once, without
+concurrent inference on that listener.
+
+| Sample | Prompt / output tokens | Prompt tok/s | Decode tok/s | Wall time |
+|---|---:|---:|---:|---:|
+| Rust exact copy | 148 / 55 | 38.70 | 14.09 | 11.48 s |
+| JSON control | 104 / 8 | 21.83 | 7.33 | 7.69 s |
+
+Both outputs passed. This establishes a 4K control for the specified build
+and prompts. The historical 21.9 decode and 94.9 prompt tok/s pair still
+lacks matched conditions. This sample did not measure TTFT, peak memory,
+or agent-vs-chat overhead.
+
 ## Production gates
 
-- Wire Agent and Code modes into Cozy Web with authenticated session
-  ownership, approval decisions, reconnectable activity and stop controls.
-- Extend CLI inference cancellation to user-scoped Web runs and to
-  cancellable tool implementations. A timeout on a synchronous tool bounds
-  the wait and can leave the tool running.
+- Wire Agent and Code modes into the llama-server Cozy Web frontend, with
+  user-scoped session ownership, approvals, the activity timeline, and stop
+  controls.
+- Add cooperative cancellation to tool implementations. A timeout on a
+  synchronous tool bounds the wait and can leave the tool running.
 - Expand model qualification to recovery, parallel calls, streaming
   tool-call delivery to the browser, constrained generation and task suites such as BFCL.
 - Implement plugin lifecycle and MCP configuration and qualify artifacts,

@@ -22,14 +22,16 @@ pub fn redact(value: &mut Value) -> usize {
         Value::String(s) => {
             let mut count = 0;
             let mut out = s.clone();
-            for pat in patterns() {
+            for (prefix, rest_of_line) in patterns() {
                 let mut start = 0;
-                while let Some(pos) = out[start..].find(pat.0) {
-                    let abs = start + pos + pat.0.len();
-                    let end = if pat.1 == usize::MAX {
+                while let Some(pos) = out[start..].find(prefix) {
+                    let abs = start + pos + prefix.len();
+                    let end = if rest_of_line {
                         out.len()
                     } else {
-                        abs.saturating_add(pat.1).min(out.len())
+                        abs + out[abs..]
+                            .find(char::is_whitespace)
+                            .unwrap_or(out.len() - abs)
                     };
                     // Already redacted by an earlier pass (the marker begins
                     // with the same prefix): never re-match the marker.
@@ -55,15 +57,14 @@ pub fn redact(value: &mut Value) -> usize {
     }
 }
 
-/// (prefix, suffix_length): everything after `prefix` for `suffix_length`
-/// chars is the secret. `usize::MAX` means "to end of string".
-fn patterns() -> [(&'static str, usize); 5] {
+/// Prefix and whether to redact the entire remaining value.
+fn patterns() -> [(&'static str, bool); 5] {
     [
-        ("sk-", 40),
-        ("Bearer ", 40),
-        ("bearer ", 40),
-        ("--api-key=", usize::MAX),
-        ("api_key=", usize::MAX),
+        ("sk-", false),
+        ("Bearer ", false),
+        ("bearer ", false),
+        ("--api-key=", true),
+        ("api_key=", true),
     ]
 }
 
@@ -84,6 +85,13 @@ mod tests {
         let mut v = json!("Bearer eyJhbGciOiJIUzI1NiJ9.signature");
         redact(&mut v);
         assert_eq!(v, "Bearer ***REDACTED***");
+    }
+
+    #[test]
+    fn redacts_long_tokens_and_preserves_following_unicode() {
+        let mut value = json!(format!("Bearer {}é berikutnya", "x".repeat(39)));
+        assert_eq!(redact(&mut value), 1);
+        assert_eq!(value, "Bearer ***REDACTED*** berikutnya");
     }
 
     #[test]

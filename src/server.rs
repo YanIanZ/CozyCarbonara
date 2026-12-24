@@ -7,11 +7,12 @@ use crate::{
 use axum::{
     Json, Router,
     body::Body,
-    extract::{DefaultBodyLimit, State},
+    extract::{DefaultBodyLimit, Path, Query, State},
     http::{HeaderMap, StatusCode, header},
     response::{IntoResponse, Response},
     routing::{get, post},
 };
+use serde::Deserialize;
 use serde_json::{Value, json};
 use std::{sync::Arc, time::Duration};
 use subtle::ConstantTimeEq;
@@ -20,6 +21,7 @@ use tokio::sync::{Mutex, Semaphore};
 struct App {
     cfg: Config,
     agent_token: Option<String>,
+    agent_sessions: Option<tempfile::TempDir>,
     runtime: Mutex<Option<Supervisor>>,
     slot: Arc<Semaphore>,
 }
@@ -30,11 +32,16 @@ pub fn cmd_serve(host: &str, port: u16) -> anyhow::Result<()> {
     let cfg = Config::current()?;
     tokio::runtime::Runtime::new()?.block_on(async {
         let listener = tokio::net::TcpListener::bind((ip, port)).await?;
+        let agent_token = std::env::var("COZY_AGENT_TOKEN")
+            .ok()
+            .filter(|token| token.len() >= 32 && token.bytes().all(|byte| byte.is_ascii_graphic()));
+        let agent_sessions = (agent_token.is_some() && cfg.local.agent_workspace.is_some())
+            .then(crate::harness::web::create_session_dir)
+            .transpose()?;
         let state = Arc::new(App {
             cfg,
-            agent_token: std::env::var("COZY_AGENT_TOKEN").ok().filter(|token| {
-                token.len() >= 32 && token.bytes().all(|byte| byte.is_ascii_graphic())
-            }),
+            agent_token,
+            agent_sessions,
             runtime: Mutex::new(None),
             slot: Arc::new(Semaphore::new(1)),
         });
@@ -47,6 +54,7 @@ pub fn cmd_serve(host: &str, port: u16) -> anyhow::Result<()> {
             .route("/v1/models", get(models))
             .route("/v1/chat/completions", post(chat))
             .route("/v1/harness/run", post(harness_run))
+            .route("/v1/harness/sessions/{id}/events", get(harness_events))
             .layer(DefaultBodyLimit::max(1024 * 1024))
             .with_state(state.clone());
         tracing::info!("listening {}", listener.local_addr()?);
@@ -105,28 +113,8 @@ async fn harness_run(
     headers: HeaderMap,
     payload: Result<Json<Value>, axum::extract::rejection::JsonRejection>,
 ) -> Response {
-    let Some(expected_token) = &app.agent_token else {
-        return (
-            StatusCode::FORBIDDEN,
-            Json(json!({"error": "agent mode membutuhkan COZY_AGENT_TOKEN"})),
-        )
-            .into_response();
-    };
-    let authorized = headers
-        .get(header::AUTHORIZATION)
-        .and_then(|value| value.to_str().ok())
-        .and_then(|value| value.split_once(' '))
-        .is_some_and(|(scheme, token)| {
-            scheme.eq_ignore_ascii_case("Bearer")
-                && bool::from(token.as_bytes().ct_eq(expected_token.as_bytes()))
-        });
-    if !authorized {
-        return (
-            StatusCode::UNAUTHORIZED,
-            [(header::WWW_AUTHENTICATE, "Bearer")],
-            Json(json!({"error": "token agent tidak valid"})),
-        )
-            .into_response();
+    if let Some(response) = app.agent_auth_error(&headers) {
+        return response;
     }
     let Ok(Json(body)) = payload else {
         return (
@@ -152,8 +140,19 @@ async fn harness_run(
             return (StatusCode::FORBIDDEN, Json(json!({"error": error}))).into_response();
         }
     };
+    let sessions = app
+        .agent_sessions
+        .as_ref()
+        .expect("configured agent sessions");
     // Serialize with the chat slot: one inference at a time on this host.
-    let _permit = match app.slot.try_acquire() {
+    if body.get("stream").is_some_and(|value| !value.is_boolean()) {
+        return (
+            StatusCode::BAD_REQUEST,
+            Json(json!({"error": "stream harus boolean"})),
+        )
+            .into_response();
+    }
+    let permit = match app.slot.clone().try_acquire_owned() {
         Ok(p) => p,
         Err(_) => {
             return (
@@ -165,11 +164,23 @@ async fn harness_run(
     };
     let result = async {
         let (port, key) = app.inference_endpoint().await?;
-        crate::harness::web::run_agent(&workspace, &app.cfg.reasoning, port, &key, prompt).await
+        let run = crate::harness::web::prepare_run(
+            &workspace,
+            sessions.path(),
+            &app.cfg.reasoning,
+            prompt,
+        )?;
+        let adapter = crate::harness::model::ModelAdapter::loopback(port, &key, None)?;
+        if body["stream"] == true {
+            return Ok(crate::harness::web::stream_run(run, adapter, permit).into_response());
+        }
+        let _permit = permit;
+        let reply = crate::harness::web::run_agent(run, adapter, sessions.path()).await?;
+        Ok::<_, anyhow::Error>(Json(reply).into_response())
     }
     .await;
     match result {
-        Ok(reply) => (StatusCode::OK, Json(reply)).into_response(),
+        Ok(response) => private_agent_response(response),
         Err(error) => {
             tracing::error!("harness failed: {error:#}");
             (
@@ -179,6 +190,53 @@ async fn harness_run(
                 .into_response()
         }
     }
+}
+
+#[derive(Deserialize)]
+struct ReplayCursor {
+    #[serde(default)]
+    after: u64,
+}
+
+async fn harness_events(
+    State(app): State<Arc<App>>,
+    headers: HeaderMap,
+    Path(id): Path<String>,
+    Query(cursor): Query<ReplayCursor>,
+) -> Response {
+    if let Some(response) = app.agent_auth_error(&headers) {
+        return response;
+    }
+    let not_found = || {
+        (
+            StatusCode::NOT_FOUND,
+            Json(json!({"error": "sesi tidak ditemukan"})),
+        )
+            .into_response()
+    };
+    let Some(sessions) = app.agent_sessions.as_ref() else {
+        return not_found();
+    };
+    match crate::harness::web::replay_events(sessions.path(), &id, cursor.after) {
+        Ok(Some(events)) => private_agent_response(Json(json!({"events": events})).into_response()),
+        Ok(None) => not_found(),
+        Err(error) => {
+            tracing::error!("harness replay failed: {error:#}");
+            (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                Json(json!({"error": "gagal membaca sesi"})),
+            )
+                .into_response()
+        }
+    }
+}
+
+fn private_agent_response(mut response: Response) -> Response {
+    response.headers_mut().insert(
+        header::CACHE_CONTROL,
+        axum::http::HeaderValue::from_static("no-store"),
+    );
+    response
 }
 
 fn valid(body: &Value, alias: &str) -> bool {
@@ -291,6 +349,37 @@ async fn forward(
 }
 
 impl App {
+    fn agent_auth_error(&self, headers: &HeaderMap) -> Option<Response> {
+        let Some(expected_token) = &self.agent_token else {
+            return Some(
+                (
+                    StatusCode::FORBIDDEN,
+                    Json(json!({"error": "agent mode membutuhkan COZY_AGENT_TOKEN"})),
+                )
+                    .into_response(),
+            );
+        };
+        let authorized = headers
+            .get(header::AUTHORIZATION)
+            .and_then(|value| value.to_str().ok())
+            .and_then(|value| value.split_once(' '))
+            .is_some_and(|(scheme, token)| {
+                scheme.eq_ignore_ascii_case("Bearer")
+                    && bool::from(token.as_bytes().ct_eq(expected_token.as_bytes()))
+            });
+        if !authorized {
+            return Some(
+                (
+                    StatusCode::UNAUTHORIZED,
+                    [(header::WWW_AUTHENTICATE, "Bearer")],
+                    Json(json!({"error": "token agent tidak valid"})),
+                )
+                    .into_response(),
+            );
+        }
+        None
+    }
+
     /// The caller holds the shared inference permit. Release the runtime mutex
     /// before streaming so readiness checks can still probe the live child.
     async fn inference_endpoint(&self) -> anyhow::Result<(u16, String)> {

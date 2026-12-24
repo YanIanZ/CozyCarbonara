@@ -52,6 +52,17 @@ fn main() -> std::io::Result<()> {
         let body = String::from_utf8(body).unwrap();
         if body.contains("\"tools\":") {
             assert!(body.contains("\"stream\":true"));
+            if body.contains("wait for cancellation") {
+                fs::write("agent-started", b"ok")?;
+                conn.write_all(b"HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nConnection: close\r\n\r\n")?;
+                match conn.read(&mut [0]) {
+                    Ok(0) => {}
+                    Err(e) if e.kind() == std::io::ErrorKind::ConnectionReset => {}
+                    _ => panic!("expected agent inference cancellation"),
+                }
+                fs::write("agent-cancelled", b"ok")?;
+                continue;
+            }
             let frames = if body.contains("\"role\":\"tool\"") {
                 let evidence = fs::read_to_string("fixture.txt")?;
                 assert!(body.contains(&evidence));
@@ -197,7 +208,7 @@ mod tests {
             401
         );
         let agent = agent_request()
-            .bearer_auth(agent_token)
+            .bearer_auth(&agent_token)
             .send()
             .await?
             .error_for_status()?
@@ -206,6 +217,122 @@ mod tests {
         assert_eq!(agent["status"], "completed");
         assert_eq!(agent["answer"], "verified");
         assert_eq!(agent["tool_calls"], 1);
+        let stream_request = |prompt| {
+            client
+                .post(format!("{base}/v1/harness/run"))
+                .json(&json!({"prompt":prompt,"stream":true}))
+        };
+        assert_eq!(
+            stream_request("read fixture.txt").send().await?.status(),
+            401
+        );
+        let stream = stream_request("read fixture.txt")
+            .bearer_auth(&agent_token)
+            .send()
+            .await?
+            .error_for_status()?;
+        assert_eq!(stream.headers()["content-type"], "text/event-stream");
+        let text = stream.text().await?;
+        let mut records = Vec::new();
+        for frame in text.split("\n\n").filter(|frame| !frame.is_empty()) {
+            let fields: std::collections::HashMap<_, _> = frame
+                .lines()
+                .filter_map(|line| line.split_once(": "))
+                .collect();
+            let event: serde_json::Value = serde_json::from_str(fields["data"])?;
+            assert_eq!(event["id"], fields["id"]);
+            assert_eq!(event["kind"], fields["event"]);
+            assert_eq!(event["seq"], records.len() + 1);
+            assert!(event["timestamp_ms"].is_number());
+            records.push(event);
+        }
+        assert_eq!(records.first().unwrap()["kind"], "session_started");
+        assert_eq!(records.last().unwrap()["kind"], "agent_completed");
+        assert!(
+            records
+                .iter()
+                .any(|event| event["kind"] == "tool_completed")
+        );
+        assert!(
+            records
+                .iter()
+                .any(|event| event["payload"]["text"] == "verified")
+        );
+        assert!(
+            records
+                .iter()
+                .all(|event| event["session_id"] == records[0]["session_id"])
+        );
+
+        let events_url = |id: &str| format!("{base}/v1/harness/sessions/{id}/events");
+        let url = events_url(records[0]["session_id"].as_str().unwrap());
+        assert_eq!(client.get(&url).send().await?.status(), 401);
+        let replay = client
+            .get(format!("{url}?after=2"))
+            .bearer_auth(&agent_token)
+            .send()
+            .await?
+            .error_for_status()?;
+        assert_eq!(replay.headers()["cache-control"], "no-store");
+        assert_eq!(
+            replay.json::<serde_json::Value>().await?["events"],
+            json!(records[2..])
+        );
+        assert_eq!(
+            client
+                .get(events_url("invalid"))
+                .bearer_auth(&agent_token)
+                .send()
+                .await?
+                .status(),
+            404
+        );
+
+        let mut active = stream_request("wait for cancellation")
+            .bearer_auth(&agent_token)
+            .send()
+            .await?
+            .error_for_status()?;
+        let mut start = Vec::new();
+        while !start.windows(2).any(|pair| pair == b"\n\n") {
+            start.extend_from_slice(&active.chunk().await?.expect("agent start event"));
+        }
+        let start = std::str::from_utf8(&start)?;
+        let first: serde_json::Value = serde_json::from_str(
+            start
+                .lines()
+                .find_map(|line| line.strip_prefix("data: "))
+                .unwrap(),
+        )?;
+        let url = events_url(first["session_id"].as_str().unwrap());
+        assert_eq!(chat(false).await?.status(), 429);
+        timeout(Duration::from_secs(5), async {
+            while !home.join("agent-started").exists() {
+                sleep(Duration::from_millis(25)).await;
+            }
+        })
+        .await?;
+        drop(active);
+        timeout(Duration::from_secs(5), async {
+            loop {
+                let events: serde_json::Value = client
+                    .get(&url)
+                    .bearer_auth(&agent_token)
+                    .send()
+                    .await?
+                    .error_for_status()?
+                    .json()
+                    .await?;
+                if home.join("agent-cancelled").exists()
+                    && events["events"].as_array().unwrap().last().unwrap()["kind"]
+                        == "agent_cancelled"
+                {
+                    return Ok::<(), reqwest::Error>(());
+                }
+                sleep(Duration::from_millis(50)).await;
+            }
+        })
+        .await??;
         assert_eq!(
             fs::read_to_string(home.join("starts.log"))?,
             "start\nstart\n"

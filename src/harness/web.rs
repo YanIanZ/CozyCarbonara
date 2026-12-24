@@ -1,5 +1,5 @@
 //! Cozy Web agent mode (H6): a loopback-only endpoint that runs the bounded
-//! harness loop for one prompt and returns the transcript.
+//! harness loop for one prompt with either a JSON transcript or live SSE.
 //!
 //! Security contract (brief section 13):
 //! - The server binds loopback only (enforced in cmd_serve); this endpoint
@@ -13,14 +13,17 @@
 //! - One run at a time (the server's single-flight slot), budgets clamped
 //!   server-side regardless of what the request asks for.
 
-use crate::harness::agent::{AgentRun, RunOutcome};
-use crate::harness::core::Budget;
-use crate::harness::session::SessionManager;
+use crate::harness::agent::{AgentRun, RunCancellation, RunOutcome};
+use crate::harness::core::{Budget, EventKind};
+use crate::harness::session::{SessionManager, SessionRecord};
 use crate::harness::tools_fs::register_filesystem_tools;
 use crate::harness::tools_git::register_git_tools;
 use crate::harness::tools_net::register_net_tools;
-use serde_json::json;
+use axum::response::sse::{Event, KeepAlive, Sse};
+use serde_json::{Value, json};
+use std::io;
 use std::time::Duration;
+use tokio::sync::OwnedSemaphorePermit;
 
 /// Hard ceilings for web-triggered runs. Even a generous config cannot
 /// exceed these through the endpoint.
@@ -68,39 +71,141 @@ pub fn configured_workspace(
     Ok(workspace)
 }
 
-/// Run the web agent against the same supervised listener that serves chat.
-pub async fn run_agent(
+pub fn create_session_dir() -> io::Result<tempfile::TempDir> {
+    let mut builder = tempfile::Builder::new();
+    builder.prefix("cozy-web-sessions-");
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        builder.permissions(std::fs::Permissions::from_mode(0o700));
+    }
+    builder.tempdir()
+}
+
+pub fn prepare_run(
     workspace: &std::path::Path,
+    session_dir: &std::path::Path,
     reasoning: &crate::config::ReasoningConfig,
-    port: u16,
-    key: &str,
     prompt: &str,
-) -> anyhow::Result<serde_json::Value> {
-    let session_dir = std::env::temp_dir().join("cozy-harness-sessions");
-    let mut run = AgentRun::new(prompt, workspace, &session_dir)?;
+) -> anyhow::Result<AgentRun<'static>> {
+    let mut run = AgentRun::new(prompt, workspace, session_dir)?;
     run.budget = web_budget(reasoning);
     run.registry = web_registry(workspace);
-    let mut adapter = crate::harness::model::ModelAdapter::loopback(port, key, None)?;
-    let outcome = run.run(&mut adapter).await?;
-    let session_id = run.session.session_id().to_string();
-    let records = SessionManager::replay(&session_dir, &session_id)?;
-    let transcript: Vec<serde_json::Value> = records
-        .iter()
-        .filter_map(|r| {
-            let kind = r.payload.get("type")?.as_str()?;
-            if kind.starts_with("tool_") || kind.starts_with("agent_") || kind == "message_delta" {
-                Some(json!({
-                    "id": format!("{session_id}:{}", r.seq),
-                    "session_id": session_id,
-                    "seq": r.seq,
-                    "timestamp_ms": r.timestamp_ms,
-                    "kind": kind,
-                    "payload": r.payload,
-                }))
-            } else {
-                None
-            }
+    Ok(run)
+}
+
+fn envelope(session_id: &str, record: &SessionRecord) -> Value {
+    json!({
+        "id": format!("{session_id}:{}", record.seq),
+        "session_id": session_id,
+        "seq": record.seq,
+        "timestamp_ms": record.timestamp_ms,
+        "kind": record.payload["type"],
+        "payload": record.payload,
+    })
+}
+
+pub fn replay_events(
+    dir: &std::path::Path,
+    session_id: &str,
+    after: u64,
+) -> io::Result<Option<Vec<Value>>> {
+    let valid = session_id
+        .strip_prefix("ah-")
+        .and_then(|id| {
+            uuid::Uuid::parse_str(id)
+                .ok()
+                .map(|uuid| uuid.to_string() == id)
         })
+        .unwrap_or(false);
+    if !valid {
+        return Ok(None);
+    }
+    let records = SessionManager::replay(dir, session_id)?;
+    if records.is_empty() {
+        return Ok(None);
+    }
+    Ok(Some(
+        records
+            .iter()
+            .filter(|record| record.seq > after)
+            .map(|record| envelope(session_id, record))
+            .collect(),
+    ))
+}
+
+struct CancelOnDrop(Option<RunCancellation>);
+
+impl Drop for CancelOnDrop {
+    fn drop(&mut self) {
+        if let Some(cancellation) = &self.0 {
+            cancellation.cancel("client disconnected");
+        }
+    }
+}
+
+/// The worker retains the inference slot until it has recorded termination.
+pub fn stream_run(
+    mut run: AgentRun<'static>,
+    mut adapter: crate::harness::model::ModelAdapter,
+    permit: OwnedSemaphorePermit,
+) -> Sse<impl futures::Stream<Item = Result<Event, io::Error>>> {
+    let receiver = run.bus.subscribe();
+    let cancellation = CancelOnDrop(Some(run.cancellation()));
+    tokio::spawn(async move {
+        let _permit = permit;
+        if let Err(error) = run.run(&mut adapter).await {
+            tracing::error!("harness stream failed: {error:#}");
+        }
+    });
+
+    let events = futures::stream::unfold(Some((receiver, cancellation)), |state| async move {
+        let (mut receiver, mut cancellation) = state?;
+        match receiver.recv().await {
+            Ok(event) => {
+                let terminal = matches!(
+                    event.kind,
+                    EventKind::AgentCompleted { .. }
+                        | EventKind::AgentBudgetExhausted { .. }
+                        | EventKind::AgentCancelled { .. }
+                        | EventKind::AgentFailed { .. }
+                );
+                let frame = SessionRecord::from_event(&event)
+                    .map(|record| {
+                        Event::default()
+                            .id(event.id)
+                            .event(record.payload["type"].as_str().expect("event type"))
+                            .data(envelope(&event.session_id, &record).to_string())
+                    })
+                    .map_err(io::Error::other);
+                if terminal {
+                    cancellation.0 = None;
+                }
+                let next = (!terminal && frame.is_ok()).then_some((receiver, cancellation));
+                Some((frame, next))
+            }
+            Err(error) => Some((Err(io::Error::other(error)), None)),
+        }
+    });
+    Sse::new(events).keep_alive(KeepAlive::default())
+}
+
+pub async fn run_agent(
+    mut run: AgentRun<'_>,
+    mut adapter: crate::harness::model::ModelAdapter,
+    session_dir: &std::path::Path,
+) -> anyhow::Result<Value> {
+    let outcome = run.run(&mut adapter).await?;
+    let session_id = run.session.session_id();
+    let records = SessionManager::replay(session_dir, session_id)?;
+    let transcript: Vec<Value> = records
+        .iter()
+        .filter(|r| {
+            r.payload["type"].as_str().is_some_and(|kind| {
+                kind.starts_with("tool_") || kind.starts_with("agent_") || kind == "message_delta"
+            })
+        })
+        .map(|record| envelope(session_id, record))
         .collect();
     let (answer, status, tool_calls) = match outcome {
         RunOutcome::Completed { answer, tool_calls } => (answer, "completed", tool_calls),
@@ -110,13 +215,15 @@ pub async fn run_agent(
         RunOutcome::Cancelled { reason } => (reason, "cancelled", 0),
         RunOutcome::Failed { error } => (error, "failed", 0),
     };
-    Ok(json!({
+    let mut reply = json!({
         "session_id": session_id,
         "status": status,
         "answer": answer,
         "tool_calls": tool_calls,
         "transcript": transcript,
-    }))
+    });
+    super::security::redact(&mut reply["answer"]);
+    Ok(reply)
 }
 
 #[cfg(test)]

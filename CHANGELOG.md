@@ -10,6 +10,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/); versioning uses 
 - Promote the native PLE n-gram update and the opt-in 1,048,576-token profile under the CozyQwen1.2 model ID. Legacy aliases, including CozyQwen1.1, reuse the verified Qwen4 shards.
 - Fix web follow-ups when thinking is disabled alongside an enabled effort level. Browser chat drops reasoning from completed turns by default to make more room for follow-ups.
 
+## [0.2.8] — 2026-12-24
+
+### CozyHarness live activity and replay
+
+- Stream authenticated agent activity over SSE, recover journal events by cursor, and cancel inference when the client disconnects.
+
 ## [0.2.7] — 2026-12-23
 
 ### CozyHarness model protocol and verification

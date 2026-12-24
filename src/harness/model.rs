@@ -37,11 +37,11 @@ pub struct Completion {
     pub completion_tokens: u64,
 }
 
-pub struct ModelAdapter<'a> {
+pub struct ModelAdapter {
     client: reqwest::Client,
     url: String,
-    key: &'a str,
-    model: Option<&'a str>,
+    key: String,
+    model: Option<String>,
 }
 
 /// Backend-agnostic completion client. `AgentRun` depends on this trait, so
@@ -102,26 +102,22 @@ pub fn parse_tool_calls(message: &Value) -> ToolCallParse {
     ToolCallParse::Calls(out)
 }
 
-impl<'a> ModelAdapter<'a> {
-    pub fn new(sup: &'a Supervisor) -> anyhow::Result<Self> {
+impl ModelAdapter {
+    pub fn new(sup: &Supervisor) -> anyhow::Result<Self> {
         Self::loopback(sup.port, &sup.key, None)
     }
 
-    pub(super) fn loopback(
-        port: u16,
-        key: &'a str,
-        model: Option<&'a str>,
-    ) -> anyhow::Result<Self> {
+    pub(crate) fn loopback(port: u16, key: &str, model: Option<&str>) -> anyhow::Result<Self> {
         Ok(Self {
             client: crate::supervisor::client()?,
             url: format!("http://127.0.0.1:{port}/v1/chat/completions"),
-            key,
-            model,
+            key: key.to_owned(),
+            model: model.map(str::to_owned),
         })
     }
 }
 
-impl ModelClient for ModelAdapter<'_> {
+impl ModelClient for ModelAdapter {
     fn complete(
         &mut self,
         messages: &[Value],
@@ -132,7 +128,7 @@ impl ModelClient for ModelAdapter<'_> {
     }
 }
 
-impl ModelAdapter<'_> {
+impl ModelAdapter {
     /// Receive one completion over the local server's SSE transport.
     async fn complete_impl(
         &mut self,
@@ -151,12 +147,12 @@ impl ModelAdapter<'_> {
             body["tools"] = tools.clone();
             body["tool_choice"] = json!("auto");
         }
-        if let Some(model) = self.model {
+        if let Some(model) = &self.model {
             body["model"] = json!(model);
         }
         let mut request = self.client.post(&self.url);
         if !self.key.is_empty() {
-            request = request.bearer_auth(self.key);
+            request = request.bearer_auth(&self.key);
         }
         let resp = request.json(&body).timeout(timeout).send().await?;
         let status = resp.status();

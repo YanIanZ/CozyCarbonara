@@ -26,16 +26,25 @@ impl EventBus {
         }
     }
 
-    /// Append an event, stamp its sequence, publish it, and retain it for
-    /// replay. Returns the stamped event so callers can log it durably.
-    pub fn publish(&mut self, kind: super::core::EventKind) -> HarnessEvent {
-        self.seq += 1;
-        let event = HarnessEvent::new(&self.session_id, self.seq, kind);
+    pub fn next_event(&self, kind: super::core::EventKind) -> HarnessEvent {
+        HarnessEvent::new(&self.session_id, self.seq + 1, kind)
+    }
+
+    /// Publish an event after its journal append succeeds.
+    pub fn commit(&mut self, event: HarnessEvent) {
+        debug_assert_eq!(event.seq, self.seq + 1);
+        self.seq = event.seq;
         if self.replay.len() == REPLAY_CAPACITY {
             self.replay.pop_front();
         }
         self.replay.push_back(event.clone());
-        let _ = self.tx.send(event.clone());
+        let _ = self.tx.send(event);
+    }
+
+    #[cfg(test)]
+    fn publish(&mut self, kind: super::core::EventKind) -> HarnessEvent {
+        let event = self.next_event(kind);
+        self.commit(event.clone());
         event
     }
 
@@ -48,7 +57,11 @@ impl EventBus {
     /// ring report the oldest retained sequence so the client can detect the
     /// gap and resynchronize instead of silently missing work.
     pub fn replay_after(&self, after: u64) -> (Vec<HarnessEvent>, bool) {
-        let complete = self.replay.front().map(|e| e.seq <= after).unwrap_or(true);
+        let complete = self
+            .replay
+            .front()
+            .map(|e| e.seq.saturating_sub(1) <= after)
+            .unwrap_or(true);
         let events = self
             .replay
             .iter()

@@ -90,8 +90,9 @@ impl<'a> AgentRun<'a> {
 
     /// Emit an event and journal it durably in the same order.
     fn emit(&mut self, kind: EventKind) -> anyhow::Result<()> {
-        let event = self.bus.publish(kind);
+        let event = self.bus.next_event(kind);
         self.session.append_event(&event)?;
+        self.bus.commit(event);
         Ok(())
     }
 
@@ -194,9 +195,6 @@ impl<'a> AgentRun<'a> {
                     // Plain answer: verify then finish.
                     self.history
                         .push(json!({"role":"assistant","content":completion.text}));
-                    self.emit(EventKind::MessageDelta {
-                        text: completion.text.clone(),
-                    })?;
                     if !self.goal.completion_is_legitimate() && !self.goal.plan.is_empty() {
                         // The model finished while the plan has open steps:
                         // one recovery turn, then partial completion.
@@ -209,6 +207,9 @@ impl<'a> AgentRun<'a> {
                         }
                         return Ok(self.finish_partial("model berhenti sebelum rencana selesai"));
                     }
+                    self.emit(EventKind::MessageDelta {
+                        text: completion.text.clone(),
+                    })?;
                     return Ok(RunOutcome::Completed {
                         answer: completion.text,
                         tool_calls: self.tool_calls,
