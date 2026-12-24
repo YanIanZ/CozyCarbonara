@@ -309,7 +309,7 @@ checksum = "7f8f80099a98041a3d1622845c271458a2d73e688351bf3cb999266764b81d48"
 
 [[package]]
 name = "cozy"
-version = "0.2.2"
+version = "0.2.10"
 dependencies = [
  "anyhow",
  "axum",
@@ -323,6 +323,7 @@ dependencies = [
  "serde",
  "serde_json",
  "sha2",
+ "subtle",
  "tempfile",
  "thiserror",
  "tokio",
@@ -2312,7 +2313,7 @@ checksum = "3ad82d2a33cdc9674dc7465672f271e096168fcdbe0f799d9e6db8c5892679dc"
 
 [[package]]
 name = "xtask"
-version = "0.2.2"
+version = "0.2.10"
 dependencies = [
  "anyhow",
  "serde",

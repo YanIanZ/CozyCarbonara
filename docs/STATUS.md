@@ -5,6 +5,7 @@
 | M0 Fondasi | VERIFIED | 44a3613 • CI 51078737647 lulus | MAIN | Pertahankan baseline |
 | M1 Chat lokal | VERIFIED | CozyQwen, kedua SHA-256 cocok, alias lama dan SSE menjawab 2+2 dengan 4 | LOCAL | Pertahankan kompatibilitas alias |
 | M2 Gateway | ACTIVE | Compose CPU/GPU config, Go test/vet, Docker TLS listing, 401/403/429 dan restart lulus | LOCAL | Staging HTTPS dari host kedua dan isolasi KV |
+| H0–H10 CozyHarness | ACTIVE | [Audit upstream, baseline, dan verifikasi CozyQwen](COZYHARNESS.md). Registry lokal, sesi JSONL, Axum loopback menyediakan SSE, replay dan pembatalan inferensi. Parsing tool-call SSE dan klien MCP stdio tersedia sebagian. | LOCAL | Integrasi Cozy Web, izin interaktif, isolasi, pemulihan, dan rilis |
 | M3 Privasi hybrid | TODO | — | — | Tunggu M1 M2 |
 | M4 Tools | TODO | — | — | Tunggu M1 M3 |
 | M5 Reasoning | TODO | — | — | Tunggu M4 |
@@ -22,8 +23,11 @@
 | Q8 Kedalaman | TODO | — | — | Tunggu Q2 Q7 |
 | Q9 Logits | TODO | — | — | Tunggu Q1 Q2 |
 | Q10 Evaluasi | TODO | — | — | Tunggu Q3–Q9 M5 |
+| CQ1 Kontrol arsitektur CozyQwen v1 | VERIFIED | CPU bitwise parity pada fixture EOS dan QSA. Skema tak dikenal ditolak. | LOCAL | Evaluasi kualitas dan kinerja varian. [Bukti](COZYQWEN_ARCHITECTURE_V1.md) |
 
 Basis main aa181bd. v0.2.2 pada cozy/m2-gateway. Lihat [kontrol native](Q1_BASELINE.md) dan [rencana](NEXT_TASKS.md).
+
+Audit Agent 02 mencatat batas backend dan perangkat, provenance DeepInfer, pemeriksaan replay, serta rencana Carbonara Engine dan RapidInfer. [Audit infrastruktur](AGENT02_INFRASTRUCTURE.md)
 
 | Verifikasi | Status |
 |---|---|

@@ -3,6 +3,64 @@
 All notable changes to CozyCarbonara are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/); versioning uses SemVer.
 
+## [Unreleased]
+
+### CozyQwen1.2
+
+- Promote the native PLE n-gram update and the opt-in 1,048,576-token profile under the CozyQwen1.2 model ID. Legacy aliases, including CozyQwen1.1, reuse the verified Qwen4 shards.
+- Fix web follow-ups when thinking is disabled alongside an enabled effort level. Browser chat drops reasoning from completed turns by default to make more room for follow-ups.
+
+## [0.2.10] — 2026-12-24
+
+### CozyHarness cross-platform paths
+
+- Use portable workspace-relative paths for file search results on every platform.
+
+## [0.2.9] — 2026-12-24
+
+### CozyHarness goal integrity
+
+- Block a fourth identical tool dispatch, report the rejected action, and allow distinct actions to continue.
+- Stop the POSIX shell process group on timeout. Run the symlink and POSIX execution fixtures on their supported platforms.
+
+## [0.2.8] — 2026-12-24
+
+### CozyHarness live activity and replay
+
+- Stream authenticated agent activity over SSE, recover journal events by cursor, and cancel inference when the client disconnects.
+
+## [0.2.7] — 2026-12-23
+
+### CozyHarness model protocol and verification
+
+- Assemble tool-call arguments from llama-server SSE, reject malformed batches before dispatch and retry within the run budget.
+- Pass the remaining wall-clock budget to model turns and tool waits. Report budget exhaustion separately from successful completion.
+- Require a dedicated bearer token for the loopback agent endpoint. Share the Axum inference supervisor between chat and the agent endpoint. Add opt-in CozyQwen tests for workspace reads and dependent calls.
+- Interrupt active model requests when the harness CLI receives Ctrl-C and journal the cancellation. Keep stable event IDs and timestamps in replay and replace checkpoints atomically.
+- Pin the DeepSeek Harness and Cordis references, retain their MIT notices, and document the local baseline and production gates.
+
+## [0.2.4] — 2026-12-23
+
+### CozyHarness H0-H4 • native agent runtime
+
+- Add `cozy harness --workspace <path> <prompt>`: a bounded agent loop over the local CozyQwen server, adapted from the DeepSeek Harness (dsh) architecture and implemented natively in Rust. No dependency on DeepSeek hosted models; `cozy agent` (read-only) remains untouched.
+- H1 core: harness event envelope (15 event kinds), ordered broadcast bus with 512-event replay, JSONL session logs with checkpoints, deny-by-default permission manager with workspace sandbox (canonicalized ancestor + lexical tail, blocks `..` traversal and absolute escapes).
+- H2 model layer: `ModelAdapter` speaking the existing llama-server OpenAI protocol, `ModelClient` trait so the loop is backend-agnostic; OpenAI-style `tool_calls` are parsed structurally (malformed entries dropped, never regex-scraped from text). CozyQwen native tool-calling capability is NOT yet verified against real weights (honesty rule, brief §5): the loop correctly treats plain-text responses as chat-only.
+- H3 agent loop: bounded iterations/tool-calls/duration/retries, cancel support, drift checks (repeated-call, unplanned-tool, budget-exhausted), partial-finish never claims success.
+- H4 tools: `file_read`, `file_write`, `directory_list`, `file_search` — schema-validated, permission-gated (ReadOnly / WorkspaceWrite), executed with timeouts on a blocking thread pool.
+- H4 shell: `shell_run` — bounded `sh -c` inside the workspace (Escalated), dsh contract semantics: independent `exit_code`/`signal`/`timed_out` fields, 64 KiB per-stream cap with UTF-8-safe truncation, pipes drained on threads while the process runs (prevents the 64 KiB pipe-buffer deadlock), kill on expiry, minimal environment (PATH/HOME), workspace-relative workdir only.
+- H4 git: `git_status`, `git_diff`, `git_log` — read-only repository inspection (Escalated), fixed subcommand allowlist (no commit/push/destructive operations), no user git identity inherited.
+- H5 security: secret redaction on every durable session record (`sk-` keys, Bearer headers, `--api-key`/`api_key` flags replaced with a marker; idempotent, marker re-matching excluded); SSRF-guarded `web_fetch` tool (scheme allowlist, literal-IP + resolved-IP screening for loopback/private/link-local/ULA/CGNAT, no redirects, no proxy, 256 KiB body cap — the guard holds even when the tool has been granted permission); `ToolAudited` event per executed tool call (tool, ok, duration, non-reversible args fingerprint) appended to the session log through the redacting writer.
+- H6 Cozy Web agent mode: `POST /v1/harness/run` on the existing loopback server. The workspace comes from the new `local.agent_workspace` config key, never from the request body; the endpoint refuses to run without it. Web runs register filesystem + git + network tools only — `shell_run` is deliberately absent, so a browser-reachable endpoint can never become a host terminal. Run budgets are clamped server-side (max 24 tool calls / 48 iterations / 600 s), single-flight through the same slot as chat. The reply carries the grounded answer, status, and a redacted event transcript.
+- Hardening from an adversarial review pass: tool timeouts now actually bound execution (timeout races the blocking task), tool calls skipped by drift/budget checks still receive `role:"tool"` protocol replies, file tools re-validate the sandbox at open time (TOCTOU defense), `file_search` no longer follows symlinked directories, harness workspace canonicalization fails loudly instead of falling back silently, `goal.completion_is_legitimate` no longer lets blockers excuse open plan steps.
+- Tests: 120 workspace tests pass (128 harness incl. the web-budget clamp and no-shell-over-web assertions); clippy 0 warnings; rustfmt clean.
+
+## [0.2.3] — 2026-12-23
+
+### CozyQwen1.1 • local inference and tools
+
+- Double the default context to 4096 tokens. Add optional n-gram speculative decoding and read-only workspace tools. Previous Cozy aliases still resolve to the same verified shards.
+
 ## [0.2.2] — 2026-12-23
 
 ### CozyQwen model identity and repository attribution

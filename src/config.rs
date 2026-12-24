@@ -38,6 +38,12 @@ pub struct LocalConfig {
     pub parallel_sequences: u32,
     #[serde(default)]
     pub backend: Backend,
+    /// H6: workspace the Cozy Web agent mode may operate on. Must be set
+    /// explicitly by the user; the endpoint refuses to run without it and
+    /// never accepts a workspace from the request body (a web page must not
+    /// be able to point the agent at an arbitrary host directory).
+    #[serde(default)]
+    pub agent_workspace: Option<String>,
 }
 
 impl Default for LocalConfig {
@@ -47,6 +53,7 @@ impl Default for LocalConfig {
             context: default_context(),
             parallel_sequences: default_parallel(),
             backend: Backend::Auto,
+            agent_workspace: None,
         }
     }
 }

@@ -10,6 +10,9 @@ M2-T02 A menangani gateway, Q1-T02 B menangani pembanding native, agen utama men
 | M1-T02 Chat lokal | M0 | Utama + C | VERIFIED | CozyQwen, SHA-256 dan SSE lulus. v0.2.2 nama lengkap cocok di API dan 2 jawaban identitas, 40 tes Rust lulus | cozy/m2-gateway | LOCAL | Pertahankan kompatibilitas alias |
 | M2-T02 Gateway | M1 | A + utama + C | ACTIVE | Compose CPU/GPU config, Go test/vet, Docker TLS listing, 401/403/429 dan restart lulus | cozy/m2-gateway | LOCAL | Staging HTTPS dari host kedua dan isolasi KV |
 | M3-T01 Privasi hybrid | M1 M2 | Utama | TODO | — | — | — | Tunggu M1 M2 |
+| H0–H3 CozyHarness | M1 | Utama | ACTIVE | [Audit, baseline dan probe lokal](docs/COZYHARNESS.md). Tool-call JSON teramati dari CozyQwen1.2. Runtime menolak batch rusak sebelum dispatch. | cozy/cozyharness-live-validation | LOCAL | Konteks, pemilihan paralel, dan recovery |
+| H4–H10 CozyHarness | H1–H3 | Utama | ACTIVE | Tool registry, audit log, Axum loopback menyediakan SSE, replay per sesi dan pembatalan ketika koneksi ditutup. Klien MCP stdio tersedia sebagian. | cozy/cozyharness-web-events | LOCAL | Integrasi UI, isolasi, izin, artefak, MCP dan verifikasi produksi |
+| H9 Goal Integrity | H3 | Utama | ACTIVE | Guard deterministik memeriksa tindakan berikutnya dan mencatat aksi berulang yang ditolak. | cozy/cozyharness-web-events | LOCAL | Integrasi CozyMind dan uji retensi konteks panjang |
 | M4-T01 Tools | M1 M3 | Utama | TODO | — | — | — | Tunggu M1 M3 |
 | M5-T01 Reasoning | M4 | Utama | TODO | — | — | — | Tunggu M4 |
 | M6-T01 Memori | M4 | Utama | TODO | — | — | — | Tunggu M4 |
@@ -31,6 +34,7 @@ M2-T02 A menangani gateway, Q1-T02 B menangani pembanding native, agen utama men
 | Q8-T01 Kedalaman | Q2 Q7 | Utama | TODO | — | — | — | Tunggu Q2 Q7 |
 | Q9-T01 Logits | Q1 Q2 | Utama | TODO | — | — | — | Tunggu Q1 Q2 |
 | Q10-T01 Evaluasi | Q3–Q9 M5 | Utama | TODO | — | — | — | Tunggu Q3–Q9 M5 |
+| CQ1 Kontrol arsitektur CozyQwen v1 | Q0 Q1 | Agent 01 | VERIFIED | Build native, paket split GGUF, parity logits CPU pada fixture EOS dan QSA | cozy/m2-gateway | LOCAL | Evaluasi kualitas dan kinerja sebelum promosi varian |
 
 ## Riwayat M0
 

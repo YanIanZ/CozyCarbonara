@@ -59,6 +59,7 @@ pub async fn pick_port(start: u16, end: u16) -> anyhow::Result<u16> {
 pub fn web() -> anyhow::Result<()> {
     let path = models::resolve_local(models::COZY_QWEN)?;
     let mut cmd = std::process::Command::new(llama_server_bin());
+    cmd.env_remove("COZY_AGENT_TOKEN");
     for (key, _) in std::env::vars_os() {
         if key
             .to_string_lossy()
@@ -118,6 +119,7 @@ impl Supervisor {
 
         let bin = llama_server_bin();
         let mut cmd = Command::new(&bin);
+        cmd.env_remove("COZY_AGENT_TOKEN");
         for (name, _) in std::env::vars_os() {
             if name
                 .to_string_lossy()
