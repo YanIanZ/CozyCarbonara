@@ -171,12 +171,13 @@ pub fn register_filesystem_tools(reg: &mut ToolRegistry) {
                             stack.push(path);
                         }
                     } else if name.to_lowercase().contains(&query) {
-                        hits.push(
-                            path.strip_prefix(&root)
-                                .unwrap_or(&path)
-                                .to_string_lossy()
-                                .to_string(),
-                        );
+                        let relative = path.strip_prefix(&root).map_err(|e| e.to_string())?;
+                        let portable_path = relative
+                            .components()
+                            .map(|component| component.as_os_str().to_string_lossy())
+                            .collect::<Vec<_>>()
+                            .join("/");
+                        hits.push(portable_path);
                         if hits.len() >= 128 {
                             return Ok(json!({"ok": true, "matches": hits, "truncated": true}));
                         }

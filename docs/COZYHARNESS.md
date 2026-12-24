@@ -166,6 +166,11 @@ matched the remaining streamed events exactly. The request took 71.64 s
 including verification of the model shards and inference startup. This is a
 functional smoke measurement under concurrent build activity.
 
+The v0.2.9 release build passed both HTTP cases on the same model and
+backend. The cold single-read case took 119.63 s including model startup.
+The warm dependent-read case took 17.05 s. The final answers matched both
+random markers, and cursor replay matched the SSE events for both runs.
+
 ### H0 direct-chat baseline
 
 Run the two control prompts against the loaded profile with

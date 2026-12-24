@@ -10,6 +10,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/); versioning uses 
 - Promote the native PLE n-gram update and the opt-in 1,048,576-token profile under the CozyQwen1.2 model ID. Legacy aliases, including CozyQwen1.1, reuse the verified Qwen4 shards.
 - Fix web follow-ups when thinking is disabled alongside an enabled effort level. Browser chat drops reasoning from completed turns by default to make more room for follow-ups.
 
+## [0.2.10] — 2026-12-24
+
+### CozyHarness cross-platform paths
+
+- Use portable workspace-relative paths for file search results on every platform.
+
 ## [0.2.9] — 2026-12-24
 
 ### CozyHarness goal integrity
